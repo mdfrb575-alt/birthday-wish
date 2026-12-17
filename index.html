@@ -295,60 +295,64 @@ input:focus,textarea:focus{border-color:#111;box-shadow:0 0 0 4px var(--lemon);t
 #setup #linkBox{background:rgba(0,0,0,.38);border:1.5px dashed rgba(255,255,255,.55);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #setup .btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 @media(max-width:820px){#setup .card{padding:4px 0 8px}}
+#langToggle{position:fixed;top:14px;right:14px;z-index:90;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.42);color:#fff;border-radius:999px;padding:9px 15px;font:700 15px "Hind Siliguri","Noto Sans Bengali",sans-serif;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#langToggle b{opacity:.55;font-weight:700}#langToggle b.on{opacity:1;color:#ffd54a}
+@media(max-width:520px){#langToggle{top:10px;right:10px;padding:8px 12px;font-size:14px}.badge{margin-top:44px}}
 </style>
 </head>
 <body class="theme-gold">
 <div class="bg-blob"></div><div class="bg-word">Happy<br>Birthday</div>
 <div id="stars"></div>
 <canvas id="confetti"></canvas>
+<button id="langToggle" type="button" title="English / বাংলা"><b id="langEn">EN</b> | <b id="langBn">বাংলা</b></button>
 <div class="wrap">
   <!-- SETUP / CREATOR -->
   <section id="setup">
     <div class="badge">✨ PREMIUM BIRTHDAY CELEBRATION ✨</div>
     <h1><span class="h1-emoji">🎂</span> <span class="h1-text">Birthday Wish</span></h1>
-    <p class="sub">নাম, বয়স, কেক আর মেসেজ বসাও — সুন্দর একটা link তৈরি হয়ে যাবে, পাঠিয়ে দিলেই celebration! 🎉</p>
+    <p class="sub" data-i18n="sub">নাম, বয়স, কেক আর মেসেজ বসাও — সুন্দর একটা link তৈরি হয়ে যাবে, পাঠিয়ে দিলেই celebration! 🎉</p>
     <div class="card">
-      <label>যার জন্মদিন, তার নাম *</label>
-      <input id="f-name" placeholder="যার জন্মদিন তার নাম লিখো" maxlength="60">
+      <label data-i18n="nameLabel">যার জন্মদিন, তার নাম *</label>
+      <input id="f-name" data-i18n-ph="namePh" placeholder="যার জন্মদিন তার নাম লিখো" maxlength="60">
       <div class="row">
-        <div><label>বয়স (কততম জন্মদিন)</label><input id="f-age" type="number" min="1" max="150" placeholder="বয়স লিখো"></div>
-        <div><label>তোমার নাম (কার পক্ষ থেকে)</label><input id="f-from" placeholder="তোমার নাম লিখো" maxlength="60"></div>
+        <div><label data-i18n="ageLabel">বয়স (কততম জন্মদিন)</label><input id="f-age" type="number" min="1" max="150" data-i18n-ph="agePh" placeholder="বয়স লিখো"></div>
+        <div><label data-i18n="fromLabel">তোমার নাম (কার পক্ষ থেকে)</label><input id="f-from" data-i18n-ph="fromPh" placeholder="তোমার নাম লিখো" maxlength="60"></div>
       </div>
-      <label>শুভেচ্ছা মেসেজ</label>
-      <textarea id="f-msg" maxlength="600" placeholder="শুভ জন্মদিন! তোমার জীবন হোক হাসি আর সাফল্যে ভরা..."></textarea>
-      <label>💌 গোপন চিঠি (ইচ্ছে হলে)</label>
-      <textarea id="f-letter" maxlength="1200" placeholder="খাম খুললেই এই চিঠিটা দেখা যাবে..."></textarea>
-      <label>🎁 সারপ্রাইজ গিফট মেসেজ (ইচ্ছে হলে)</label>
-      <textarea id="f-gift" maxlength="600" placeholder="গিফট বক্স খুললেই এই মেসেজটা বের হবে..."></textarea>
-      <label>📸 ছবির link (ইচ্ছে হলে)</label>
-      <textarea id="f-photos" placeholder="প্রতি লাইনে একটা করে ছবির সরাসরি link দাও"></textarea>
-      <p class="hint-sm">একাধিক ছবি দিলে স্মৃতির গ্যালারি তৈরি হবে।</p>
-      <label>কেক বেছে নাও 🎂</label>
+      <label data-i18n="msgLabel">শুভেচ্ছা মেসেজ</label>
+      <textarea id="f-msg" maxlength="600" data-i18n-ph="msgPh" placeholder="শুভ জন্মদিন! তোমার জীবন হোক হাসি আর সাফল্যে ভরা..."></textarea>
+      <label data-i18n="letterLabel">💌 গোপন চিঠি (ইচ্ছে হলে)</label>
+      <textarea id="f-letter" maxlength="1200" data-i18n-ph="letterPh" placeholder="খাম খুললেই এই চিঠিটা দেখা যাবে..."></textarea>
+      <label data-i18n="giftLabel">🎁 সারপ্রাইজ গিফট মেসেজ (ইচ্ছে হলে)</label>
+      <textarea id="f-gift" maxlength="600" data-i18n-ph="giftPh" placeholder="গিফট বক্স খুললেই এই মেসেজটা বের হবে..."></textarea>
+      <label data-i18n="photosLabel">📸 ছবির link (ইচ্ছে হলে)</label>
+      <textarea id="f-photos" data-i18n-ph="photosPh" placeholder="প্রতি লাইনে একটা করে ছবির সরাসরি link দাও"></textarea>
+      <p class="hint-sm" data-i18n="photosHint">একাধিক ছবি দিলে স্মৃতির গ্যালারি তৈরি হবে।</p>
+      <label data-i18n="cakeLabel">কেক বেছে নাও 🎂</label>
       <div class="cakes" id="cakePicker"></div>
       <div class="cake-preview"><img id="cakePreviewImg" alt="বেছে নেওয়া কেক"><div class="cap" id="cakePreviewCap"></div></div>
-      <label>থিম বেছে নাও</label>
+      <label data-i18n="themeLabel">থিম বেছে নাও</label>
       <div class="themes">
-        <button type="button" class="theme-btn t-gold active" data-theme="gold"><div class="sw">✨</div><div class="tl">সোনালি</div></button>
-        <button type="button" class="theme-btn t-pink" data-theme="pink"><div class="sw">🌸</div><div class="tl">গোলাপি</div></button>
-        <button type="button" class="theme-btn t-blue" data-theme="blue"><div class="sw">🌀</div><div class="tl">নীল</div></button>
-        <button type="button" class="theme-btn t-green" data-theme="green"><div class="sw">🌿</div><div class="tl">সবুজ</div></button>
-        <button type="button" class="theme-btn t-sunset" data-theme="sunset"><div class="sw">🌇</div><div class="tl">সূর্যাস্ত</div></button>
-        <button type="button" class="theme-btn t-blackgold" data-theme="blackgold"><div class="sw">👑</div><div class="tl">কালো-সোনালি</div></button>
+        <button type="button" class="theme-btn t-gold active" data-theme="gold"><div class="sw">✨</div><div class="tl" data-i18n="thGold">সোনালি</div></button>
+        <button type="button" class="theme-btn t-pink" data-theme="pink"><div class="sw">🌸</div><div class="tl" data-i18n="thPink">গোলাপি</div></button>
+        <button type="button" class="theme-btn t-blue" data-theme="blue"><div class="sw">🌀</div><div class="tl" data-i18n="thBlue">নীল</div></button>
+        <button type="button" class="theme-btn t-green" data-theme="green"><div class="sw">🌿</div><div class="tl" data-i18n="thGreen">সবুজ</div></button>
+        <button type="button" class="theme-btn t-sunset" data-theme="sunset"><div class="sw">🌇</div><div class="tl" data-i18n="thSunset">সূর্যাস্ত</div></button>
+        <button type="button" class="theme-btn t-blackgold" data-theme="blackgold"><div class="sw">👑</div><div class="tl" data-i18n="thBlackGold">কালো-সোনালি</div></button>
       </div>
-      <label>👀 লাইভ প্রিভিউ</label>
+      <label data-i18n="liveLabel">👀 লাইভ প্রিভিউ</label>
       <div class="live" id="livePreview">
         <div class="lh">Happy Birthday!</div>
         <div class="ln" id="liveName">নাম এখানে দেখা যাবে</div>
         <img id="liveCake" alt="কেক প্রিভিউ">
         <div class="lm" id="liveMsg">তোমার শুভেচ্ছা মেসেজ এখানে দেখা যাবে 🎂</div>
       </div>
-      <button class="btn" id="makeBtn">🔗 Wish Link বানাও</button>
+      <button class="btn" id="makeBtn" data-i18n="makeBtn">🔗 Wish Link বানাও</button>
       <div id="linkBox"></div>
-      <button class="btn ghost" id="copyBtn" style="display:none">📋 Link Copy করো</button>
-      <button class="btn wa" id="waBtn" style="display:none">💬 WhatsApp-এ পাঠাও</button>
-      <button class="btn" id="imgShareBtn" style="display:none">🖼️ ছবি কার্ড হিসেবে পাঠাও</button>
+      <button class="btn ghost" id="copyBtn" data-i18n="copyBtn" style="display:none">📋 Link Copy করো</button>
+      <button class="btn wa" id="waBtn" data-i18n="waBtn" style="display:none">💬 WhatsApp-এ পাঠাও</button>
+      <button class="btn" id="imgShareBtn" data-i18n="imgBtn" style="display:none">🖼️ ছবি কার্ড হিসেবে পাঠাও</button>
       <img id="cardPreview" alt="Birthday card" style="display:none;width:100%;border-radius:20px;margin-top:14px;border:1px solid rgba(255,255,255,.35);box-shadow:0 20px 46px rgba(0,0,0,.5)">
-      <button class="btn ghost" id="previewBtn" style="display:none">👀 নিজে দেখে নাও</button>
+      <button class="btn ghost" id="previewBtn" data-i18n="previewBtn" style="display:none">👀 নিজে দেখে নাও</button>
     </div>
   </section>
 
@@ -360,27 +364,27 @@ input:focus,textarea:focus{border-color:#111;box-shadow:0 0 0 4px var(--lemon);t
       <div class="name" id="c-name"></div>
       <div><span class="age" id="c-age" style="display:none"></span></div>
       <div class="cake-stage"><div id="cake3d" title="টেনে ঘোরাও, ট্যাপে মোমবাতি নেভাও"></div></div>
-      <p class="hint" id="cakeHint">কেকটা টেনে ঘোরাও 🎂 ট্যাপ করলে মোমবাতি নিভবে, আতশবাজি ফুটবে! 🎆</p>
+      <p class="hint" id="cakeHint" data-i18n="cakeHint">কেকটা টেনে ঘোরাও 🎂 ট্যাপ করলে মোমবাতি নিভবে, আতশবাজি ফুটবে! 🎆</p>
     </div>
     <div class="sec">
-      <h2>💖 তোমার জন্য শুভেচ্ছা</h2>
+      <h2 data-i18n="wishH">💖 তোমার জন্য শুভেচ্ছা</h2>
       <div class="msg" id="c-msg"></div>
       <p class="from" id="c-from"></p>
     </div>
     <div class="sec" id="letterSec" style="display:none">
-      <h2>💌 একটা গোপন চিঠি আছে</h2>
+      <h2 data-i18n="letterH">💌 একটা গোপন চিঠি আছে</h2>
       <div class="envelope" id="envelope" title="খামে ট্যাপ করো">✉️</div>
-      <p class="hint" id="letterHint">খামে ট্যাপ করলেই চিঠি খুলবে</p>
+      <p class="hint" id="letterHint" data-i18n="letterHint">খামে ট্যাপ করলেই চিঠি খুলবে</p>
       <div class="letter" id="c-letter"></div>
     </div>
     <div class="sec" id="gallerySec" style="display:none">
-      <h2>📸 স্মৃতির গ্যালারি</h2>
+      <h2 data-i18n="galleryH">📸 স্মৃতির গ্যালারি</h2>
       <div class="gallery" id="gallery"></div>
     </div>
     <div class="sec" id="giftSec" style="display:none">
-      <h2>🎁 তোমার জন্য সারপ্রাইজ!</h2>
+      <h2 data-i18n="giftH">🎁 তোমার জন্য সারপ্রাইজ!</h2>
       <div class="gift" id="giftBox" title="গিফটে ট্যাপ করো">🎁</div>
-      <p class="hint" id="giftHint">গিফট বক্সে ট্যাপ করো</p>
+      <p class="hint" id="giftHint" data-i18n="giftHint">গিফট বক্সে ট্যাপ করো</p>
       <div class="gift-msg" id="c-gift"></div>
     </div>
   </section>
@@ -576,6 +580,57 @@ function initCake3D(el,flavorKey,onTap){
     ring(8,1.52,.08,(x,y,z)=>flower(x,y,z));
     ring(10,2.05,-.72,(x,y,z)=>flower(x,y,z));
     ring(14,1.78,-1.6,(x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),goldM);m.position.set(x,y,z);group.add(m);});
+  }
+ })();
+
+ // ---- extra elaborate realistic decoration layer ----
+ (function decorateExtra(){
+  const goldM=mat(0xd4af37,.16,.92),creamM=mat(F.top,.42),accentM=mat(F.drip,.22);
+  const bead=(x,y,z,r,m)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);b.position.set(x,y,z);group.add(b);return b;};
+  const ring2=(n,r,y,fn)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2;fn(Math.cos(a)*r,y,Math.sin(a)*r,a,i);}};
+  // scalloped garland swags + bead trim on every tier
+  tiers.forEach((t,ti)=>{
+    for(let i=0;i<48;i++){const a=i/48*Math.PI*2;
+      const swag=Math.abs(Math.sin(a*4+ti))*.16;
+      bead(Math.cos(a)*(t.r+.045),t.y+.18-swag,Math.sin(a)*(t.r+.045),.042,ti%2?goldM:creamM);}
+    ring2(28,t.r-.02,t.y-tierH/2+.2,(x,y,z,a,i)=>bead(x,y,z,.05,i%2?accentM:goldM));
+    // piped rosettes: cone + bead centre around top edge
+    ring2(16,t.r-.34,t.y+tierH/2+.14,(x,y,z)=>{const r=new THREE.Mesh(new THREE.ConeGeometry(.13,.2,12),creamM);r.position.set(x,y,z);group.add(r);bead(x,y+.12,z,.045,goldM);});
+  });
+  const leaf=(x,y,z,a,sc)=>{const l=new THREE.Mesh(new THREE.ConeGeometry(.07*sc,.24*sc,8),leafMat);l.position.set(x,y,z);l.rotation.set(1.15,-a,.5);group.add(l);};
+  if(flavorKey==='chocolate'){
+    // glossy ganache pools, truffles with cocoa dust, wafer sticks, mint leaves
+    ring2(10,.95,.98,(x,y,z,a,i)=>{bead(x,y,z,.16,mat(0x2a1408,.18));bead(x+.07,y+.1,z,.07,mat(0x6e3c1f,.5));leaf(x-.12,y+.05,z,a,.8);});
+    ring2(12,1.52,.08,(x,y,z,a)=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.72,12),mat(0xc98d4b,.45));w.position.set(x,y+.22,z);w.rotation.set(.5,-a,.35);group.add(w);});
+    ring2(14,2.02,-.82,(x,y,z)=>bead(x,y,z,.13,mat(0x3a1c0d,.2)));
+  }else if(flavorKey==='strawberry'){
+    // strawberry halves (red dome + pale centre), mint, pink pearls
+    ring2(12,1.0,1.0,(x,y,z,a)=>{const h=bead(x,y,z,.17,mat(0xd81b3a,.15));h.scale.y=.78;bead(x,y+.1,z,.08,mat(0xffd3de,.35));leaf(x+.14,y+.08,z,a,1);});
+    ring2(16,1.58,.1,(x,y,z)=>bead(x,y,z,.065,mat(0xff8fab,.18)));
+    ring2(12,2.05,-.8,(x,y,z,a)=>{bead(x,y,z,.14,mat(0xe0233c,.15));leaf(x,y+.14,z,a,.9);});
+  }else if(flavorKey==='galaxy'){
+    // nebula orbs, tiny moons, star dust trails
+    const neb=[0x7a5cff,0x42a5f5,0xff7eb6,0x9fd8ff];
+    ring2(14,1.02,1.02,(x,y,z,a,i)=>bead(x,y+((i%3)*.07),z,.09,mat(neb[i%4],.15)));
+    ring2(20,1.6,.12,(x,y,z,a,i)=>bead(x,y,z,.05,mat(neb[(i+1)%4],.15)));
+    ring2(16,2.08,-.8,(x,y,z)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.11,.04,8,20,Math.PI*1.3),goldM);m.position.set(x,y,z);m.rotation.z=2.2;group.add(m);});
+  }else if(flavorKey==='rainbow'){
+    // candy lollipops, gumdrops, rainbow bead strands
+    const cols=[0xff5252,0xff9800,0xffd54a,0x66bb6a,0x42a5f5,0xab47bc];
+    ring2(8,1.0,1.12,(x,y,z,a,i)=>{const st=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.5,8),creamM);st.position.set(x,y-.18,z);group.add(st);
+      const lp=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.05,20),mat(cols[i%6],.18));lp.position.set(x,y+.14,z);lp.rotation.x=Math.PI/2.4;lp.rotation.y=-a;group.add(lp);});
+    ring2(18,1.6,.08,(x,y,z,a,i)=>{const g=new THREE.Mesh(new THREE.ConeGeometry(.1,.18,12),mat(cols[i%6],.25));g.position.set(x,y,z);group.add(g);});
+    ring2(20,2.08,-.82,(x,y,z,a,i)=>bead(x,y,z,.075,mat(cols[(i+3)%6],.18)));
+  }else if(flavorKey==='redvelvet'){
+    // velvet crumb clusters, white chocolate curls, rose buds + leaves
+    ring2(16,1.0,1.0,(x,y,z,a,i)=>{bead(x,y,z,.09,mat(i%2?0x7a1020:0xfff6ee,.45));leaf(x+.1,y+.04,z,a,.75);});
+    ring2(12,1.58,.1,(x,y,z,a)=>{const c=new THREE.Mesh(new THREE.TorusGeometry(.1,.032,8,18,Math.PI*1.5),creamM);c.position.set(x,y,z);c.rotation.set(1.1,a,0);group.add(c);});
+    ring2(14,2.06,-.82,(x,y,z,a)=>{bead(x,y,z,.11,mat(0xc2183a,.3));leaf(x,y+.12,z,a,.8);});
+  }else{ // golden
+    // gold leaf flakes, pearl clusters, crystal gems, ribbon bows
+    ring2(18,1.02,1.0,(x,y,z,a,i)=>{const f=new THREE.Mesh(new THREE.BoxGeometry(.13,.015,.09),goldM);f.position.set(x,y,z);f.rotation.set(.4,a,.3);group.add(f);});
+    ring2(14,1.6,.1,(x,y,z,a,i)=>bead(x,y,z,.07,mat(i%2?0xffffff:0xffd54a,.12)));
+    ring2(10,2.06,-.82,(x,y,z,a,i)=>{const g=new THREE.Mesh(new THREE.OctahedronGeometry(.1),mat(i%2?0xd81b3a:0x2a6cff,.12));g.position.set(x,y,z);g.scale.y=1.5;group.add(g);});
   }
  })();
  // candles + flames
@@ -841,22 +896,46 @@ $('musicToggle').onclick=()=>{playing?stopMusic():playMusic();};
 /* ---------- toast ---------- */
 let toastT;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600);}
 
+
+/* ---------- language EN/BN ---------- */
+const I18N={
+bn:{sub:'নাম, বয়স, কেক আর মেসেজ বসাও — সুন্দর একটা link তৈরি হয়ে যাবে, পাঠিয়ে দিলেই celebration! 🎉',nameLabel:'যার জন্মদিন, তার নাম *',namePh:'যার জন্মদিন তার নাম লিখো',ageLabel:'বয়স (কততম জন্মদিন)',agePh:'বয়স লিখো',fromLabel:'তোমার নাম (কার পক্ষ থেকে)',fromPh:'তোমার নাম লিখো',msgLabel:'শুভেচ্ছা মেসেজ',msgPh:'শুভ জন্মদিন! তোমার জীবন হোক হাসি আর সাফল্যে ভরা...',letterLabel:'💌 গোপন চিঠি (ইচ্ছে হলে)',letterPh:'খাম খুললেই এই চিঠিটা দেখা যাবে...',giftLabel:'🎁 সারপ্রাইজ গিফট মেসেজ (ইচ্ছে হলে)',giftPh:'গিফট বক্স খুললেই এই মেসেজটা বের হবে...',photosLabel:'📸 ছবির link (ইচ্ছে হলে)',photosPh:'প্রতি লাইনে একটা করে ছবির সরাসরি link দাও',photosHint:'একাধিক ছবি দিলে স্মৃতির গ্যালারি তৈরি হবে।',cakeLabel:'কেক বেছে নাও 🎂',themeLabel:'থিম বেছে নাও',thGold:'সোনালি',thPink:'গোলাপি',thBlue:'নীল',thGreen:'সবুজ',thSunset:'সূর্যাস্ত',thBlackGold:'কালো-সোনালি',liveLabel:'👀 লাইভ প্রিভিউ',makeBtn:'🔗 Wish Link বানাও',copyBtn:'📋 Link Copy করো',waBtn:'💬 WhatsApp-এ পাঠাও',imgBtn:'🖼️ ছবি কার্ড হিসেবে পাঠাও',previewBtn:'👀 নিজে দেখে নাও',cakeHint:'কেকটা টেনে ঘোরাও 🎂 ট্যাপ করলে মোমবাতি নিভবে, আতশবাজি ফুটবে! 🎆',wishH:'💖 তোমার জন্য শুভেচ্ছা',letterH:'💌 একটা গোপন চিঠি আছে',letterHint:'খামে ট্যাপ করলেই চিঠি খুলবে',galleryH:'📸 স্মৃতির গ্যালারি',giftH:'🎁 তোমার জন্য সারপ্রাইজ!',giftHint:'গিফট বক্সে ট্যাপ করো',liveNamePh:'নাম এখানে দেখা যাবে',liveMsgPh:'তোমার শুভেচ্ছা মেসেজ এখানে দেখা যাবে 🎂',cakeWord:'কেক',ageSuffix:'তম জন্মদিন',needName:'আগে নামটা লেখো 🎂',linkMade:'✅ ছোট্ট link তৈরি',chars:'অক্ষর',qrCap:'📷 QR স্ক্যান করলেই celebration খুলবে',linkToast:'Link তৈরি! 🎉',copied:'Link copy হয়েছে 📋',defaultMsg:'শুভ জন্মদিন! তোমার প্রতিটা দিন হোক হাসি, সুখ আর সাফল্যে ভরা। অনেক অনেক শুভেচ্ছা রইল! 🎂✨',withLove:'ভালোবাসা সহ, ',blown:'মোমবাতি নিভল! ইচ্ছেটা পূরণ হোক ✨',relit:'আবার জ্বলে উঠল! 🕯️',musicTitle:'গান চালু / বন্ধ',cakeTitle:'টেনে ঘোরাও, ট্যাপে মোমবাতি নেভাও'},
+en:{sub:'Add a name, age, cake and message — a beautiful link will be created. Send it and let the celebration begin! 🎉',nameLabel:'Birthday person’s name *',namePh:'Write their name',ageLabel:'Age (which birthday)',agePh:'Write the age',fromLabel:'Your name (from whom)',fromPh:'Write your name',msgLabel:'Birthday message',msgPh:'Happy Birthday! May your life be full of smiles and success...',letterLabel:'💌 Secret letter (optional)',letterPh:'This letter will appear when the envelope opens...',giftLabel:'🎁 Surprise gift message (optional)',giftPh:'This message will appear when the gift box opens...',photosLabel:'📸 Photo links (optional)',photosPh:'Paste one direct photo link per line',photosHint:'Add multiple photos to create a memory gallery.',cakeLabel:'Choose a cake 🎂',themeLabel:'Choose a theme',thGold:'Golden',thPink:'Pink',thBlue:'Blue',thGreen:'Green',thSunset:'Sunset',thBlackGold:'Black & Gold',liveLabel:'👀 Live preview',makeBtn:'🔗 Create Wish Link',copyBtn:'📋 Copy Link',waBtn:'💬 Send on WhatsApp',imgBtn:'🖼️ Send as Image Card',previewBtn:'👀 Preview It Yourself',cakeHint:'Drag to rotate the cake 🎂 Tap to blow out the candles and launch fireworks! 🎆',wishH:'💖 A Wish For You',letterH:'💌 There Is a Secret Letter',letterHint:'Tap the envelope to open the letter',galleryH:'📸 Memory Gallery',giftH:'🎁 A Surprise For You!',giftHint:'Tap the gift box',liveNamePh:'The name will appear here',liveMsgPh:'Your birthday message will appear here 🎂',cakeWord:'Cake',ageSuffix:'th Birthday',needName:'Please write the name first 🎂',linkMade:'✅ Short link created',chars:'characters',qrCap:'📷 Scan the QR to open the celebration',linkToast:'Link created! 🎉',copied:'Link copied 📋',defaultMsg:'Happy Birthday! May every day of yours be filled with smiles, happiness and success. Warmest wishes! 🎂✨',withLove:'With love, ',blown:'Candles blown out! May your wish come true ✨',relit:'The candles are lit again! 🕯️',musicTitle:'Music on / off',cakeTitle:'Drag to rotate, tap to blow out the candles'}};
+const CAKE_I18N={chocolate:{bn:'🍫 চকলেট',en:'🍫 Chocolate'},strawberry:{bn:'🍓 স্ট্রবেরি',en:'🍓 Strawberry'},galaxy:{bn:'🌌 গ্যালাক্সি',en:'🌌 Galaxy'},golden:{bn:'👑 সোনালি',en:'👑 Golden'},rainbow:{bn:'🌈 রংধনু',en:'🌈 Rainbow'},redvelvet:{bn:'🌹 রেড ভেলভেট',en:'🌹 Red Velvet'}};
+let lang=localStorage.getItem('bw-lang')||params.get('lang')||'bn';if(lang!=='en')lang='bn';
+const T=k=>(I18N[lang]&&I18N[lang][k])||I18N.bn[k]||k;
+const cakeLabel=k=>(CAKE_I18N[k]&&CAKE_I18N[k][lang])||CAKES[k].label;
+function applyLang(){
+ document.documentElement.lang=lang==='en'?'en':'bn';
+ $('langEn').classList.toggle('on',lang==='en');$('langBn').classList.toggle('on',lang==='bn');
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=T(el.dataset.i18n));
+ document.querySelectorAll('[data-i18n-ph]').forEach(el=>el.placeholder=T(el.dataset.i18nPh));
+ document.querySelectorAll('.cake-btn').forEach(b=>{const d=b.querySelector('.cake-name');if(d)d.textContent=cakeLabel(b.dataset.cake);});
+ const mt=$('musicToggle');if(mt)mt.title=T('musicTitle');
+ const c3=$('cake3d');if(c3)c3.title=T('cakeTitle');
+ if(typeof updateLive==='function')updateLive();
+ const w=window.__wish;
+ if(w){if(w.age)$('c-age').textContent='🎈 '+w.age+T('ageSuffix');if(!w.hasMsg)$('c-msg').textContent=T('defaultMsg');if(w.from)$('c-from').textContent='— '+T('withLove')+w.from+' 💖';}
+ const lb=$('linkBox');if(lb&&builtLink&&lb.style.display==='block'){const h=lb.querySelector('.link-head');if(h)h.textContent=T('linkMade')+' ('+builtLink.length+' '+T('chars')+')';const q=lb.querySelector('.qr-cap');if(q)q.textContent=T('qrCap');}
+}
+$('langToggle').onclick=()=>{lang=lang==='en'?'bn':'en';localStorage.setItem('bw-lang',lang);applyLang();};
+
 /* ---------- creator ---------- */
 let selTheme=theme,builtLink='';
 const LIVE_BG={gold:'radial-gradient(600px 400px at 50% 0,#6b4700,#1c1300)',pink:'radial-gradient(600px 400px at 50% 0,#8e1a5c,#2e0a20)',blue:'radial-gradient(600px 400px at 50% 0,#0d47a1,#081c3d)',green:'radial-gradient(600px 400px at 50% 0,#12713a,#072e18)',sunset:'linear-gradient(180deg,#b83a5e,#3d1030)',blackgold:'radial-gradient(600px 400px at 50% 0,#2a2416,#000)'};
 function updateLive(){
   const name=$('f-name').value.trim(),age=$('f-age').value.trim(),msg=$('f-msg').value.trim();
-  $('liveName').textContent=name?(name+(age?' — '+age+'তম জন্মদিন 🎈':'')):'নাম এখানে দেখা যাবে';
-  $('liveMsg').textContent=msg||'তোমার শুভেচ্ছা মেসেজ এখানে দেখা যাবে 🎂';
+  $('liveName').textContent=name?(name+(age?' — '+age+T('ageSuffix')+' 🎈':'')):T('liveNamePh');
+  $('liveMsg').textContent=msg||T('liveMsgPh');
   $('liveCake').src=CAKES[selCake].img;
   $('cakePreviewImg').src=CAKES[selCake].img;
-  $('cakePreviewCap').textContent=CAKES[selCake].label+' কেক';
+  $('cakePreviewCap').textContent=cakeLabel(selCake)+' '+T('cakeWord');
   $('livePreview').style.background=LIVE_BG[selTheme];
 }
 const picker=$('cakePicker');
 Object.keys(CAKES).forEach(k=>{
   const b=document.createElement('button');b.type='button';b.className='cake-btn'+(k===selCake?' active':'');b.dataset.cake=k;
-  b.innerHTML='<img src="'+CAKES[k].img+'" alt="'+CAKES[k].label+' কেক" loading="lazy"><div>'+CAKES[k].label+'</div>';
+  b.innerHTML='<img src="'+CAKES[k].img+'" alt="'+cakeLabel(k)+' '+T('cakeWord')+'" loading="lazy"><div class="cake-name">'+cakeLabel(k)+'</div>';
   b.onclick=()=>{selCake=k;document.querySelectorAll('.cake-btn').forEach(x=>x.classList.toggle('active',x.dataset.cake===k));updateLive();confettiBurst(40);};
   picker.appendChild(b);
 });
@@ -865,10 +944,10 @@ document.querySelectorAll('.theme-btn').forEach(b=>{
   b.onclick=()=>{selTheme=b.dataset.theme;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.body.className='theme-'+selTheme;updateLive();confettiBurst(36);};
 });
 ['f-name','f-age','f-msg'].forEach(id=>$(id).addEventListener('input',updateLive));
-updateLive();
+updateLive();applyLang();
 $('makeBtn').onclick=async()=>{
   const name=$('f-name').value.trim();
-  if(!name){toast('আগে নামটা লেখো 🎂');$('f-name').focus();return;}
+  if(!name){toast(T('needName'));$('f-name').focus();return;}
   const val=id=>$(id).value.trim();
   const photos=$('f-photos').value.split(/[\n,]+/).map(s=>s.trim()).filter(s=>/^https?:\/\//.test(s));
   const data={name,age:val('f-age'),msg:val('f-msg'),from:val('f-from'),letter:val('f-letter'),gift:val('f-gift'),photos:photos.join('\n'),theme:selTheme,cake:selCake};
@@ -884,22 +963,22 @@ $('makeBtn').onclick=async()=>{
     builtLink=base+'?'+p.toString();
    }
   }
-  $('linkBox').innerHTML='✅ ছোট্ট link তৈরি ('+builtLink.length+' অক্ষর)<br><span style="word-break:break-all;opacity:.92">'+builtLink+'</span>';
+  $('linkBox').innerHTML='<span class="link-head">'+T('linkMade')+' ('+builtLink.length+' '+T('chars')+')</span><br><span style="word-break:break-all;opacity:.92">'+builtLink+'</span>';
   $('linkBox').style.display='block';
   try{const qc=document.createElement('canvas');qc.width=qc.height=220;
     drawQR(qc.getContext('2d'),builtLink,18,18,184);
     const qi=document.createElement('img');qi.src=qc.toDataURL();qi.alt='QR code';
     qi.style.cssText='display:block;margin:12px auto 4px;width:150px;height:150px;border-radius:14px';
     $('linkBox').appendChild(qi);
-    const qcap=document.createElement('div');qcap.textContent='📷 QR স্ক্যান করলেই celebration খুলবে';
+    const qcap=document.createElement('div');qcap.className='qr-cap';qcap.textContent=T('qrCap');
     qcap.style.cssText='text-align:center;opacity:.9';$('linkBox').appendChild(qcap);
   }catch(e){}
   ['copyBtn','waBtn','previewBtn','imgShareBtn'].forEach(id=>$(id).style.display='block');
-  confettiBurst(110);balloons(8);toast('Link তৈরি! 🎉');
+  confettiBurst(110);balloons(8);toast(T('linkToast'));
 };
 $('copyBtn').onclick=async()=>{
-  try{await navigator.clipboard.writeText(builtLink);toast('Link copy হয়েছে 📋');}
-  catch(e){const ta=document.createElement('textarea');ta.value=builtLink;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Link copy হয়েছে 📋');}
+  try{await navigator.clipboard.writeText(builtLink);toast(T('copied'));}
+  catch(e){const ta=document.createElement('textarea');ta.value=builtLink;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(T('copied'));}
 };
 $('waBtn').onclick=()=>{const name=$('f-name').value.trim();const text='🎂 '+name+', তোমার জন্য জন্মদিনের একটা ছোট্ট surprise বানিয়েছি! 🎉\nখুলে দেখো — কেকের মোমবাতিও নেভাতে পারবে 🕯️\n'+builtLink;window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');};
 $('previewBtn').onclick=()=>{if(builtLink)location.href=builtLink;};
@@ -1004,9 +1083,9 @@ if(params.get('name')){
   document.title='🎂 Happy Birthday '+name+'!';
   $('c-hb').innerHTML='Happy Birthday!'.split('').map((ch,i)=>'<span style="animation-delay:'+(i*.06)+'s">'+(ch===' '?'&nbsp;':ch)+'</span>').join('');
   $('c-name').textContent=name+' 🎉';
-  if(age){$('c-age').style.display='inline-block';$('c-age').textContent='🎈 '+age+'তম জন্মদিন';}
-  $('c-msg').textContent=msg||'শুভ জন্মদিন! তোমার প্রতিটা দিন হোক হাসি, সুখ আর সাফল্যে ভরা। অনেক অনেক শুভেচ্ছা রইল! 🎂✨';
-  if(from)$('c-from').textContent='— ভালোবাসা সহ, '+from+' 💖';
+  window.__wish={age:age,from:from,hasMsg:!!msg};if(age){$('c-age').style.display='inline-block';$('c-age').textContent='🎈 '+age+T('ageSuffix');}
+  $('c-msg').textContent=msg||T('defaultMsg');
+  if(from)$('c-from').textContent='— '+T('withLove')+from+' 💖';
   if(photos.length){const im=$('c-photo');im.src=photos[0];im.style.display='block';im.onerror=()=>im.style.display='none';}
   if(letter){$('letterSec').style.display='block';$('c-letter').textContent=letter;
     $('envelope').onclick=()=>{$('c-letter').classList.add('open');$('envelope').textContent='💌';$('letterHint').style.display='none';confettiBurst(80);firework(W/2,H*.35);};}
@@ -1024,9 +1103,9 @@ if(params.get('name')){
     blown=!blown;
     if(cake3d)cake3d.setBlown(blown);
     playMusic();firework(e.clientX,e.clientY);confettiBurst(60);balloons(4);
-    toast(blown?'মোমবাতি নিভল! ইচ্ছেটা পূরণ হোক ✨':'আবার জ্বলে উঠল! 🕯️');
+    toast(blown?T('blown'):T('relit'));
   };
-  cake3d=initCake3D($('cake3d'),selCake,toggleBlow);
+  cake3d=initCake3D($('cake3d'),selCake,toggleBlow);applyLang();
   confettiBurst(110);balloons(7);
   setTimeout(()=>firework(W*.25,H*.3),600);setTimeout(()=>firework(W*.75,H*.25),1100);setTimeout(()=>firework(W*.5,H*.2),1700);
   
