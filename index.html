@@ -1393,5 +1393,86 @@ els.forEach(function(e){io.observe(e)});})();
  }
 })();
 </script>
+
+<!-- round4 substantial interactive upgrade -->
+<style>
+.r4-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.r4-chip{flex:1;min-width:96px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(135deg,rgba(255,213,74,.92),rgba(255,138,101,.92));color:#3b1d00;border-radius:999px;padding:11px 8px;font:700 14px "Hind Siliguri","Noto Sans Bengali",sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);transition:transform .15s}
+.r4-chip:active{transform:scale(.94)}
+.r4-surprise{width:100%;margin:12px 0 2px;border:0;border-radius:999px;padding:14px;background:linear-gradient(90deg,#7c4dff,#ff4081,#ffb300);color:#fff;font:800 16px "Hind Siliguri","Noto Sans Bengali",sans-serif;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.r4-label{color:#fff;font-weight:800;margin-top:14px;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+#r4Game{margin:22px auto 6px;max-width:520px;background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.4);border-radius:26px;padding:18px 14px 14px;text-align:center;color:#fff;backdrop-filter:blur(8px)}
+#r4Game h3{margin:0 0 4px;font-size:21px}
+#r4Game p{margin:0 0 12px;opacity:.92}
+.r4-balloons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.r4-balloon{width:58px;height:72px;border:0;border-radius:50% 50% 48% 52%/56% 56% 44% 44%;font-size:25px;cursor:pointer;box-shadow:inset -10px -12px 18px rgba(0,0,0,.22),inset 10px 12px 18px rgba(255,255,255,.45),0 12px 22px rgba(0,0,0,.3);animation:r4float 2.6s ease-in-out infinite alternate;transition:transform .18s,opacity .18s}
+.r4-balloon:nth-child(2n){animation-delay:.5s}.r4-balloon:nth-child(3n){animation-delay:1s}
+.r4-balloon.popped{transform:scale(1.5);opacity:0;pointer-events:none}
+@keyframes r4float{from{transform:translateY(4px) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}
+#r4Wish{min-height:34px;font-size:19px;font-weight:800;color:#ffe082;margin-top:12px}
+.cake-stage{position:relative}
+.cake-stage:before{content:"";position:absolute;inset:-4% 6% auto;height:62%;background:radial-gradient(ellipse at 50% 0%,rgba(255,236,170,.55),transparent 65%);pointer-events:none;z-index:2}
+.cake-stage:after{content:"";position:absolute;left:50%;bottom:4%;width:72%;height:34px;transform:translateX(-50%);border:3px solid rgba(255,213,74,.75);border-top-color:transparent;border-radius:50%;box-shadow:0 0 24px rgba(255,213,74,.55);pointer-events:none;z-index:2;animation:r4ring 3s ease-in-out infinite alternate}
+@keyframes r4ring{from{opacity:.45}to{opacity:1}}
+#r4Plaque{margin:10px auto 0;width:fit-content;max-width:92%;padding:9px 20px;border-radius:999px;background:linear-gradient(135deg,#ffe082,#ffb300);color:#4a2600;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.35);text-align:center}
+@media(prefers-reduced-motion:reduce){.r4-balloon,.cake-stage:after{animation:none}}
+</style>
+<script>
+(function(){
+ const en=()=>document.documentElement.lang==='en';
+ const T={
+  tpl:()=>en()?'✍️ Pick a ready message':'✍️ তৈরি মেসেজ বেছে নাও',
+  chips:()=>en()?['💖 Sweet','😄 Funny','🥹 Emotional']:['💖 মিষ্টি','😄 মজার','🥹 আবেগী'],
+  msgs:()=>en()?[
+   'Happy Birthday! May your life be filled with laughter, love and success. 🎂',
+   'Happy Birthday! Eat lots of cake today — diet starts tomorrow! 😄🎂',
+   'On your special day, I just want you to know how much you mean to us. Happy Birthday! 🥹💖']:[
+   'শুভ জন্মদিন! তোমার জীবন হোক হাসি, ভালোবাসা আর সাফল্যে ভরা। 🎂',
+   'শুভ জন্মদিন! আজ প্রচুর কেক খাও — ডায়েট কাল থেকে! 😄🎂',
+   'তোমার এই বিশেষ দিনে শুধু বলতে চাই, তুমি আমাদের কাছে কতটা প্রিয়। শুভ জন্মদিন! 🥹💖'],
+  surprise:()=>en()?'🎲 Surprise Me — Random Cake & Theme':'🎲 Surprise Me — এলোমেলো কেক ও Theme',
+  gameT:()=>en()?'🎈 Pop the Wish Balloons':'🎈 Wish বেলুন ফাটাও',
+  gameP:()=>en()?'Tap each balloon to reveal a wish':'প্রতিটা বেলুনে ট্যাপ করে wish বের করো',
+  wishes:()=>en()?['💰 Wealth','❤️ Love','🏆 Success','😊 Happiness','🌟 All wishes come true!']:['💰 ধন-সম্পদ','❤️ ভালোবাসা','🏆 সাফল্য','😊 সুখ','🌟 সব ইচ্ছে পূরণ হোক!'],
+  done:()=>en()?'🎉 Every wish is yours!':'🎉 সব wish তোমারই!'
+ };
+ function buildCreator(){
+  const msg=document.getElementById('f-msg'); if(!msg||document.getElementById('r4Tpl'))return;
+  const lab=document.createElement('div');lab.className='r4-label';lab.id='r4Tpl';
+  const row=document.createElement('div');row.className='r4-row';
+  const chips=T.chips().map((c,i)=>{const b=document.createElement('button');b.type='button';b.className='r4-chip';b.textContent=c;
+   b.onclick=()=>{msg.value=T.msgs()[i];msg.dispatchEvent(new Event('input',{bubbles:true}));};row.appendChild(b);return b;});
+  msg.after(row);row.before(lab);
+  const themes=document.querySelector('.themes');
+  const sb=document.createElement('button');sb.type='button';sb.className='r4-surprise';sb.id='r4Surprise';
+  sb.onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)];
+   const c=pick([...document.querySelectorAll('.cake-btn')]); if(c)c.click();
+   const t=pick([...document.querySelectorAll('.theme-btn')]); if(t)t.click();};
+  if(themes)themes.after(sb);
+  const paint=()=>{lab.textContent=T.tpl();chips.forEach((b,i)=>b.textContent=T.chips()[i]);sb.textContent=T.surprise();};
+  paint(); new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ }
+ function buildGame(){
+  const stage=document.querySelector('.cake-stage'); if(!stage||document.getElementById('r4Game'))return;
+  const plaque=document.createElement('div');plaque.id='r4Plaque';stage.after(plaque);
+  const nameEl=document.getElementById('c-name');
+  const paintPlaque=()=>{const n=nameEl?nameEl.textContent.trim():'';plaque.textContent='👑 '+(n||(en()?'Birthday Star':'জন্মদিনের তারকা'))+' 👑';};
+  paintPlaque(); if(nameEl)new MutationObserver(paintPlaque).observe(nameEl,{childList:true,characterData:true,subtree:true});
+  const g=document.createElement('div');g.id='r4Game';
+  g.innerHTML='<h3></h3><p></p><div class="r4-balloons"></div><div id="r4Wish"></div>';
+  plaque.after(g);
+  const colors=['#ff5252','#ff4081','#7c4dff','#40c4ff','#69f0ae'];
+  let popped=0; const wish=g.querySelector('#r4Wish'); const wrap=g.querySelector('.r4-balloons');
+  colors.forEach((c,i)=>{const b=document.createElement('button');b.className='r4-balloon';b.style.background=c;b.textContent='🎈';b.setAttribute('aria-label','balloon');
+   b.onclick=()=>{if(b.classList.contains('popped'))return;b.classList.add('popped');popped++;
+    wish.textContent=T.wishes()[i]+'  ('+popped+'/5)';
+    if(popped===5)setTimeout(()=>wish.textContent=T.done(),700);};
+   wrap.appendChild(b);});
+  const paint=()=>{g.querySelector('h3').textContent=T.gameT();g.querySelector('p').textContent=T.gameP();paintPlaque();};
+  paint(); new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ }
+ buildCreator();buildGame();
+})();
+</script>
 </body>
 </html>
