@@ -40,13 +40,15 @@
 
 - **আজকের পড়া + spaced repetition (v2.3.0):** 🎯 হোম থেকে আজকের পড়ার queue — due revision, শিখছি/প্রিয়, অনেকদিন না-পড়া নোট (সর্বোচ্চ ১০টা); revision শেষ করলে পরেরটা নিজে নিজে ১→৩→৭→১৫→৩০→৬০ দিন পর সেট হয়; 💾 Backup না নিলে/৭ দিনের বেশি পুরোনো হলে হোমে সতর্কতা, চাপ দিলেই Backup
 
+- **দ্রুত নোট + সম্পর্কিত নোট (v2.4.0):** ⚡ হোম থেকে শিরোনাম+লেখা দিলেই দ্রুত নোট সেভ (আমার বই › সাধারণ › দ্রুত নোট, পরে সাজানো যায়); নোট খুললে 🔗 সম্পর্কিত নোট (একই টপিক/বিষয়/বই/tag অনুযায়ী, সর্বোচ্চ ৫টা, চাপ দিলে খোলে) আর 🗓️ তৈরি/শেষ বদল/শেষ পড়ার তারিখ + revision সংখ্যা দেখায়
+
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
 - ফ্রি cloud storage সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-2.3.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-2.4.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34
