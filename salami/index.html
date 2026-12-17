@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>সালামি লিংক — Salami Link</title>
+<meta name="description" content="দূরে থাকা প্রিয়জনের কাছে সালাম পাঠান, সালামি পাঠান সহজে — বিকাশ / নগদ / রকেট।">
+<meta property="og:title" content="আসসালামু আলাইকুম — সালামি লিংক">
+<meta property="og:description" content="সালাম ও সালামি পাঠানোর সুন্দর লিংক। বিকাশ / নগদ / রকেট নম্বর এক ট্যাপে কপি করুন।">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@400;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#f5c451;--gold2:#ffe29a;--ink:#fff}
+body{font-family:'Hind Siliguri',system-ui,sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;transition:background .6s}
+body.theme-emerald{background:radial-gradient(120% 70% at 50% -10%,#0e7a5f 0%,#064e3b 45%,#022c22 100%)}
+body.theme-royal{background:radial-gradient(120% 70% at 50% -10%,#6d28a8 0%,#3b1470 48%,#1c0838 100%)}
+body.theme-maroon{background:radial-gradient(120% 70% at 50% -10%,#a4133c 0%,#64102a 48%,#2e0513 100%)}
+body.theme-navy{background:radial-gradient(120% 70% at 50% -10%,#155e9e 0%,#0a3468 48%,#041a38 100%)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.10;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M36 6 L43 29 L66 36 L43 43 L36 66 L29 43 L6 36 L29 29 Z' fill='none' stroke='%23f5c451' stroke-width='1.4'/%3E%3Ccircle cx='36' cy='36' r='5' fill='none' stroke='%23f5c451'/%3E%3C/svg%3E");}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:18px 16px 60px}
+.langbar{position:fixed;top:14px;right:14px;z-index:80;display:flex;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;backdrop-filter:blur(8px)}
+.langbar button{border:0;background:transparent;color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:7px 16px;cursor:pointer}
+.langbar button.on{background:linear-gradient(135deg,var(--gold),#e09b1f);color:#3a2400}
+.hero{text-align:center;padding:34px 6px 8px}
+.crescent{font-size:58px;line-height:1;filter:drop-shadow(0 0 22px rgba(245,196,81,.85));animation:floaty 4s ease-in-out infinite;display:inline-block}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+.hero h1{font-size:42px;font-weight:700;line-height:1.15;margin-top:8px;text-shadow:0 3px 24px rgba(0,0,0,.45)}
+.hero h1 .g{background:linear-gradient(90deg,var(--gold2),var(--gold),#fff3cf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{opacity:.92;font-size:16.5px;margin-top:8px;line-height:1.6}
+.badge{display:inline-block;margin-top:14px;background:rgba(255,255,255,.14);border:1px solid rgba(245,196,81,.55);color:var(--gold2);padding:5px 16px;border-radius:999px;font-weight:600;font-size:14px}
+.step{margin-top:26px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step-num{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e09b1f);color:#3a2400;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:Poppins,sans-serif;box-shadow:0 4px 14px rgba(245,196,81,.45)}
+.step-head h2{font-size:20px}
+label.lbl{display:block;font-weight:600;margin:14px 2px 7px;font-size:15.5px}
+input[type=text],input[type=tel],input[type=number],textarea,select{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-family:inherit;font-size:16.5px;outline:none;backdrop-filter:blur(6px);transition:border-color .2s,background .2s}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.6)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);background:rgba(255,255,255,.18)}
+select option{color:#123}
+textarea{resize:vertical;min-height:78px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-family:inherit;font-weight:600;font-size:15px;padding:10px 17px;border-radius:999px;cursor:pointer;transition:all .18s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:linear-gradient(135deg,var(--gold),#e09b1f);color:#3a2400;border-color:transparent;box-shadow:0 6px 18px rgba(245,196,81,.45)}
+.wallet-in{display:flex;align-items:center;gap:12px;margin-top:12px;background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.25);border-radius:18px;padding:12px 14px}
+.wallet-in .wl{flex:0 0 86px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:7px}
+.dot{width:14px;height:14px;border-radius:50%;flex:0 0 14px}
+.wallet-in input{border:0;background:rgba(0,0,0,.22);padding:11px 13px;border-radius:12px;letter-spacing:1px;font-family:Poppins,sans-serif;font-size:16px}
+.themes{display:flex;gap:12px}
+.th{width:56px;height:56px;border-radius:50%;cursor:pointer;border:3px solid rgba(255,255,255,.35);transition:all .18s}
+.th.on{border-color:var(--gold);transform:scale(1.12);box-shadow:0 0 0 4px rgba(245,196,81,.35),0 8px 20px rgba(0,0,0,.4)}
+.bigbtn{display:block;width:100%;margin-top:26px;padding:17px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffe29a,var(--gold) 45%,#e09b1f);color:#3a2400;font-family:inherit;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 12px 30px rgba(245,196,81,.4);transition:transform .15s}
+.bigbtn:active{transform:scale(.97)}
+.ghostbtn{display:block;width:100%;margin-top:12px;padding:15px;border-radius:999px;background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.45);color:#fff;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer}
+#result{display:none;margin-top:24px;background:rgba(0,0,0,.28);border:1.5px solid rgba(245,196,81,.6);border-radius:22px;padding:20px 16px;text-align:center}
+#result .linkbox{background:rgba(255,255,255,.13);border-radius:14px;padding:13px 10px;font-family:Poppins,sans-serif;font-size:14.5px;word-break:break-all;line-height:1.5}
+.share-row{display:flex;gap:10px;margin-top:14px}
+.share-row button,.share-row a{flex:1;padding:13px 4px;border-radius:999px;border:0;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;color:#fff;text-align:center}
+.err{color:#ffd2d2;font-weight:600;margin-top:12px;text-align:center;display:none}
+/* recipient */
+#recv{display:none;text-align:center;padding-top:8px}
+.scene{position:relative;height:300px;margin-top:6px}
+.moon{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:104px;filter:drop-shadow(0 0 34px rgba(245,196,81,.9));animation:moonGlow 3.4s ease-in-out infinite}
+@keyframes moonGlow{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}
+.lantern{position:absolute;top:0;font-size:44px;transform-origin:top center;animation:swing 3.6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,190,60,.8))}
+.lantern.l{left:8%}.lantern.r{right:8%;animation-delay:-1.8s}
+@keyframes swing{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+.mosque{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,96vw)}
+.salam-ar{font-family:Amiri,serif;font-size:44px;color:var(--gold2);text-shadow:0 0 26px rgba(245,196,81,.55);line-height:1.5}
+.salam-bn{font-size:34px;font-weight:700;line-height:1.35;text-shadow:0 3px 20px rgba(0,0,0,.5)}
+.reveal>*{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.9,.3,1.15)}
+.reveal.go>*{opacity:1;transform:none}
+.reveal.go>*:nth-child(2){transition-delay:.25s}.reveal.go>*:nth-child(3){transition-delay:.5s}
+.reveal.go>*:nth-child(4){transition-delay:.75s}.reveal.go>*:nth-child(5){transition-delay:1s}
+.occ-pill{display:inline-block;margin-top:14px;background:linear-gradient(135deg,var(--gold),#e09b1f);color:#3a2400;font-weight:700;padding:7px 22px;border-radius:999px;font-size:16px;box-shadow:0 8px 22px rgba(245,196,81,.45)}
+.from-line{margin-top:16px;font-size:19px;line-height:1.65}
+.from-line b{color:var(--gold2)}
+.msg-card{margin:20px auto 0;background:rgba(255,255,255,.13);border:1.5px solid rgba(245,196,81,.5);border-radius:22px;padding:20px 18px;font-size:17.5px;line-height:1.75;backdrop-filter:blur(6px)}
+.sec-title{margin:34px 0 6px;font-size:22px}
+.sec-sub{opacity:.9;font-size:15px;line-height:1.6}
+.amt-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.amt{border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-family:Poppins,sans-serif;font-weight:700;font-size:17px;padding:12px 20px;border-radius:999px;cursor:pointer;transition:all .18s}
+.amt.on{background:linear-gradient(135deg,#ffe29a,var(--gold));color:#3a2400;border-color:transparent;transform:scale(1.08);box-shadow:0 8px 22px rgba(245,196,81,.5)}
+.wcard{margin-top:16px;border-radius:24px;padding:20px 18px;text-align:left;color:#fff;position:relative;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+.wcard::after{content:'✦';position:absolute;right:14px;top:8px;font-size:54px;opacity:.22}
+.wcard.bkash{background:linear-gradient(130deg,#e2136e,#a30d50)}
+.wcard.nagad{background:linear-gradient(130deg,#f6921e,#d95d00)}
+.wcard.rocket{background:linear-gradient(130deg,#8c3494,#5b1f66)}
+.wcard .wname{font-size:19px;font-weight:700}
+.wcard .wnum{font-family:Poppins,sans-serif;font-size:27px;font-weight:800;letter-spacing:2px;margin:6px 0 14px}
+.wcard .wamt{font-size:15px;opacity:.95;margin-bottom:12px;font-weight:600}
+.copybtn{background:#fff;color:#222;border:0;font-family:inherit;font-weight:700;font-size:16.5px;padding:12px 26px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .15s}
+.copybtn:active{transform:scale(.94)}
+.steps3{margin:26px auto 0;text-align:left;background:rgba(0,0,0,.25);border-radius:20px;padding:18px 20px;line-height:2;font-size:16px}
+.makeown{margin-top:36px;font-size:15.5px;opacity:.95}
+.makeown a{color:var(--gold2);font-weight:700}
+/* opening overlay */
+#opening{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#0e7a5f,#022c22 75%)}
+#opening .env{font-size:110px;animation:envBob 1.8s ease-in-out infinite;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5));cursor:pointer}
+@keyframes envBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+#opening h2{font-size:30px;margin-top:14px;line-height:1.4}
+#opening p{opacity:.92;margin-top:8px;font-size:16.5px;line-height:1.6}
+#opening .bigbtn{max-width:340px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);background:#123;color:#fff;border:1.5px solid var(--gold);padding:13px 26px;border-radius:999px;font-weight:700;font-size:16px;z-index:90;transition:transform .35s cubic-bezier(.2,.9,.3,1.3);box-shadow:0 14px 34px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.coin{position:fixed;top:-50px;z-index:65;font-size:30px;pointer-events:none;animation:coinFall linear forwards}
+@keyframes coinFall{to{transform:translateY(112vh) rotate(560deg)}}
+@media(max-width:400px){.hero h1{font-size:36px}.salam-bn{font-size:29px}.wcard .wnum{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body class="theme-emerald">
+<div id="stars"></div>
+<canvas id="confetti"></canvas>
+<div class="langbar"><button id="langBn" class="on">বাংলা</button><button id="langEn">EN</button></div>
+
+<div id="opening">
+  <div class="env" id="envTap">💌</div>
+  <h2 id="openTitle"></h2>
+  <p id="openSub"></p>
+  <button class="bigbtn" id="openBtn"></button>
+</div>
+
+<div class="wrap">
+  <!-- CREATOR -->
+  <div id="creator">
+    <div class="hero">
+      <span class="crescent">🌙</span>
+      <h1 data-i18n="title"></h1>
+      <p data-i18n="subtitle"></p>
+      <span class="badge" data-i18n="badge"></span>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-num">1</span><h2 data-i18n="s1"></h2></div>
+      <label class="lbl" data-i18n="nameLbl"></label>
+      <input type="text" id="fName" maxlength="40">
+      <label class="lbl" data-i18n="occLbl"></label>
+      <div class="chips" id="occChips"></div>
+      <label class="lbl" data-i18n="msgLbl"></label>
+      <textarea id="fMsg" maxlength="300"></textarea>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-num">2</span><h2 data-i18n="s2"></h2></div>
+      <div id="walletInputs"></div>
+      <label class="lbl" data-i18n="amtLbl"></label>
+      <div class="chips" id="amtChips"></div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="step-num">3</span><h2 data-i18n="s3"></h2></div>
+      <div class="themes" id="themeRow"></div>
+      <button class="bigbtn" id="makeBtn"></button>
+      <button class="ghostbtn" id="previewBtn"></button>
+      <p class="err" id="err"></p>
+      <div id="result">
+        <p style="font-weight:700;font-size:18px" data-i18n="ready"></p>
+        <div class="linkbox" id="linkBox" style="margin-top:12px"></div>
+        <div class="share-row">
+          <button id="copyLink" style="background:linear-gradient(135deg,#ffe29a,#e09b1f);color:#3a2400"></button>
+          <a id="shareWa" target="_blank" rel="noopener" style="background:#25d366">WhatsApp</a>
+          <a id="shareFb" target="_blank" rel="noopener" style="background:#1877f2">Facebook</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECIPIENT -->
+  <div id="recv">
+    <div class="scene">
+      <span class="lantern l">🏮</span><span class="lantern r">🏮</span>
+      <div class="moon">🌙</div>
+      <svg class="mosque" viewBox="0 0 430 150" aria-hidden="true">
+        <g fill="#02150f" opacity=".92">
+          <rect x="0" y="128" width="430" height="22"/>
+          <rect x="140" y="86" width="150" height="46"/>
+          <path d="M215 22 C 176 52 158 66 150 88 L280 88 C 272 66 254 52 215 22Z"/>
+          <rect x="212" y="6" width="5" height="20"/>
+          <rect x="66" y="58" width="20" height="74"/><path d="M76 30 C 64 44 60 50 58 60 L94 60 C 92 50 88 44 76 30Z"/>
+          <rect x="344" y="58" width="20" height="74"/><path d="M354 30 C 342 44 338 50 336 60 L372 60 C 370 50 366 44 354 30Z"/>
+          <rect x="104" y="104" width="40" height="28"/><rect x="286" y="104" width="40" height="28"/>
+        </g>
+        <g fill="#ffd97a">
+          <rect x="72" y="76" width="8" height="14" rx="4"/><rect x="350" y="76" width="8" height="14" rx="4"/>
+          <rect x="196" y="100" width="12" height="20" rx="6"/><rect x="222" y="100" width="12" height="20" rx="6"/>
+          <rect x="116" y="112" width="9" height="14" rx="4"/><rect x="305" y="112" width="9" height="14" rx="4"/>
+        </g>
+        <text x="215" y="14" text-anchor="middle" font-size="17" fill="#f5c451">☪</text>
+      </svg>
+    </div>
+    <div class="reveal" id="revealBox">
+      <div class="salam-ar">ٱلسَّلَامُ عَلَيْكُمْ</div>
+      <div class="salam-bn" data-i18n="salam"></div>
+      <div><span class="occ-pill" id="occPill"></span></div>
+      <p class="from-line" id="fromLine"></p>
+      <div class="msg-card" id="msgCard"></div>
+    </div>
+
+    <h3 class="sec-title" data-i18n="sendTitle"></h3>
+    <p class="sec-sub" data-i18n="sendSub"></p>
+    <div class="amt-chips" id="recvAmts"></div>
+    <div id="walletCards"></div>
+    <div class="steps3" id="steps3"></div>
+    <p class="makeown"><span data-i18n="ownQ"></span> <a href="./" data-i18n="ownLink"></a></p>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const WALLETS=[
+ {key:'bkash',bn:'বিকাশ',en:'bKash',color:'#e2136e'},
+ {key:'nagad',bn:'নগদ',en:'Nagad',color:'#f6921e'},
+ {key:'rocket',bn:'রকেট',en:'Rocket',color:'#8c3494'}];
+const OCCS=[
+ {key:'eidfitr',bn:'🌙 ঈদুল ফিতর',en:'🌙 Eid-ul-Fitr',greetBn:'ঈদ মোবারক!',greetEn:'Eid Mubarak!'},
+ {key:'eidadha',bn:'🕌 ঈদুল আজহা',en:'🕌 Eid-ul-Adha',greetBn:'ঈদ মোবারক!',greetEn:'Eid Mubarak!'},
+ {key:'wedding',bn:'💍 বিয়ে',en:'💍 Wedding',greetBn:'শুভ বিবাহ!',greetEn:'Happy Wedding!'},
+ {key:'salam',bn:'🤲 এমনিতেই সালাম',en:'🤲 Just Salam',greetBn:'ভালোবাসা রইলো!',greetEn:'With love!'}];
+const AMOUNTS=[50,100,200,500,1000,2000];
+const THEMES=['emerald','royal','maroon','navy'];
+const THEME_BG={emerald:'radial-gradient(circle at 35% 30%,#0e7a5f,#022c22)',royal:'radial-gradient(circle at 35% 30%,#6d28a8,#1c0838)',maroon:'radial-gradient(circle at 35% 30%,#a4133c,#2e0513)',navy:'radial-gradient(circle at 35% 30%,#155e9e,#041a38)'};
+const T={
+ bn:{title:'<span class="g">সালামি</span> লিংক',subtitle:'দূরে থাকা প্রিয়জনকে সরাসরি বলতে লজ্জা লাগে?<br>এই লিংক পাঠিয়ে দিন — সালামও যাবে, সালামির নম্বরও যাবে। 🤲',
+ badge:'✦ সম্পূর্ণ ফ্রি ✦',s1:'আপনার তথ্য',nameLbl:'আপনার নাম',namePh:'যেমন: আপনার নাম লিখুন',occLbl:'কিসের সালামি?',msgLbl:'মেসেজ (ইচ্ছে হলে)',msgPh:'যেমন: দূরে আছেন বলে সালামটা লিংকেই পাঠালাম, দোয়া করবেন 🤲',
+ s2:'মোবাইল ওয়ালেট নম্বর',numPh:'01XXXXXXXXX',amtLbl:'সাজানো পরিমাণ (ইচ্ছে হলে)',noAmt:'পরিমাণ নয়',s3:'রঙ বেছে লিংক বানান',make:'🔗 সালামি লিংক তৈরি করুন',making:'তৈরি হচ্ছে…',preview:'👀 নিজে দেখে নাও',ready:'🎉 আপনার সালামি লিংক তৈরি!',copy:'📋 কপি করুন',
+ errName:'আগে আপনার নাম লিখুন',errNum:'অন্তত একটা সঠিক ১১ সংখ্যার নম্বর দিন (01 দিয়ে শুরু)',errBad:'নম্বর ঠিক আছে কিনা দেখুন — ১১ সংখ্যা, 01 দিয়ে শুরু হতে হবে',
+ salam:'আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ',sendTitle:'💸 সালামি পাঠান',sendSub:'পরিমাণ বেছে নিন, তারপর নম্বর কপি করে অ্যাপ থেকে পাঠিয়ে দিন।',
+ ownQ:'নিজের সালামি লিংক বানাতে চান?',ownLink:'এখানে ক্লিক করুন',copyNum:'📋 নম্বর কপি করুন',copied:'✅ নম্বর কপি হয়েছে!',linkCopied:'✅ লিংক কপি হয়েছে!',
+ personal:'পার্সোনাল নম্বর',sendAmt:a=>'সালামি: ৳'+a,anyAmt:'যেকোনো পরিমাণ পাঠাতে পারেন',
+ steps:'<b>কীভাবে পাঠাবেন?</b><br>১. উপরে নম্বর কপি করুন<br>২. বিকাশ / নগদ / রকেট অ্যাপ খুলুন<br>৩. “Send Money”-তে নম্বর বসিয়ে সালামি পাঠিয়ে দিন 🤲',
+ openT:n=>n+' আপনার জন্য সালাম পাঠিয়েছেন',openS:'খামটা খুললেই সালাম আর সালামির নম্বর পেয়ে যাবেন',openB:'💌 সালাম খুলুন',
+ from:(n,o)=>'<b>'+n+'</b> আপনাকে সালাম জানিয়েছেন',defMsg:'দূরে আছেন বলে সালামটা এই লিংকেই পাঠালাম। দোয়া করবেন, আর সালামিটা পাঠিয়ে দিলে খুব খুশি হবো 🤲',
+ shareText:'আসসালামু আলাইকুম! আপনার জন্য একটা সালাম পাঠালাম 🤲'},
+ en:{title:'<span class="g">Salami</span> Link',subtitle:'Too shy to ask loved ones far away directly?<br>Send this link — your salam and your wallet number go together. 🤲',
+ badge:'✦ Completely free ✦',s1:'Your details',nameLbl:'Your name',namePh:'Write your name',occLbl:'Salami for what?',msgLbl:'Message (optional)',msgPh:'e.g. Sending my salam through this link since you are far away 🤲',
+ s2:'Mobile wallet numbers',numPh:'01XXXXXXXXX',amtLbl:'Suggested amount (optional)',noAmt:'No amount',s3:'Pick a colour & make the link',make:'🔗 Create Salami Link',making:'Creating…',preview:'👀 Preview it yourself',ready:'🎉 Your Salami link is ready!',copy:'📋 Copy',
+ errName:'Please write your name first',errNum:'Give at least one valid 11-digit number (starting with 01)',errBad:'Check the number — 11 digits, starting with 01',
+ salam:'Assalamu Alaikum Wa Rahmatullah',sendTitle:'💸 Send Salami',sendSub:'Pick an amount, copy the number, then send from the app.',
+ ownQ:'Want your own Salami link?',ownLink:'Click here',copyNum:'📋 Copy number',copied:'✅ Number copied!',linkCopied:'✅ Link copied!',
+ personal:'Personal number',sendAmt:a=>'Salami: ৳'+a,anyAmt:'You can send any amount',
+ steps:'<b>How to send?</b><br>1. Copy the number above<br>2. Open bKash / Nagad / Rocket app<br>3. Paste it in “Send Money” and send your salami 🤲',
+ openT:n=>n+' sent you a salam',openS:'Open the envelope to see the salam and wallet number',openB:'💌 Open the salam',
+ from:n=>'<b>'+n+'</b> sends you salam',defMsg:'Since you are far away, I sent my salam through this link. Please keep me in your prayers — and I will be so happy to receive your salami 🤲',
+ shareText:'Assalamu Alaikum! I sent you a salam 🤲'}};
+let lang=localStorage.getItem('salamiLang')||'bn';
+const t=()=>T[lang];
+let sel={occ:'eidfitr',amt:0,theme:'emerald'};
+let recvData=null,recvAmt=0,builtLink='';
+
+/* stars */
+(function(){const b=$('stars');for(let i=0;i<70;i++){const s=document.createElement('div');s.className='star';const z=1+Math.random()*2.6;s.style.width=s.style.height=z+'px';s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*100+'vh';s.style.animationDelay=(Math.random()*2.6)+'s';b.appendChild(s);}})();
+
+/* confetti + coins */
+const cv=$('confetti'),ctx=cv.getContext('2d');let W,H,parts=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+const COLORS=['#f5c451','#ffe29a','#2ecc9e','#fff','#ff9ecb'];
+function burst(n=70){for(let i=0;i<n;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*H*.3,vx:(Math.random()-.5)*3,vy:2+Math.random()*3.4,s:5+Math.random()*7,c:COLORS[i%COLORS.length],r:Math.random()*3,vr:(Math.random()-.5)*.25});}
+(function loop(){ctx.clearRect(0,0,W,H);parts=parts.filter(p=>p.y<H+40);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);ctx.restore();}
+ requestAnimationFrame(loop);})();
+function coinRain(n=16){for(let i=0;i<n;i++){const c=document.createElement('div');c.className='coin';c.textContent=['🪙','💰','✨'][i%3];c.style.left=Math.random()*94+'vw';c.style.animationDuration=(1.8+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.7)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4200);}}
+let toastTimer;
+function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
+async function copyText(txt,msg){try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}toast(msg);}
+
+/* build creator controls */
+function buildControls(){
+ $('occChips').innerHTML=OCCS.map(o=>'<button type="button" class="chip'+(sel.occ===o.key?' on':'')+'" data-occ="'+o.key+'">'+o[lang]+'</button>').join('');
+ $('amtChips').innerHTML='<button type="button" class="chip'+(sel.amt===0?' on':'')+'" data-amt="0">'+t().noAmt+'</button>'+
+   AMOUNTS.map(a=>'<button type="button" class="chip'+(sel.amt===a?' on':'')+'" data-amt="'+a+'">৳'+a+'</button>').join('');
+ $('walletInputs').innerHTML=WALLETS.map(w=>'<div class="wallet-in"><span class="wl"><span class="dot" style="background:'+w.color+'"></span>'+w[lang]+'</span>'+
+   '<input type="tel" inputmode="numeric" maxlength="11" id="in_'+w.key+'" placeholder="'+t().numPh+'" value="'+esc(($('in_'+w.key)||{}).value||'')+'"></div>').join('');
+ $('themeRow').innerHTML=THEMES.map(th=>'<div class="th'+(sel.theme===th?' on':'')+'" data-theme="'+th+'" style="background:'+THEME_BG[th]+'"></div>').join('');
+ document.querySelectorAll('[data-occ]').forEach(b=>b.onclick=()=>{sel.occ=b.dataset.occ;buildControls();});
+ document.querySelectorAll('#amtChips [data-amt]').forEach(b=>b.onclick=()=>{sel.amt=+b.dataset.amt;buildControls();});
+ document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{sel.theme=b.dataset.theme;document.body.className='theme-'+sel.theme;buildControls();});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function applyLang(){
+ document.documentElement.lang=lang;
+ $('langBn').classList.toggle('on',lang==='bn');$('langEn').classList.toggle('on',lang==='en');
+ document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=t()[el.dataset.i18n]||'';});
+ $('fName').placeholder=t().namePh;$('fMsg').placeholder=t().msgPh;
+ $('makeBtn').textContent=t().make;$('previewBtn').textContent=t().preview;$('copyLink').textContent=t().copy;
+ buildControls();
+ if(recvData)renderRecv(false);
+}
+$('langBn').onclick=()=>{lang='bn';localStorage.setItem('salamiLang',lang);applyLang();};
+$('langEn').onclick=()=>{lang='en';localStorage.setItem('salamiLang',lang);applyLang();};
+
+function collect(){
+ const d={name:$('fName').value.trim(),occ:sel.occ,msg:$('fMsg').value.trim(),amt:sel.amt||'',theme:sel.theme};
+ WALLETS.forEach(w=>{d[w.key]=$('in_'+w.key).value.replace(/\D/g,'');});
+ return d;
+}
+function validate(d){
+ const err=$('err');err.style.display='none';
+ if(!d.name){err.textContent=t().errName;err.style.display='block';$('fName').focus();return false;}
+ const nums=WALLETS.map(w=>d[w.key]).filter(Boolean);
+ if(!nums.length){err.textContent=t().errNum;err.style.display='block';return false;}
+ if(nums.some(n=>!/^01\d{9}$/.test(n))){err.textContent=t().errBad;err.style.display='block';return false;}
+ return true;
+}
+
+/* short link via same Firebase RTDB pattern as birthday-wish */
+const FB_DB='https://secret-hangout-default-rtdb.firebaseio.com';
+const SL_KEY='0000000000001-b17bd001';
+async function slTopic(code){
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('salamlink:'+code));
+ return 'sh-'+[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16);
+}
+async function storeShort(data){
+ const alphabet='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+ for(let a=0;a<6;a++){
+  let code='';const rnd=new Uint8Array(6);crypto.getRandomValues(rnd);
+  rnd.forEach(v=>code+=alphabet[v%alphabet.length]);
+  const url=FB_DB+'/'+await slTopic(code)+'/'+SL_KEY+'.json';
+  const existing=await fetch(url).then(r=>r.json()).catch(()=>null);
+  if(existing)continue;
+  const res=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({m:JSON.stringify(data)})});
+  if(res.ok)return code;
+ }
+ throw new Error('store failed');
+}
+async function fetchShort(code){
+ const url=FB_DB+'/'+await slTopic(code)+'/'+SL_KEY+'.json';
+ const rec=await fetch(url).then(r=>r.json());
+ if(!rec||!rec.m)throw new Error('not found');
+ return JSON.parse(rec.m);
+}
+function longLink(d){
+ const p=new URLSearchParams();Object.entries(d).forEach(([k,v])=>{if(v)p.set(k,v);});
+ return location.origin+location.pathname+'?'+p.toString();
+}
+$('makeBtn').onclick=async()=>{
+ const d=collect();if(!validate(d))return;
+ const btn=$('makeBtn');btn.textContent=t().making;btn.disabled=true;
+ try{const code=await storeShort(d);builtLink=location.origin+location.pathname+'?s='+code;}
+ catch(e){builtLink=longLink(d);}
+ btn.textContent=t().make;btn.disabled=false;
+ $('linkBox').textContent=builtLink;$('result').style.display='block';
+ $('shareWa').href='https://wa.me/?text='+encodeURIComponent(t().shareText+' '+builtLink);
+ $('shareFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(builtLink);
+ $('result').scrollIntoView({behavior:'smooth',block:'center'});
+ burst(80);coinRain(14);
+};
+$('copyLink').onclick=()=>copyText(builtLink,t().linkCopied);
+$('previewBtn').onclick=()=>{const d=collect();if(!validate(d))return;showRecv(d,true);};
+
+/* recipient */
+function renderRecv(animate=true){
+ const d=recvData;if(!d)return;
+ document.body.className='theme-'+(THEMES.includes(d.theme)?d.theme:'emerald');
+ const occ=OCCS.find(o=>o.key===d.occ)||OCCS[0];
+ $('occPill').textContent=lang==='bn'?occ.greetBn:occ.greetEn;
+ $('fromLine').innerHTML=t().from(esc(d.name));
+ $('msgCard').textContent=d.msg||t().defMsg;
+ $('steps3').innerHTML=t().steps;
+ if(!recvAmt&&d.amt)recvAmt=+d.amt;
+ $('recvAmts').innerHTML=AMOUNTS.map(a=>'<button type="button" class="amt'+(recvAmt===a?' on':'')+'" data-ramt="'+a+'">৳'+a+'</button>').join('');
+ document.querySelectorAll('[data-ramt]').forEach(b=>b.onclick=()=>{recvAmt=+b.dataset.ramt;renderRecv(false);coinRain(8);});
+ $('walletCards').innerHTML=WALLETS.filter(w=>d[w.key]).map(w=>
+  '<div class="wcard '+w.key+'"><div class="wname">'+w[lang]+' · '+t().personal+'</div>'+
+  '<div class="wnum">'+esc(d[w.key])+'</div>'+
+  '<div class="wamt">'+(recvAmt?t().sendAmt(recvAmt):t().anyAmt)+'</div>'+
+  '<button type="button" class="copybtn" data-copy="'+esc(d[w.key])+'">'+t().copyNum+'</button></div>').join('');
+ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{copyText(b.dataset.copy,t().copied);burst(50);coinRain(12);});
+ if(animate){const r=$('revealBox');r.classList.remove('go');void r.offsetWidth;r.classList.add('go');}
+}
+function showRecv(d,isPreview){
+ recvData=d;recvAmt=d.amt?+d.amt:0;
+ $('creator').style.display='none';$('recv').style.display='block';
+ if(isPreview){renderRecv(true);burst(70);window.scrollTo({top:0});return;}
+ $('opening').style.display='flex';
+ $('openTitle').textContent=t().openT(d.name);
+ $('openSub').textContent=t().openS;$('openBtn').textContent=t().openB;
+ renderRecv(false);
+}
+function openSalam(){
+ $('opening').style.display='none';window.scrollTo({top:0});
+ renderRecv(true);burst(90);coinRain(18);
+ setTimeout(()=>burst(60),900);
+}
+$('openBtn').onclick=openSalam;$('envTap').onclick=openSalam;
+
+/* boot */
+(async()=>{
+ const p=new URLSearchParams(location.search);
+ applyLang();
+ const s=p.get('s');
+ if(s&&/^[A-Za-z0-9]{6}$/.test(s)){
+   try{showRecv(await fetchShort(s),false);return;}catch(e){}
+ }
+ if(p.get('name')){
+   const d={};['name','occ','msg','amt','theme','bkash','nagad','rocket'].forEach(k=>d[k]=p.get(k)||'');
+   showRecv(d,false);
+ }
+})();
+</script>
+</body>
+</html>
