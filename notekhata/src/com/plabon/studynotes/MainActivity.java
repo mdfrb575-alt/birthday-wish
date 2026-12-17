@@ -484,6 +484,10 @@ public class MainActivity extends Activity {
     body.addView(psyB,lp(-1,dp(50),10));psyB.setOnClickListener(v->showPsychology());
     Button socB=btn("👥 সমাজবিজ্ঞান — সমাজ, সংস্কৃতি, পরিবার, পরিবর্তন এক জায়গায়",Color.WHITE,0xFF9A3412);
     body.addView(socB,lp(-1,dp(50),10));socB.setOnClickListener(v->showSociology());
+    Button islB=btn("🕌 ইসলাম শিক্ষা — ঈমান, ইবাদত, আখলাক, ইতিহাস এক জায়গায়",Color.WHITE,0xFF166534);
+    body.addView(islB,lp(-1,dp(50),10));islB.setOnClickListener(v->showIslam());
+    Button swB=btn("🤝 সমাজকর্ম — পদ্ধতি, সমস্যা, কল্যাণ, নিরাপত্তা এক জায়গায়",Color.WHITE,0xFF0F766E);
+    body.addView(swB,lp(-1,dp(50),10));swB.setOnClickListener(v->showSocialWork());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2272,7 +2276,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v5.9.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.1.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2324,6 +2328,8 @@ public class MainActivity extends Activity {
         +"• 📣 বিপণন: বিপণন মিশ্রণ (4P), পণ্যের জীবনচক্র, মূল্য নির্ধারণ, বণ্টন প্রণালি, বিজ্ঞাপন-বিক্রয় প্রসার, ভোক্তা আচরণ ও বাজার বিভাজনের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧩 মনোবিজ্ঞান: মস্তিষ্ক ও আচরণ, শিখন, স্মৃতি, বুদ্ধি, ব্যক্তিত্ব, প্রেষণা, আবেগ ও মানসিক স্বাস্থ্যের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 👥 সমাজবিজ্ঞান: সমাজ ও সংস্কৃতি, সামাজিকীকরণ, পরিবার, স্তরবিন্যাস, বিচ্যুতি ও সামাজিক পরিবর্তনের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🕌 ইসলাম শিক্ষা: ঈমান ও ইসলামের ভিত্তি, কুরআন-হাদিস, নামাজ-রোজা-জাকাত-হজ, আখলাক ও নবী-রাসূলদের জীবনীর quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🤝 সমাজকর্ম: ব্যক্তি-দল-সমষ্টি পদ্ধতি, দারিদ্র্য-বেকারত্ব-মাদক-বাল্যবিবাহ, শিশু-নারী কল্যাণ, সামাজিক নিরাপত্তা ও ক্ষুদ্রঋণের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -5421,6 +5427,208 @@ public class MainActivity extends Activity {
         cm.setPrimaryClip(ClipData.newPlainText("sociology",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
       card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
         cm.setPrimaryClip(ClipData.newPlainText("sociology",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — বিস্তারিত ও উদাহরণের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+
+  // ---------- v6.0.0: ইসলাম শিক্ষা quick revision ----------
+  static final String[][] ISLAM={
+    {"ঈমান ও ইসলামের ভিত্তি", "ইসলাম ও ঈমান", "ইসলাম অর্থ আত্মসমর্পণ ও শান্তি। ঈমান হলো অন্তরে বিশ্বাস, মুখে স্বীকার এবং কাজে তার প্রকাশ। ঈমানের মূল বিষয়: আল্লাহ, ফেরেশতা, আসমানি কিতাব, নবী-রাসূল, আখিরাত এবং তাকদিরের ভালো-মন্দে বিশ্বাস।"},
+    {"ঈমান ও ইসলামের ভিত্তি", "ইসলামের পাঁচ স্তম্ভ", "ইসলামের পাঁচটি ভিত্তি হলো কালিমা, নামাজ, জাকাত, রোজা ও হজ। কালিমা বিশ্বাসের ঘোষণা; নামাজ ও রোজা শারীরিক ইবাদত, জাকাত আর্থিক ইবাদত এবং হজ শারীরিক ও আর্থিক উভয় ধরনের ইবাদত।"},
+    {"ঈমান ও ইসলামের ভিত্তি", "তাওহিদ ও শিরক", "তাওহিদ হলো আল্লাহকে এক ও অদ্বিতীয় হিসেবে বিশ্বাস করা এবং ইবাদত শুধু তাঁর জন্য করা। আল্লাহর সঙ্গে কাউকে শরিক করা শিরক। সূরা ইখলাসে আল্লাহর একত্ব ও অমুখাপেক্ষিতার কথা সংক্ষেপে বলা হয়েছে।"},
+    {"ঈমান ও ইসলামের ভিত্তি", "রিসালাত ও আখিরাত", "রিসালাত হলো আল্লাহর পক্ষ থেকে নবী-রাসূলদের মাধ্যমে মানুষের কাছে হিদায়াত পৌঁছানো। আখিরাতে বিশ্বাসের মধ্যে মৃত্যু, কবর, পুনরুত্থান, হিসাব, জান্নাত ও জাহান্নাম রয়েছে। এই বিশ্বাস মানুষকে দায়িত্বশীল জীবনযাপনে উদ্বুদ্ধ করে।"},
+    {"কুরআন ও হাদিস", "কুরআনের পরিচয়", "কুরআন আল্লাহর সর্বশেষ আসমানি কিতাব, যা হজরত মুহাম্মদ (সা.)-এর ওপর জিবরাইল (আ.)-এর মাধ্যমে ২৩ বছরে নাজিল হয়। এতে ১১৪টি সূরা আছে; মক্কায় নাজিল হওয়া সূরাকে মাক্কি ও মদিনায় নাজিল হওয়া সূরাকে মাদানি বলা হয়।"},
+    {"কুরআন ও হাদিস", "ওহি ও প্রথম নাজিল", "হেরা গুহায় ধ্যানের সময় রাসূলুল্লাহ (সা.)-এর ওপর প্রথম ওহি নাজিল হয়। সূরা আলাকের প্রথম আয়াতগুলোতে পড়ার নির্দেশ ও কলমের মাধ্যমে শিক্ষার কথা আছে। ওহি হলো আল্লাহর পক্ষ থেকে নবীদের কাছে পাঠানো বার্তা।"},
+    {"কুরআন ও হাদিস", "হাদিস ও সুন্নাহ", "রাসূলুল্লাহ (সা.)-এর কথা, কাজ ও অনুমোদনকে হাদিস বলা হয়; তাঁর জীবনপদ্ধতি সুন্নাহ। সহিহ বুখারি ও সহিহ মুসলিমসহ সিহাহ সিত্তাহ ছয়টি প্রসিদ্ধ হাদিসগ্রন্থ। হাদিস কুরআনের ব্যাখ্যা ও বাস্তব প্রয়োগ বুঝতে সাহায্য করে।"},
+    {"কুরআন ও হাদিস", "কুরআন তিলাওয়াতের আদব", "কুরআন তিলাওয়াতের আগে অজু করা, মনোযোগ দেওয়া এবং শুদ্ধ উচ্চারণে ধীরে পড়া উত্তম। তাজবিদ হলো কুরআনের অক্ষর ও শব্দ সঠিকভাবে উচ্চারণের নিয়ম। অর্থ বুঝে পড়লে শিক্ষা জীবনে প্রয়োগ করা সহজ হয়।"},
+    {"ইবাদত", "নামাজ", "প্রাপ্তবয়স্ক মুসলমানের ওপর প্রতিদিন পাঁচ ওয়াক্ত নামাজ ফরজ: ফজর, জোহর, আসর, মাগরিব ও এশা। নামাজের আগে অজু, পবিত্র পোশাক ও জায়গা, কিবলামুখী হওয়া এবং ওয়াক্ত হওয়া শর্ত। জামাতে নামাজ পড়লে পারস্পরিক সম্পর্ক ও শৃঙ্খলা বাড়ে।"},
+    {"ইবাদত", "রোজা", "রমজান মাসে ফজর থেকে মাগরিব পর্যন্ত পানাহার ও রোজা ভঙ্গকারী কাজ থেকে বিরত থাকা রোজা। সেহরি ও ইফতার রোজার গুরুত্বপূর্ণ অংশ। রোজা আত্মসংযম, ধৈর্য ও দরিদ্রের কষ্ট অনুভব করতে শেখায়; অসুস্থ ও মুসাফিরের জন্য শরিয়তে ছাড়ের বিধান আছে।"},
+    {"ইবাদত", "জাকাত", "নিসাব পরিমাণ সম্পদ এক বছর থাকলে নির্দিষ্ট হারে জাকাত দিতে হয়। সাধারণত নগদ অর্থ ও বাণিজ্যিক সম্পদের জাকাতের হার ২.৫ শতাংশ। জাকাতের খাত কুরআনে নির্দিষ্ট; এর উদ্দেশ্য সম্পদের পবিত্রতা ও দরিদ্রের অধিকার প্রতিষ্ঠা।"},
+    {"ইবাদত", "হজ ও উমরা", "সামর্থ্যবান মুসলমানের জীবনে একবার হজ ফরজ। জিলহজ মাসে নির্দিষ্ট দিনে মক্কায় ইহরাম, আরাফাতে অবস্থান, তাওয়াফ, সায়ি ও অন্যান্য কাজ সম্পন্ন করতে হয়। উমরা বছরের যেকোনো সময় করা যায় এবং হজের তুলনায় এর কাজ কম।"},
+    {"আখলাক ও সমাজ", "সত্যবাদিতা ও আমানত", "সত্য কথা বলা ও আমানত রক্ষা উত্তম আখলাকের অংশ। মিথ্যা, প্রতারণা ও খিয়ানত মানুষের আস্থা নষ্ট করে। রাসূলুল্লাহ (সা.) সত্যবাদিতা ও আমানতদারির জন্য ‘আল-আমিন’ উপাধি পেয়েছিলেন।"},
+    {"আখলাক ও সমাজ", "পিতা-মাতা ও আত্মীয়ের অধিকার", "পিতা-মাতার সঙ্গে সদ্ব্যবহার, তাঁদের সেবা ও দোয়া করা সন্তানের দায়িত্ব। আত্মীয়তার সম্পর্ক রক্ষা এবং প্রতিবেশীর খোঁজ নেওয়া ইসলামি আখলাকের অংশ। বড়দের সম্মান ও ছোটদের স্নেহ করাও গুরুত্বপূর্ণ শিক্ষা।"},
+    {"আখলাক ও সমাজ", "ন্যায় ও মানবাধিকার", "ইসলামে ন্যায়বিচার, মানুষের জীবন ও সম্পদের নিরাপত্তা এবং অন্যের অধিকার রক্ষার ওপর গুরুত্ব দেওয়া হয়েছে। ধর্ম, বর্ণ বা সম্পদের কারণে অন্যায় করা যায় না। বিদায় হজের ভাষণে মানুষের জীবন ও সম্পদের পবিত্রতার কথা বলা হয়েছে।"},
+    {"আখলাক ও সমাজ", "পরিষ্কার-পরিচ্ছন্নতা ও পরিবেশ", "পবিত্রতা ঈমানের অংশ হিসেবে বর্ণিত হয়েছে। অজু, গোসল, পোশাক ও পরিবেশ পরিষ্কার রাখা সুস্থ জীবনের জন্য জরুরি। পানি অপচয় না করা, গাছ লাগানো এবং প্রাণীর প্রতি দয়া করাও উত্তম কাজ।"},
+    {"নবী-রাসূল ও ইতিহাস", "হজরত আদম (আ.) ও নূহ (আ.)", "হজরত আদম (আ.) প্রথম মানুষ ও প্রথম নবী। হজরত নূহ (আ.) দীর্ঘদিন তাঁর জাতিকে আল্লাহর দিকে আহ্বান করেন; অবিশ্বাসীদের ওপর মহাপ্লাবন আসে এবং বিশ্বাসীরা নৌকায় রক্ষা পান। তাঁদের জীবন থেকে ধৈর্য ও আনুগত্যের শিক্ষা পাওয়া যায়।"},
+    {"নবী-রাসূল ও ইতিহাস", "হজরত ইবরাহিম (আ.)", "হজরত ইবরাহিম (আ.) তাওহিদের দাওয়াত দেন এবং মূর্তিপূজার বিরোধিতা করেন। তিনি পুত্র ইসমাইল (আ.)-সহ কাবা ঘর নির্মাণ করেন। কুরবানির ঘটনা আল্লাহর নির্দেশের প্রতি তাঁর আনুগত্যের স্মরণ বহন করে।"},
+    {"নবী-রাসূল ও ইতিহাস", "হজরত মুসা (আ.) ও ঈসা (আ.)", "হজরত মুসা (আ.)-এর ওপর তাওরাত নাজিল হয় এবং তিনি বনী ইসরাইলকে ফেরাউনের অত্যাচার থেকে মুক্তির পথে নেতৃত্ব দেন। হজরত ঈসা (আ.)-এর ওপর ইনজিল নাজিল হয়; তিনি মানুষকে আল্লাহর ইবাদত ও সৎকাজের দিকে আহ্বান করেন।"},
+    {"নবী-রাসূল ও ইতিহাস", "রাসূলুল্লাহ (সা.)-এর জীবন", "হজরত মুহাম্মদ (সা.) ৫৭০ খ্রিস্টাব্দে মক্কায় জন্মগ্রহণ করেন এবং ৪০ বছর বয়সে নবুয়ত লাভ করেন। ৬২২ খ্রিস্টাব্দে মদিনায় হিজরতের মাধ্যমে হিজরি সনের সূচনা হয়। তাঁর জীবন সততা, দয়া, ধৈর্য ও নেতৃত্বের আদর্শ।"},
+    {"মুসলিম জীবন ও বাংলাদেশ", "মসজিদ ও জুমা", "মসজিদ মুসলমানদের নামাজ ও সামাজিক মিলনের কেন্দ্র। শুক্রবার জোহরের সময় জুমার নামাজ জামাতে আদায় করা হয় এবং তার আগে খুতবা দেওয়া হয়। মসজিদে পরিষ্কার-পরিচ্ছন্নতা ও শৃঙ্খলা রক্ষা করা সবার দায়িত্ব।"},
+    {"মুসলিম জীবন ও বাংলাদেশ", "ঈদুল ফিতর ও ঈদুল আজহা", "রমজানের রোজা শেষে শাওয়ালের ১ তারিখে ঈদুল ফিতর পালিত হয়; এর আগে সামর্থ্যবানদের ফিতরা দিতে হয়। জিলহজের ১০ তারিখে ঈদুল আজহা; সামর্থ্যবানরা কুরবানি করেন এবং মাংস আত্মীয় ও দরিদ্রদের মধ্যে ভাগ করে দেন।"},
+    {"মুসলিম জীবন ও বাংলাদেশ", "বাংলাদেশে ইসলাম", "বাংলাদেশের অধিকাংশ মানুষ মুসলমান। আরব বণিক, সুফি-সাধক ও স্থানীয় প্রচেষ্টার মাধ্যমে এ অঞ্চলে ইসলাম বিস্তার লাভ করে। মসজিদ, মাদরাসা ও ইসলামি শিক্ষা প্রতিষ্ঠান ধর্মীয় শিক্ষা ও সমাজসেবায় ভূমিকা রাখে।"},
+    {"মুসলিম জীবন ও বাংলাদেশ", "সহনশীলতা ও সম্প্রীতি", "ভিন্ন ধর্মের মানুষের সঙ্গে সদ্ব্যবহার, তাদের উপাসনালয়ের নিরাপত্তা এবং সামাজিক সম্প্রীতি রক্ষা করা গুরুত্বপূর্ণ। জোর করে ধর্ম চাপিয়ে দেওয়া ইসলামের শিক্ষা নয়। পারস্পরিক সম্মান ও ন্যায়ের ভিত্তিতে শান্তিপূর্ণ সহাবস্থান গড়ে ওঠে।"}
+  };
+  String islCat="সব", islQuery=""; boolean islAnswer=false; int islQuiz=-1;
+  void showIslam(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🕌 ইসলাম শিক্ষা",22,NAVY,true));
+    root.addView(tv("ঈমান, কুরআন-হাদিস, ইবাদত, আখলাক, নবী-রাসূলদের জীবনী ও মুসলিম জীবনের মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 ঈমান, নামাজ, জাকাত, আখলাক… খুঁজুন");
+    search.setText(islQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){islQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showIslam());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:ISLAM)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(islCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(islCat)?grad(0xFF166534,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{islCat=c;showIslam();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF166534,0xFF052E16,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(islQuiz>=0){String[] g=ISLAM[islQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(islAnswer)q.addView(tv(g[2],14,0xFFFEF3C7,false),lp(-1,-2,8));
+      Button ans=btn(islAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF166534);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{islAnswer=!islAnswer;showIslam();});}
+    Button rnd=btn(islQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF166534);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{islQuiz=new Random().nextInt(ISLAM.length);islAnswer=false;showIslam();});
+    int shown=0;
+    for(String[] g:ISLAM){
+      if(!islCat.equals("সব")&&!g[0].equals(islCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:islQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF166534,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","ইসলাম শিক্ষা");
+        n.put("subject","ইসলাম শিক্ষা");n.put("topic",g[0]);n.put("title","🕌 "+g[1]);
+        n.put("body",g[2]);n.put("tags","ইসলাম শিক্ষা,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF166534);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("islam",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("islam",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — বিস্তারিত ও উদাহরণের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+  // ---------- v6.1.0: সমাজকর্ম quick revision ----------
+  static final String[][] SOCWORK={
+    {"সমাজকর্মের ভিত্তি", "সমাজকর্ম কাকে বলে", "সমাজকর্ম হলো বৈজ্ঞানিক জ্ঞান, দক্ষতা ও মূল্যবোধের ভিত্তিতে ব্যক্তি, দল ও সমষ্টিকে তাদের সমস্যা সমাধান ও সামাজিক কার্যকারিতা বাড়াতে সাহায্য করার পেশাদার কাজ। এর লক্ষ্য শুধু সাহায্য দেওয়া নয়, মানুষকে নিজের সমস্যা মোকাবিলায় সক্ষম করা।"},
+    {"সমাজকর্মের ভিত্তি", "সমাজকল্যাণ ও সমাজসেবা", "সমাজকল্যাণ হলো মানুষের জীবনমান উন্নয়নের জন্য রাষ্ট্র ও সমাজের সংগঠিত প্রচেষ্টা। সমাজসেবা তার বাস্তব কর্মসূচি, যেমন শিক্ষা, স্বাস্থ্য ও পুনর্বাসন সেবা। সমাজকর্ম পেশাদার পদ্ধতিতে এসব সেবা পৌঁছে দেয়।"},
+    {"সমাজকর্মের ভিত্তি", "সমাজকর্মের মূল্যবোধ", "মানবমর্যাদা, আত্মনিয়ন্ত্রণের অধিকার, গোপনীয়তা, অ-বিচারমূলক মনোভাব ও ব্যক্তিস্বাতন্ত্র্যের স্বীকৃতি সমাজকর্মের মূল মূল্যবোধ। সাহায্যপ্রার্থীকে সম্মান দিয়ে তার নিজের সিদ্ধান্ত নেওয়ার সুযোগ রাখা পেশাদার আচরণের অংশ।"},
+    {"সমাজকর্মের ভিত্তি", "পেশা হিসেবে সমাজকর্ম", "বিশেষ জ্ঞানভাণ্ডার, প্রশিক্ষণ, নৈতিক বিধি, পেশাদার সংগঠন ও সমাজের স্বীকৃতি থাকলে একটি কাজ পেশা হয়। সমাজকর্মে বিশ্ববিদ্যালয় শিক্ষা ও মাঠপর্যায়ের প্রশিক্ষণ গুরুত্বপূর্ণ; স্বেচ্ছাসেবা আর পেশাদার সমাজকর্ম এক নয়।"},
+    {"পদ্ধতি ও প্রক্রিয়া", "ব্যক্তি সমাজকর্ম (Case Work)", "ব্যক্তি সমাজকর্মে একজন সাহায্যপ্রার্থীর সমস্যা গভীরভাবে বুঝে ধাপে ধাপে সাহায্য করা হয়: অধ্যয়ন, নির্ণয়, পরিকল্পনা, হস্তক্ষেপ ও মূল্যায়ন। সাক্ষাৎকার, পর্যবেক্ষণ ও নথি থেকে তথ্য সংগ্রহ করে সমস্যার কারণ খোঁজা হয়।"},
+    {"পদ্ধতি ও প্রক্রিয়া", "দল সমাজকর্ম (Group Work)", "দল সমাজকর্মে ছোট দলের সদস্যরা পারস্পরিক মিথস্ক্রিয়ার মাধ্যমে শেখে ও বদলায়। দলনেতা সদস্যদের অংশগ্রহণ, নেতৃত্ব ও সহযোগিতা বাড়াতে সাহায্য করেন। কিশোর দল, মা-দল বা পুনর্বাসন দলে এই পদ্ধতি কাজে লাগে।"},
+    {"পদ্ধতি ও প্রক্রিয়া", "সমষ্টি সংগঠন", "সমষ্টি সংগঠনে এলাকার মানুষ নিজেদের প্রয়োজন চিহ্নিত করে সম্পদ জোগাড় ও কর্মসূচি বাস্তবায়ন করে। সমাজকর্মী এখানে সহায়ক ও সংগঠকের ভূমিকা পালন করেন, সিদ্ধান্ত চাপিয়ে দেন না। পানি, রাস্তা বা স্বাস্থ্যকেন্দ্রের দাবিতে সমষ্টির ঐক্য উদাহরণ।"},
+    {"পদ্ধতি ও প্রক্রিয়া", "গবেষণা, প্রশাসন ও তত্ত্বাবধান", "সমাজকর্ম গবেষণায় সমস্যার কারণ ও কর্মসূচির কার্যকারিতা যাচাই হয়। প্রশাসনে পরিকল্পনা, বাজেট, কর্মী ও সমন্বয় পরিচালনা করা হয়। তত্ত্বাবধানে অভিজ্ঞ কর্মী নতুন কর্মীকে পথ দেখান, কাজের মান ও নৈতিকতা নিশ্চিত করেন।"},
+    {"সামাজিক সমস্যা", "দারিদ্র্য", "দারিদ্র্য হলো মৌলিক চাহিদা মেটানোর মতো আয় ও সম্পদের অভাব। বেকারত্ব, কম শিক্ষা, অসুস্থতা ও প্রাকৃতিক দুর্যোগ দারিদ্র্য বাড়ায়। কর্মসংস্থান, শিক্ষা, ক্ষুদ্রঋণ ও সামাজিক নিরাপত্তা কর্মসূচি দারিদ্র্য কমাতে সাহায্য করে।"},
+    {"সামাজিক সমস্যা", "বেকারত্ব", "কাজের যোগ্যতা ও ইচ্ছা থাকা সত্ত্বেও কাজ না পাওয়া বেকারত্ব। শিক্ষিত বেকারত্বে ডিগ্রি থাকলেও উপযুক্ত কাজ মেলে না; মৌসুমি বেকারত্ব কৃষির মতো মৌসুমনির্ভর কাজে দেখা যায়। কারিগরি শিক্ষা ও উদ্যোগ সৃষ্টি এর প্রতিকার।"},
+    {"সামাজিক সমস্যা", "মাদকাসক্তি", "মাদকের ওপর শারীরিক ও মানসিক নির্ভরতা মাদকাসক্তি। কৌতূহল, বন্ধুর চাপ, পারিবারিক অশান্তি ও সহজলভ্যতা এর কারণ হতে পারে। প্রতিরোধে সচেতনতা, চিকিৎসা ও পুনর্বাসন এবং পরিবারের সমর্থন জরুরি; শুধু শাস্তিতে সমস্যা মেটে না।"},
+    {"সামাজিক সমস্যা", "বাল্যবিবাহ ও যৌতুক", "আইনি বয়সের আগে বিয়ে বাল্যবিবাহ; এটি মেয়েদের শিক্ষা, স্বাস্থ্য ও ভবিষ্যৎ ক্ষতিগ্রস্ত করে। বিয়ের শর্ত হিসেবে অর্থ-সম্পদ দাবি যৌতুক, যা আইনে দণ্ডনীয়। শিক্ষা, সচেতনতা ও আইন প্রয়োগ দুটোই কমাতে প্রয়োজন।"},
+    {"শিশু, নারী ও পরিবার", "শিশু অধিকার", "প্রতিটি শিশুর বেঁচে থাকা, শিক্ষা, স্বাস্থ্য, সুরক্ষা ও মত প্রকাশের অধিকার আছে। শিশুশ্রম, নির্যাতন ও পাচার থেকে শিশুকে রক্ষা করা রাষ্ট্র ও সমাজের দায়িত্ব। জাতিসংঘের শিশু অধিকার সনদে এসব অধিকার স্বীকৃত।"},
+    {"শিশু, নারী ও পরিবার", "নারীর ক্ষমতায়ন", "নারীর ক্ষমতায়ন মানে শিক্ষা, অর্থনৈতিক সুযোগ, সিদ্ধান্ত গ্রহণ ও আইনি অধিকারে নারীর সক্ষমতা বাড়ানো। ঋণ, প্রশিক্ষণ ও সম্পত্তির অধিকার নারীকে স্বনির্ভর করে। ক্ষমতায়ন পরিবার ও সমাজ দুটোরই উন্নয়ন আনে।"},
+    {"শিশু, নারী ও পরিবার", "পরিবার পরিকল্পনা", "পরিবার পরিকল্পনা হলো সচেতনভাবে সন্তানের সংখ্যা ও জন্মব্যবধান ঠিক করা। এতে মা ও শিশুর স্বাস্থ্য ভালো থাকে এবং পরিবারের সম্পদ সঠিকভাবে ব্যবহার হয়। স্বাস্থ্যকর্মীর পরামর্শে উপযুক্ত পদ্ধতি বেছে নেওয়া উচিত।"},
+    {"শিশু, নারী ও পরিবার", "প্রবীণ ও প্রতিবন্ধী কল্যাণ", "বয়স্কদের আয়, স্বাস্থ্যসেবা ও সম্মানজনক জীবন নিশ্চিত করা প্রবীণ কল্যাণের লক্ষ্য। প্রতিবন্ধী ব্যক্তিদের শিক্ষা, চলাচল ও কর্মসংস্থানে সমান সুযোগ দিতে বাধাহীন পরিবেশ দরকার। দুই ক্ষেত্রেই পরিবার ও রাষ্ট্রের যৌথ ভূমিকা আছে।"},
+    {"সামাজিক নিরাপত্তা ও বাংলাদেশ", "সামাজিক নিরাপত্তা বেষ্টনী", "দরিদ্র ও ঝুঁকিপূর্ণ মানুষকে আয় ও সেবা সহায়তা দেওয়ার কর্মসূচিগুলো সামাজিক নিরাপত্তা বেষ্টনী। বয়স্ক ভাতা, বিধবা ভাতা, প্রতিবন্ধী ভাতা ও খাদ্য সহায়তা এর উদাহরণ। সঠিক উপকারভোগী নির্বাচন কর্মসূচির সাফল্যের শর্ত।"},
+    {"সামাজিক নিরাপত্তা ও বাংলাদেশ", "ক্ষুদ্রঋণ", "জামানত ছাড়া ছোট অঙ্কের ঋণ দরিদ্র মানুষকে আয়মূলক কাজে ব্যবহারের সুযোগ দেয় — এটাই ক্ষুদ্রঋণ। গ্রামীণ ব্যাংক এই ধারণাকে বিশ্বে পরিচিত করেছে। ঋণের সঙ্গে প্রশিক্ষণ ও সঞ্চয়ের অভ্যাস থাকলে উপকার বেশি হয়।"},
+    {"সামাজিক নিরাপত্তা ও বাংলাদেশ", "এনজিও ও স্বেচ্ছাসেবী সংস্থা", "বেসরকারি উন্নয়ন সংস্থা (এনজিও) শিক্ষা, স্বাস্থ্য, ক্ষুদ্রঋণ ও দুর্যোগ ত্রাণে কাজ করে। সরকারি কর্মসূচির পাশাপাশি তারা তৃণমূলে সেবা পৌঁছায়। স্বচ্ছতা ও জবাবদিহি না থাকলে এনজিওর কাজ প্রশ্নের মুখে পড়ে।"},
+    {"সামাজিক নিরাপত্তা ও বাংলাদেশ", "দুর্যোগ ব্যবস্থাপনা", "বন্যা, ঘূর্ণিঝড় ও নদীভাঙনের দেশে দুর্যোগ ব্যবস্থাপনার ধাপ হলো প্রস্তুতি, সতর্কতা, উদ্ধার-ত্রাণ ও পুনর্বাসন। আশ্রয়কেন্দ্র, আগাম সতর্কবার্তা ও স্বেচ্ছাসেবী দল প্রাণহানি কমায়। দুর্যোগের পর জীবিকা ফিরিয়ে দেওয়া পুনর্বাসনের মূল কাজ।"},
+    {"আইন ও প্রতিষ্ঠান", "সমাজসেবা অধিদপ্তর", "সমাজসেবা অধিদপ্তর সরকারের পক্ষে ভাতা, পুনর্বাসন, শিশু সুরক্ষা ও বিভিন্ন কল্যাণ কর্মসূচি বাস্তবায়ন করে। উপজেলা সমাজসেবা কার্যালয় থেকে মাঠপর্যায়ে সেবা দেওয়া হয়। উপকারভোগীর তালিকা ও যাচাই এই কাজের গুরুত্বপূর্ণ অংশ।"},
+    {"আইন ও প্রতিষ্ঠান", "প্রবেশন ও সংশোধন", "অপরাধীকে কারাগারের বদলে তত্ত্বাবধানে সমাজে থেকে সংশোধনের সুযোগ দেওয়া প্রবেশন। বিশেষ করে কিশোর অপরাধীদের ক্ষেত্রে শাস্তির চেয়ে সংশোধন ও পুনর্বাসন গুরুত্বপূর্ণ। প্রবেশন কর্মকর্তা আচরণ পর্যবেক্ষণ ও পরামর্শ দেন।"},
+    {"আইন ও প্রতিষ্ঠান", "মানবপাচার প্রতিরোধ", "প্রতারণা বা জোর করে মানুষকে শোষণের উদ্দেশ্যে স্থানান্তর করা মানবপাচার। বিদেশে চাকরির প্রলোভন এর সাধারণ কৌশল। সচেতনতা, নিরাপদ অভিবাসন ও আইন প্রয়োগ পাচার রোধে জরুরি; ভুক্তভোগীর পুনর্বাসনও দরকার।"},
+    {"আইন ও প্রতিষ্ঠান", "সামাজিক উন্নয়ন ও অংশগ্রহণ", "সামাজিক উন্নয়ন মানে মানুষের জীবনমান, শিক্ষা, স্বাস্থ্য ও সুযোগের সার্বিক উন্নতি। উন্নয়ন কর্মসূচিতে জনগণের অংশগ্রহণ থাকলে তা টেকসই হয়, কারণ মানুষ নিজের প্রয়োজন নিজেই সবচেয়ে ভালো বোঝে।"}
+  };
+  String swCat="সব", swQuery=""; boolean swAnswer=false; int swQuiz=-1;
+  void showSocialWork(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🤝 সমাজকর্ম",22,NAVY,true));
+    root.addView(tv("সমাজকর্মের পদ্ধতি, সামাজিক সমস্যা, শিশু-নারী কল্যাণ, সামাজিক নিরাপত্তা ও বাংলাদেশের কল্যাণ কর্মসূচির মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 দারিদ্র্য, বাল্যবিবাহ, ক্ষুদ্রঋণ, প্রবেশন… খুঁজুন");
+    search.setText(swQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){swQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showSocialWork());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:SOCWORK)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(swCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(swCat)?grad(0xFF0F766E,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{swCat=c;showSocialWork();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF0F766E,0xFF042F2E,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(swQuiz>=0){String[] g=SOCWORK[swQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(swAnswer)q.addView(tv(g[2],14,0xFFFEF3C7,false),lp(-1,-2,8));
+      Button ans=btn(swAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF0F766E);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{swAnswer=!swAnswer;showSocialWork();});}
+    Button rnd=btn(swQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF0F766E);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{swQuiz=new Random().nextInt(SOCWORK.length);swAnswer=false;showSocialWork();});
+    int shown=0;
+    for(String[] g:SOCWORK){
+      if(!swCat.equals("সব")&&!g[0].equals(swCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:swQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF0F766E,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","সমাজকর্ম");
+        n.put("subject","সমাজকর্ম");n.put("topic",g[0]);n.put("title","🤝 "+g[1]);
+        n.put("body",g[2]);n.put("tags","সমাজকর্ম,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF0F766E);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("socwork",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("socwork",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
     }
     if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
     root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — বিস্তারিত ও উদাহরণের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
