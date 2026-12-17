@@ -112,6 +112,70 @@ textarea{min-height:78px;resize:vertical;line-height:1.6}
 @keyframes rise{to{transform:translateY(-120vh) rotate(14deg)}}
 @media(max-width:520px){.themes{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.card{padding:18px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+
+/* ===== Premium Design Upgrade v2 ===== */
+:root{--accent:#ffd54a;--accent2:#ff7eb6;--accent3:#ff7043}
+body.theme-pink{--accent:#ff7eb6;--accent2:#c86bff;--accent3:#ff5252}
+body.theme-blue{--accent:#42a5f5;--accent2:#7c6bff;--accent3:#26c6da}
+body.theme-green{--accent:#66bb6a;--accent2:#ffd54a;--accent3:#26a69a}
+body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(70px);z-index:0;pointer-events:none;opacity:.55}
+body::before{width:62vw;height:62vw;max-width:520px;max-height:520px;left:-18vw;top:-14vw;background:radial-gradient(circle,var(--accent),transparent 68%);animation:aurora 14s ease-in-out infinite alternate}
+body::after{width:56vw;height:56vw;max-width:460px;max-height:460px;right:-16vw;bottom:-12vw;background:radial-gradient(circle,var(--accent2),transparent 68%);animation:aurora 18s ease-in-out infinite alternate-reverse}
+@keyframes aurora{from{transform:translate(0,0) scale(1)}to{transform:translate(46px,34px) scale(1.14)}}
+.wrap{max-width:700px;padding:26px 15px 84px}
+.badge{display:table;margin:6px auto 14px;padding:7px 18px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.06em;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);animation:pop .9s ease both}
+h1{font-size:clamp(36px,9.4vw,56px);color:#fff;background:none;-webkit-background-clip:initial;background-clip:initial;letter-spacing:.01em;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.5))}
+@keyframes shineText{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.sub{max-width:520px;margin:8px auto 24px;font-size:16.5px;opacity:.94}
+.card,.sec{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.05) 46%,rgba(0,0,0,.16));border:1px solid rgba(255,255,255,.30);border-radius:30px;backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);box-shadow:0 30px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -18px 34px rgba(0,0,0,.14)}
+.card::before,.sec::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(145deg,rgba(255,255,255,.65),transparent 34%,transparent 66%,var(--accent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.75}
+label{margin:20px 0 8px;font-size:15.5px;letter-spacing:.01em}
+label:first-child{margin-top:2px}
+input,textarea{background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.24));border:1px solid rgba(255,255,255,.30);border-radius:17px;padding:15px 16px;box-shadow:inset 0 2px 10px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.14);transition:border-color .25s,box-shadow .25s,transform .25s}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.52)}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,255,255,.10),0 0 24px -4px var(--accent),inset 0 2px 10px rgba(0,0,0,.3);transform:translateY(-1px)}
+.cake-btn{border-radius:24px;border:2px solid rgba(255,255,255,.20);background:linear-gradient(170deg,rgba(255,255,255,.12),rgba(0,0,0,.32));box-shadow:0 16px 36px rgba(0,0,0,.4);transition:transform .25s,border-color .25s,box-shadow .25s}
+.cake-btn:active{transform:scale(.97)}
+.cake-btn.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,255,255,.14),0 18px 42px rgba(0,0,0,.5),0 0 30px -6px var(--accent);transform:translateY(-3px)}
+.cake-preview{border-radius:26px;border:1px solid rgba(255,255,255,.38);box-shadow:0 26px 56px rgba(0,0,0,.55),0 0 34px -10px var(--accent)}
+.cake-preview .cap{font-size:19px;padding:34px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.theme-btn{border-radius:22px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.theme-btn .sw{height:72px;font-size:30px}
+.theme-btn.active{border-color:#fff;box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 26px -6px var(--accent);transform:translateY(-3px) scale(1.03)}
+.live{border-radius:26px;padding:24px 16px;border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 52px rgba(0,0,0,.45)}
+.live .lh{font-size:30px}
+.live img{border-radius:22px;border:1px solid rgba(255,255,255,.35)}
+.btn{position:relative;overflow:hidden;border-radius:19px;padding:17px;font-size:17.5px;background:linear-gradient(135deg,var(--accent3),var(--accent2) 58%,var(--accent));background-size:180% 100%;box-shadow:0 16px 36px rgba(0,0,0,.42),0 8px 26px -8px var(--accent2),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .18s,background-position .5s}
+.btn::after{content:'';position:absolute;top:0;bottom:0;width:44%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);animation:btnSheen 3.6s ease-in-out infinite}
+@keyframes btnSheen{0%,55%{left:-60%}85%,100%{left:125%}}
+.btn:active{transform:scale(.975)}
+.btn.ghost{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.32)}
+.btn.wa{background:linear-gradient(135deg,#2ee06f,#0f9d76)}
+#linkBox{border-radius:18px;background:rgba(0,0,0,.42)}
+/* celebration */
+.hero{padding:34px 4px 20px}
+.hb{font-size:clamp(40px,11vw,68px);filter:drop-shadow(0 10px 30px rgba(0,0,0,.55))}
+.hb span{background:linear-gradient(180deg,#fff6d8,var(--accent) 45%,var(--accent2));-webkit-background-clip:text;background-clip:text}
+.name{font-size:clamp(34px,10vw,56px);text-shadow:0 6px 30px rgba(0,0,0,.65),0 0 34px rgba(255,255,255,.18)}
+.age{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(10px);padding:9px 22px;font-size:16px;box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.photo{border:4px solid rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(255,255,255,.14),0 22px 48px rgba(0,0,0,.55),0 0 38px -8px var(--accent)}
+.cake-stage{width:min(560px,96vw)}
+.cake-big img{border-radius:30px;border:1px solid rgba(255,255,255,.45);box-shadow:0 40px 84px rgba(0,0,0,.72),0 0 46px -12px var(--accent)}
+.cake-big .sheen{border-radius:30px}
+.hint{display:table;margin:14px auto 0;padding:8px 18px;border-radius:999px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);font-size:14.5px;opacity:.96}
+.sec{margin:30px 0;padding:30px 22px}
+.sec h2{font-size:27px;margin-bottom:14px}
+.msg{font-size:clamp(17.5px,4.8vw,22px)}
+.envelope,.gift{display:inline-flex;align-items:center;justify-content:center;width:150px;height:150px;border-radius:50%;font-size:82px;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.30),rgba(255,255,255,.06) 58%,rgba(0,0,0,.18));border:1px solid rgba(255,255,255,.38);box-shadow:0 26px 54px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.5),0 0 36px -10px var(--accent)}
+.letter{border-radius:22px;padding:28px 22px;box-shadow:0 26px 54px rgba(0,0,0,.48)}
+.gallery img{border-radius:22px;border:1px solid rgba(255,255,255,.38);transition:transform .25s}
+.gallery img:active{transform:scale(.97)}
+#musicToggle{width:56px;height:56px;background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(0,0,0,.5));border:1px solid rgba(255,255,255,.5);box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:520px){.card{padding:20px 15px}.sec{padding:26px 17px}.envelope,.gift{width:132px;height:132px;font-size:72px}}
+.h1-text{background:linear-gradient(92deg,#fff 18%,var(--accent) 48%,var(--accent2) 78%,#fff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineText 6s ease-in-out infinite}.h1-emoji{-webkit-text-fill-color:initial}.hb{font-size:clamp(33px,9vw,62px);white-space:nowrap}
 </style>
 </head>
 <body class="theme-gold">
@@ -120,7 +184,8 @@ textarea{min-height:78px;resize:vertical;line-height:1.6}
 <div class="wrap">
   <!-- SETUP / CREATOR -->
   <section id="setup">
-    <h1>🎂 Birthday Wish</h1>
+    <div class="badge">✨ PREMIUM BIRTHDAY CELEBRATION ✨</div>
+    <h1><span class="h1-emoji">🎂</span> <span class="h1-text">Birthday Wish</span></h1>
     <p class="sub">নাম, বয়স, কেক আর মেসেজ বসাও — সুন্দর একটা link তৈরি হয়ে যাবে, পাঠিয়ে দিলেই celebration! 🎉</p>
     <div class="card">
       <label>যার জন্মদিন, তার নাম *</label>
@@ -366,6 +431,14 @@ if(params.get('name')){
   setTimeout(()=>firework(W*.25,H*.3),600);setTimeout(()=>firework(W*.75,H*.25),1100);setTimeout(()=>firework(W*.5,H*.2),1700);
   setInterval(()=>confettiBurst(42),7000);
 }
+</script>
+
+<script>
+/* scroll reveal (lightweight) */
+(function(){var els=document.querySelectorAll('.sec,.card');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+els.forEach(function(e){e.classList.add('reveal')});
+var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});
+els.forEach(function(e){io.observe(e)});})();
 </script>
 </body>
 </html>
