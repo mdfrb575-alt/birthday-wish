@@ -42,13 +42,15 @@
 
 - **দ্রুত নোট + সম্পর্কিত নোট (v2.4.0):** ⚡ হোম থেকে শিরোনাম+লেখা দিলেই দ্রুত নোট সেভ (আমার বই › সাধারণ › দ্রুত নোট, পরে সাজানো যায়); নোট খুললে 🔗 সম্পর্কিত নোট (একই টপিক/বিষয়/বই/tag অনুযায়ী, সর্বোচ্চ ৫টা, চাপ দিলে খোলে) আর 🗓️ তৈরি/শেষ বদল/শেষ পড়ার তারিখ + revision সংখ্যা দেখায়
 
+- **লক্ষ্য + অর্জন + বিষয়ের অগ্রগতি (v2.5.0):** 🏆 হোমে আজকের পড়ার লক্ষ্য (নোট খোলা/revision/নতুন নোট/plan/flashcard/quiz/শেখা/focus থেকে পয়েন্ট, প্রতিদিনের লক্ষ্য ৩/৫/১০/১৫ বেছে নেওয়া যায়, progress bar); 🏅 ১২টা badge (নোট/পৃষ্ঠা/streak/revision/শেখা/focus); 🎓 বিষয় অনুযায়ী মোট/শিখছি/শেখা শেষ + শতাংশ bar
+
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
 - ফ্রি cloud storage সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-2.4.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-2.5.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34

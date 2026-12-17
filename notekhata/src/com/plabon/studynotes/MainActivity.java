@@ -331,6 +331,8 @@ public class MainActivity extends Activity {
     body.addView(todayB,lp(-1,dp(50),10));todayB.setOnClickListener(v->showTodayQueue());
     Button quickB=btn("⚡ দ্রুত নোট — শিরোনাম আর লেখা দিলেই সেভ",Color.WHITE,0xFFD97706);
     body.addView(quickB,lp(-1,dp(50),10));quickB.setOnClickListener(v->showQuickNote());
+    Button goalB=btn("🏆 আজকের লক্ষ্য "+Math.min(todayPoints(),dailyGoal())+"/"+dailyGoal()+" পয়েন্ট  •  অর্জন ও বিষয়ের অগ্রগতি",Color.WHITE,0xFF7C3AED);
+    body.addView(goalB,lp(-1,dp(50),10));goalB.setOnClickListener(v->showGoals());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -1586,6 +1588,7 @@ public class MainActivity extends Activity {
         +"• 🏷️ tag, ⭐ প্রিয় নোট আর 📊 পড়ার হিসাব আছে\n"
         +"• 🃏 Flashcard, ❓ Quiz, 🔥 streak আর home screen widget আছে\n"
         +"• ⏱️ Focus timer, পড়ার plan, exam countdown, ▶️ যেখানে ছেড়েছিলে, ✅ শেখা-অবস্থা আছে\n"
+        +"• 🏆 প্রতিদিনের পড়ার লক্ষ্য, badge আর বিষয় অনুযায়ী শেখার অগ্রগতি আছে\n"
         +"• ছবি দেখার সময় ‹ আগের / পরের › দিয়ে পৃষ্ঠা বদলানো যায় (edit নিজে সেভ হয়); বোর্ডে 🖍️ হাইলাইট, 📏 সোজা লাইন, 🔤 লেখা বসানো যায়\n"
         +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n"
         +"• 🧩 নোট বানানোর সময় তৈরি ছক (সূত্র/সংজ্ঞা/MCQ ভুল/অধ্যায় সারাংশ) বসানো যায়; 🔊 নোট শুনে পড়া যায় (ফোনে বাংলা voice থাকলে)\n"
@@ -1642,6 +1645,90 @@ public class MainActivity extends Activity {
       toast("লেখা বের হলে কপি করে ফিরে এসে ‘কপি করা লেখা নোটে বসাও’ চাপ দাও");
     }catch(Exception e){toast("পাঠানো গেল না");}
   }
+  // ---------- v2.5.0: daily goal, badges, subject progress ----------
+  int dailyGoal(){return Math.max(1,prefs().getInt("dailyGoal",5));}
+  int todayPoints(){try{JSONObject act=new JSONObject(prefs().getString("activity","{}"));
+      JSONObject d=act.optJSONObject(dayKey(System.currentTimeMillis()));if(d==null)return 0;
+      int pts=d.optInt("open")+d.optInt("review")*2+d.optInt("create")+d.optInt("task")
+        +d.optInt("flash")+d.optInt("quiz")+d.optInt("mastered")*2;
+      String today=dayKey(System.currentTimeMillis());
+      if(today.equals(prefs().getString("focusDay","")))pts+=prefs().getInt("focusToday",0)/15;
+      return pts;}catch(Exception e){return 0;}}
+  int totalReviewsAll(){int n=0;for(JSONObject o:list())n+=o.optInt("reviewCount");return n;}
+  int masteredAll(){int n=0;for(JSONObject o:list())if("mastered".equals(o.optString("mastery")))n++;return n;}
+  int pagesAll(){int n=0;for(JSONObject o:list())n+=pages(o).size();return n;}
+  void showGoals(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setGravity(Gravity.CENTER);back.setContentDescription("ফিরে যাও");
+    hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🏆 লক্ষ্য ও অর্জন",22,NAVY,true));
+    int pts=todayPoints(),goal=dailyGoal();
+    LinearLayout gc=col();gc.setBackground(grad(PURPLE,BLUE,18));pad(gc,18,16,18,16);
+    root.addView(gc,lp(-1,-2,16));
+    gc.addView(tv(pts>=goal?"🎉 আজকের লক্ষ্য হয়ে গেছে!":"🎯 আজকের পড়ার লক্ষ্য",19,Color.WHITE,true));
+    gc.addView(tv(pts+" / "+goal+" পয়েন্ট  •  নোট খোলা ১, revision ২, নতুন নোট ১, plan-এর কাজ ১, flashcard/quiz ১, শেখা শেষ ২, প্রতি ১৫ মিনিট focus ১",13,0xFFE0E7FF,false),lp(-1,-2,6));
+    LinearLayout track=col();track.setBackground(cardBg(0xFF312E81,10));gc.addView(track,lp(-1,dp(16),12));
+    View fill=new View(this);fill.setBackground(grad(AMBER,0xFFEA580C,10));
+    track.addView(fill,new LinearLayout.LayoutParams(0,dp(16)));
+    track.post(()->fill.setLayoutParams(new LinearLayout.LayoutParams(
+      Math.max(dp(16),(int)(track.getWidth()*Math.min(1f,(float)pts/goal))),dp(16))));
+    root.addView(tv("প্রতিদিনের লক্ষ্য বেছে নাও",15,PURPLE,true),lp(-1,-2,18));
+    LinearLayout gr=row();root.addView(gr,lp(-1,-2,10));
+    int[] goals={3,5,10,15};
+    for(int i=0;i<goals.length;i++){final int g=goals[i];
+      Button b=btn(g+" পয়েন্ট",goal==g?PURPLE:Color.WHITE,goal==g?Color.WHITE:NAVY);
+      gr.addView(b,new LinearLayout.LayoutParams(0,-2,1));
+      if(i<goals.length-1){View sp=new View(this);gr.addView(sp,new LinearLayout.LayoutParams(dp(8),1));}
+      b.setOnClickListener(v->{prefs().edit().putInt("dailyGoal",g).apply();toast("লক্ষ্য: প্রতিদিন "+g+" পয়েন্ট 🎯");showGoals();});}
+    root.addView(tv("🏅 অর্জন (badge)",17,PURPLE,true),lp(-1,-2,22));
+    Object[][] badges={
+      {"🌱","প্রথম নোট",list().size()>=1,"১টা নোট বানাও"},
+      {"📚","নোট সংগ্রাহক",list().size()>=10,"১০টা নোট"},
+      {"🗂️","বড় খাতা",list().size()>=50,"৫০টা নোট"},
+      {"📄","পৃষ্ঠা মাস্টার",pagesAll()>=20,"মোট ২০ পৃষ্ঠা"},
+      {"🔥","৩ দিনের streak",streakDays()>=3,"৩ দিন টানা পড়া"},
+      {"⚡","৭ দিনের streak",streakDays()>=7,"৭ দিন টানা পড়া"},
+      {"👑","৩০ দিনের streak",streakDays()>=30,"৩০ দিন টানা পড়া"},
+      {"🔁","Revision শুরু",totalReviewsAll()>=10,"১০টা revision শেষ"},
+      {"🧠","Revision মাস্টার",totalReviewsAll()>=50,"৫০টা revision শেষ"},
+      {"✅","শেখা শুরু",masteredAll()>=5,"৫টা নোট শেখা শেষ"},
+      {"🎓","বিষয় জয়ী",masteredAll()>=20,"২০টা নোট শেখা শেষ"},
+      {"⏱️","Focus ১০০",prefs().getInt("focusMinutes",0)>=100,"মোট ১০০ মিনিট focus"}};
+    int earned=0;for(Object[] b:badges)if((Boolean)b[2])earned++;
+    root.addView(tv(earned+" / "+badges.length+"টা badge পেয়েছো",13,MUT,false),lp(-1,-2,6));
+    for(Object[] b:badges){boolean got=(Boolean)b[2];
+      LinearLayout r=row();r.setBackground(cardBg(Color.WHITE,14));pad(r,14,11,14,11);
+      root.addView(r,lp(-1,-2,8));
+      r.addView(tv(got?(String)b[0]:"🔒",24,NAVY,false));
+      LinearLayout tx=col();tx.setPadding(dp(12),0,0,0);r.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
+      tx.addView(tv((String)b[1],15,got?NAVY:MUT,true));
+      tx.addView(tv(got?"পেয়ে গেছো ✓":(String)b[3],12,MUT,false));}
+    root.addView(tv("🎓 বিষয় অনুযায়ী শেখার অগ্রগতি",17,PURPLE,true),lp(-1,-2,22));
+    Map<String,int[]> bySub=new LinkedHashMap<>();
+    for(JSONObject o:list()){String sub=o.optString("subject").isEmpty()?"সাধারণ":o.optString("subject");
+      int[] a=bySub.containsKey(sub)?bySub.get(sub):new int[3];
+      a[0]++;if("mastered".equals(o.optString("mastery")))a[1]++;
+      else if("learning".equals(o.optString("mastery")))a[2]++;bySub.put(sub,a);}
+    if(bySub.isEmpty())root.addView(tv("এখনো নোট নেই।",14,MUT,false),lp(-1,-2,10));
+    for(Map.Entry<String,int[]> en:bySub.entrySet()){int[] a=en.getValue();
+      int pct=a[0]==0?0:(int)Math.round(100.0*a[1]/a[0]);
+      LinearLayout card=col();card.setBackground(cardBg(Color.WHITE,14));pad(card,14,12,14,12);
+      root.addView(card,lp(-1,-2,8));
+      LinearLayout top=row();card.addView(top);
+      top.addView(tv(en.getKey(),15,NAVY,true),new LinearLayout.LayoutParams(0,-2,1));
+      top.addView(tv(pct+"%",15,0xFF059669,true));
+      card.addView(tv("মোট "+a[0]+"  •  ✅ শেখা "+a[1]+"  •  📖 শিখছি "+a[2],12,MUT,false),lp(-1,-2,4));
+      LinearLayout tr=col();tr.setBackground(cardBg(0xFFE2E8F0,8));card.addView(tr,lp(-1,dp(12),8));
+      View f2=new View(this);f2.setBackground(grad(0xFF059669,BLUE,8));
+      tr.addView(f2,new LinearLayout.LayoutParams(0,dp(12)));
+      tr.post(()->f2.setLayoutParams(new LinearLayout.LayoutParams(
+        Math.max(pct>0?dp(12):0,(int)(tr.getWidth()*pct/100.0)),dp(12))));}
+    setContentView(sv);
+  }
+
   // ---------- study stats ----------
   void showStats(){
     ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
