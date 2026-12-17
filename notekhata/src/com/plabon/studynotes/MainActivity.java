@@ -186,6 +186,20 @@ public class MainActivity extends Activity {
     View sg=new View(this);studyRow.addView(sg,new LinearLayout.LayoutParams(dp(10),1));
     Button quizB=btn("❓ Quiz খেলো",Color.WHITE,PURPLE);studyRow.addView(quizB,new LinearLayout.LayoutParams(0,-2,1));
     quizB.setOnClickListener(v->startQuiz());
+    LinearLayout planRow=row();body.addView(planRow,lp(-1,-2,10));
+    Button focusB=btn("⏱️ Focus timer",Color.WHITE,0xFF059669);planRow.addView(focusB,new LinearLayout.LayoutParams(0,-2,1));
+    focusB.setOnClickListener(v->showFocus());
+    View pg=new View(this);planRow.addView(pg,new LinearLayout.LayoutParams(dp(10),1));
+    Button planB=btn("🗓️ পড়ার plan",Color.WHITE,PURPLE);planRow.addView(planB,new LinearLayout.LayoutParams(0,-2,1));
+    planB.setOnClickListener(v->showPlanner());
+    long examAt=prefs().getLong("examAt",0);
+    if(examAt>0){long days=(examAt-System.currentTimeMillis()+86399999L)/86400000L;
+      LinearLayout ec=row();ec.setBackground(grad(0xFFDC2626,AMBER,16));pad(ec,16,14,16,14);body.addView(ec,lp(-1,-2,10));
+      ec.addView(tv("🎯",28,Color.WHITE,false));
+      LinearLayout et=col();et.setPadding(dp(10),0,0,0);ec.addView(et);
+      et.addView(tv(prefs().getString("examName","পরীক্ষা")+" — "+(days>=0?days+" দিন বাকি":"হয়ে গেছে"),17,Color.WHITE,true));
+      et.addView(tv(new SimpleDateFormat("d MMMM yyyy",Locale.ENGLISH).format(new Date(examAt))+"  •  চাপ দিয়ে বদলাও",12,Color.WHITE,false));
+      ec.setOnClickListener(v->showPlanner());}
 
     // book chips
     HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
@@ -1341,5 +1355,138 @@ public class MainActivity extends Activity {
     }
     setContentView(sv);
   }
+
+  // ---------- focus timer / planner / exam countdown (v1.5.0) ----------
+  android.os.Handler focusHandler=new android.os.Handler(android.os.Looper.getMainLooper());
+  long focusEnd=0, focusLeftMs=25*60000L; boolean focusRunning=false; TextView focusTimeTv, focusStateTv; int focusPresetMin=25;
+  Runnable focusTick=new Runnable(){public void run(){
+    if(!focusRunning)return;
+    focusLeftMs=focusEnd-System.currentTimeMillis();
+    if(focusLeftMs<=0){focusLeftMs=0;focusRunning=false;focusDone();return;}
+    updateFocusTv();focusHandler.postDelayed(this,250);}};
+  void updateFocusTv(){if(focusTimeTv==null)return;long sec=(focusLeftMs+999)/1000;
+    focusTimeTv.setText(String.format(Locale.ENGLISH,"%02d:%02d",sec/60,sec%60));
+    if(focusStateTv!=null)focusStateTv.setText(focusRunning?"মন দিয়ে পড়ো… ফোন দূরে রাখো 📚":"বিরতি / প্রস্তুত"); }
+  void focusDone(){updateFocusTv();
+    int total=prefs().getInt("focusMinutes",0)+focusPresetMin;
+    String today=dayKey(System.currentTimeMillis());
+    int todayMin=today.equals(prefs().getString("focusDay",""))?prefs().getInt("focusToday",0):0;
+    prefs().edit().putInt("focusMinutes",total).putString("focusDay",today).putInt("focusToday",todayMin+focusPresetMin).apply();
+    logActivity("focus");touchStreak();updateWidget();
+    try{android.os.Vibrator vib=(android.os.Vibrator)getSystemService(VIBRATOR_SERVICE);
+      if(vib!=null)vib.vibrate(android.os.VibrationEffect.createWaveform(new long[]{0,400,200,400},-1));}catch(Exception e){}
+    try{android.media.ToneGenerator tg=new android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION,90);
+      tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP,700);}catch(Exception e){}
+    new AlertDialog.Builder(this).setTitle("🎉 Focus শেষ!")
+      .setMessage(focusPresetMin+" মিনিট পড়া হয়ে গেছে।\nআজ মোট focus: "+(todayMin+focusPresetMin)+" মিনিট\nসব মিলিয়ে: "+total+" মিনিট")
+      .setPositiveButton("আরেকবার", (d,w)->showFocus())
+      .setNegativeButton("বাড়ি যাও",(d,w)->showHome()).show();}
+  void showFocus(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);hr.addView(back);
+    back.setOnClickListener(v->{focusRunning=false;focusHandler.removeCallbacks(focusTick);showHome();});
+    hr.addView(tv("  ⏱️ Focus timer",22,NAVY,true));
+    root.addView(tv("Pomodoro পদ্ধতি: নির্দিষ্ট সময় শুধু পড়া, তারপর ছোট বিরতি। Timer চলার সময় অ্যাপ খোলা রাখো।",13,MUT,false),lp(-1,-2,10));
+    LinearLayout card=col();card.setBackground(grad(0xFF065F46,0xFF059669,20));pad(card,20,28,20,28);card.setGravity(Gravity.CENTER);
+    root.addView(card,lp(-1,-2,16));
+    focusTimeTv=tv("25:00",64,Color.WHITE,true);focusTimeTv.setGravity(Gravity.CENTER);card.addView(focusTimeTv);
+    focusStateTv=tv("বিরতি / প্রস্তুত",14,Color.WHITE,false);focusStateTv.setGravity(Gravity.CENTER);card.addView(focusStateTv,lp(-1,-2,6));
+    LinearLayout pr=row();root.addView(pr,lp(-1,-2,16));
+    int[] presets={15,25,50,90};
+    for(int i=0;i<presets.length;i++){int m=presets[i];
+      Button b=btn(m+" মি.",focusPresetMin==m?PURPLE:Color.WHITE,focusPresetMin==m?Color.WHITE:NAVY);
+      pr.addView(b,new LinearLayout.LayoutParams(0,-2,1));
+      if(i<presets.length-1){View g=new View(this);pr.addView(g,new LinearLayout.LayoutParams(dp(8),1));}
+      b.setOnClickListener(v->{focusPresetMin=m;focusRunning=false;focusHandler.removeCallbacks(focusTick);focusLeftMs=m*60000L;showFocus();});}
+    LinearLayout cr=row();root.addView(cr,lp(-1,-2,14));
+    Button start=btn(focusRunning?"⏸️ থামাও":"▶️ শুরু করো",PURPLE,Color.WHITE);start.setTextSize(17);
+    cr.addView(start,new LinearLayout.LayoutParams(0,dp(56),1));
+    start.setOnClickListener(v->{
+      if(focusRunning){focusRunning=false;focusLeftMs=Math.max(0,focusEnd-System.currentTimeMillis());focusHandler.removeCallbacks(focusTick);}
+      else{if(focusLeftMs<=0)focusLeftMs=focusPresetMin*60000L;focusEnd=System.currentTimeMillis()+focusLeftMs;focusRunning=true;focusHandler.post(focusTick);}
+      showFocus();});
+    View cg=new View(this);cr.addView(cg,new LinearLayout.LayoutParams(dp(10),1));
+    Button reset=btn("↺ আবার",Color.WHITE,NAVY);cr.addView(reset,new LinearLayout.LayoutParams(0,dp(56),1));
+    reset.setOnClickListener(v->{focusRunning=false;focusHandler.removeCallbacks(focusTick);focusLeftMs=focusPresetMin*60000L;showFocus();});
+    String today=dayKey(System.currentTimeMillis());
+    int todayMin=today.equals(prefs().getString("focusDay",""))?prefs().getInt("focusToday",0):0;
+    LinearLayout info=col();info.setBackground(cardBg(Color.WHITE,16));pad(info,16,16,16,16);root.addView(info,lp(-1,-2,16));
+    info.addView(tv("📊 আজ focus: "+todayMin+" মিনিট",16,NAVY,true));
+    info.addView(tv("সব মিলিয়ে focus: "+prefs().getInt("focusMinutes",0)+" মিনিট  •  🔥 Streak: "+streakDays()+" দিন",13,MUT,false),lp(-1,-2,6));
+    updateFocusTv();setContentView(sv);}
+  JSONArray planTasks(){try{return new JSONArray(prefs().getString("planTasks","[]"));}catch(Exception e){return new JSONArray();}}
+  void savePlanTasks(JSONArray a){prefs().edit().putString("planTasks",a.toString()).apply();}
+  void showPlanner(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🗓️ পড়ার plan",22,NAVY,true));
+    // exam countdown
+    LinearLayout ec=col();ec.setBackground(grad(0xFFDC2626,AMBER,18));pad(ec,18,18,18,18);root.addView(ec,lp(-1,-2,16));
+    long examAt=prefs().getLong("examAt",0);
+    if(examAt>0){long days=(examAt-System.currentTimeMillis()+86399999L)/86400000L;
+      ec.addView(tv("🎯 "+prefs().getString("examName","পরীক্ষা"),20,Color.WHITE,true));
+      ec.addView(tv(days>=0?days+" দিন বাকি":"পরীক্ষা হয়ে গেছে",30,Color.WHITE,true),lp(-1,-2,4));
+      ec.addView(tv(new SimpleDateFormat("d MMMM yyyy",Locale.ENGLISH).format(new Date(examAt)),13,Color.WHITE,false),lp(-1,-2,4));
+    }else{
+      ec.addView(tv("🎯 পরীক্ষার countdown",20,Color.WHITE,true));
+      ec.addView(tv("পরীক্ষার তারিখ দিলে প্রতিদিন কত দিন বাকি দেখাবে।",13,Color.WHITE,false),lp(-1,-2,6));}
+    Button setExam=btn(examAt>0?"✏️ পরীক্ষা বদলাও":"＋ পরীক্ষার তারিখ দাও",Color.WHITE,0xFFDC2626);
+    root.addView(setExam,lp(-1,dp(50),12));
+    setExam.setOnClickListener(v->{
+      LinearLayout box=col();pad(box,20,10,20,0);
+      EditText name=new EditText(this);name.setHint("পরীক্ষার নাম (যেমন: HSC 2027)");
+      name.setText(prefs().getString("examName",""));box.addView(name);
+      new AlertDialog.Builder(this).setTitle("🎯 পরীক্ষা").setView(box)
+        .setPositiveButton("তারিখ বাছো",(d,w)->{
+          String nm=name.getText().toString().trim();if(nm.isEmpty())nm="পরীক্ষা";
+          Calendar cal=Calendar.getInstance();if(examAt>0)cal.setTimeInMillis(examAt);
+          String fnm=nm;
+          new DatePickerDialog(this,(dp2,y,mo,da)->{
+            Calendar c=Calendar.getInstance();c.set(y,mo,da,9,0,0);c.set(Calendar.MILLISECOND,0);
+            prefs().edit().putString("examName",fnm).putLong("examAt",c.getTimeInMillis()).apply();
+            toast("Countdown চালু 🎯");showPlanner();
+          },cal.get(Calendar.YEAR),cal.get(Calendar.MONTH),cal.get(Calendar.DAY_OF_MONTH)).show();})
+        .setNeutralButton("মুছে ফেলো",(d,w)->{prefs().edit().remove("examAt").remove("examName").apply();showPlanner();})
+        .setNegativeButton("বাতিল",null).show();});
+    // tasks
+    JSONArray tasks=planTasks();int doneN=0;
+    for(int i=0;i<tasks.length();i++){JSONObject t=tasks.optJSONObject(i);if(t!=null&&t.optBoolean("done"))doneN++;}
+    root.addView(tv("✅ আজকের কাজ ("+doneN+"/"+tasks.length()+")",17,NAVY,true),lp(-1,-2,20));
+    if(tasks.length()==0)root.addView(tv("এখনো কাজ নেই। নিচে আজ কী পড়বে লিখে যোগ করো।",13,MUT,false),lp(-1,-2,8));
+    for(int i=0;i<tasks.length();i++){JSONObject t=tasks.optJSONObject(i);if(t==null)continue;int idx=i;
+      LinearLayout r=row();r.setBackground(cardBg(Color.WHITE,14));pad(r,14,12,14,12);root.addView(r,lp(-1,-2,8));
+      TextView check=tv(t.optBoolean("done")?"✅":"⬜",20,NAVY,false);r.addView(check);
+      TextView label=tv("  "+t.optString("text"),15,t.optBoolean("done")?MUT:NAVY,!t.optBoolean("done"));
+      if(t.optBoolean("done"))label.setPaintFlags(label.getPaintFlags()|Paint.STRIKE_THRU_TEXT_FLAG);
+      r.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+      TextView del=tv("🗑️",17,NAVY,false);r.addView(del);
+      r.setOnClickListener(v->{try{t.put("done",!t.optBoolean("done"));savePlanTasks(tasks);
+        if(t.optBoolean("done"))logActivity("task");showPlanner();}catch(Exception e){}});
+      del.setOnClickListener(v->{JSONArray n=new JSONArray();
+        for(int j=0;j<tasks.length();j++)if(j!=idx)n.put(tasks.optJSONObject(j));
+        savePlanTasks(n);showPlanner();});}
+    LinearLayout ar=row();root.addView(ar,lp(-1,-2,14));
+    EditText input=new EditText(this);input.setHint("যেমন: পদার্থবিজ্ঞান অধ্যায় ৩ শেষ করা");
+    input.setBackground(cardBg(cardC(),14));input.setTextColor(inkC());input.setHintTextColor(mutC());pad(input,14,12,14,12);
+    ar.addView(input,new LinearLayout.LayoutParams(0,-2,1));
+    View ag=new View(this);ar.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+    Button add=btn("＋ যোগ",PURPLE,Color.WHITE);ar.addView(add);
+    add.setOnClickListener(v->{String txt=input.getText().toString().trim();
+      if(txt.isEmpty()){toast("কাজটা লেখো");return;}
+      try{JSONObject t=new JSONObject();t.put("text",txt);t.put("done",false);t.put("ts",System.currentTimeMillis());
+        tasks.put(t);savePlanTasks(tasks);showPlanner();}catch(Exception e){}});
+    if(doneN>0){Button clear=btn("✅ হয়ে যাওয়া কাজ মুছো ("+doneN+")",Color.WHITE,0xFF059669);
+      root.addView(clear,lp(-1,dp(48),12));
+      clear.setOnClickListener(v->{JSONArray n=new JSONArray();
+        for(int j=0;j<tasks.length();j++){JSONObject t=tasks.optJSONObject(j);if(t!=null&&!t.optBoolean("done"))n.put(t);}
+        savePlanTasks(n);showPlanner();});}
+    Button focus=btn("⏱️ Focus timer দিয়ে পড়া শুরু করো",PURPLE,Color.WHITE);
+    root.addView(focus,lp(-1,dp(52),16));focus.setOnClickListener(v->showFocus());
+    setContentView(sv);}
+
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
