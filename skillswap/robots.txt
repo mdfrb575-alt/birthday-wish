@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mdfrb575-alt.github.io/birthday-wish/skillswap/sitemap.xml
