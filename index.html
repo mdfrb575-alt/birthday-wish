@@ -109,8 +109,6 @@ textarea{min-height:84px;resize:vertical}
     <p class="hint">কেকে ট্যাপ করো — মোমবাতি নিভবে, আতশবাজি ফুটবে! 🎆</p>
     <div class="msg" id="c-msg"></div>
     <p class="from" id="c-from"></p>
-    <button class="btn" id="musicBtn">🎵 গান বাজাও</button>
-    <button class="btn ghost" id="ownBtn">🎁 নিজের wish link বানাও</button>
   </section>
 </div>
 <div id="toast"></div>
@@ -197,8 +195,7 @@ function playMusic(){
     o.connect(g).connect(audioCtx.destination);o2.connect(g2).connect(audioCtx.destination);
     o.start(t);o.stop(t+d*beat);o2.start(t);o2.stop(t+d*beat);t+=d*beat;
   }
-  setTimeout(()=>{playing=false;$('musicBtn').textContent='🎵 আবার গান বাজাও';},(t-audioCtx.currentTime)*1000);
-  $('musicBtn').textContent='🎶 বাজছে...';
+  setTimeout(()=>{playing=false;},(t-audioCtx.currentTime)*1000);
 }
 
 /* ---------- toast ---------- */
@@ -256,12 +253,10 @@ if(params.get('name')){
   $('cake').innerHTML=cakeSVG(selCake,true);
   let blown=false;
   $('cake').onclick=e=>{
-    blown=!blown;$('cake').classList.toggle('blown',blown);
+    blown=!blown;$('cake').classList.toggle('blown',blown);playMusic();
     firework(e.clientX,e.clientY);confettiBurst(90);balloons(6);
     toast(blown?'মোমবাতি নিভল! ইচ্ছেটা পূরণ হোক ✨':'আবার জ্বলে উঠল! 🕯️');
   };
-  $('musicBtn').onclick=playMusic;
-  $('ownBtn').onclick=()=>{location.href=location.pathname;};
 }
 </script>
 </body>
