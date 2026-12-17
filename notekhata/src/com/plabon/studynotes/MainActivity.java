@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
     o.put("topic",topic);o.put("title",title);o.put("body",body);o.put("img","");o.put("ts",System.currentTimeMillis());o.put("sample",true);notes.put(o);
   }
   List<JSONObject> list(){List<JSONObject> r=new ArrayList<>();for(int i=0;i<notes.length();i++)r.add(notes.optJSONObject(i));
-    Collections.sort(r,(a,b)->Long.compare(b.optLong("ts"),a.optLong("ts")));return r;}
+    Collections.sort(r,(a,b)->{boolean pa=a.optBoolean("pin"),pb=b.optBoolean("pin");if(pa!=pb)return pa?-1:1;return Long.compare(b.optLong("ts"),a.optLong("ts"));});return r;}
   Set<String> books(){LinkedHashSet<String> s=new LinkedHashSet<>();for(JSONObject o:list())s.add(o.optString("book"));return s;}
 
   // ---------- home ----------
@@ -114,6 +114,13 @@ public class MainActivity extends Activity {
     Button board=btn("🎨 আঁকার বোর্ড — আঙুল দিয়ে লেখো / আঁকো",Color.WHITE,PURPLE);
     body.addView(board,lp(-1,dp(50),10));
     board.setOnClickListener(v->showBoard(null));
+    LinearLayout brow=row();body.addView(brow,lp(-1,-2,10));
+    Button bk=btn("💾 Backup নাও",Color.WHITE,NAVY);brow.addView(bk,new LinearLayout.LayoutParams(0,-2,1));
+    bk.setOnClickListener(v->exportBackup());
+    View bgap=new View(this);brow.addView(bgap,new LinearLayout.LayoutParams(dp(10),1));
+    Button rs=btn("♻️ Backup ফেরাও",Color.WHITE,NAVY);brow.addView(rs,new LinearLayout.LayoutParams(0,-2,1));
+    rs.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("*/*");
+      try{startActivityForResult(i,13);}catch(Exception e){toast("ফাইল বেছে নেওয়া গেল না");}});
 
     listBox=col();body.addView(listBox);
     renderList();
@@ -152,7 +159,7 @@ public class MainActivity extends Activity {
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setBackground(cardBg(0xFFF1F5F9,10));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(64),dp(64));p.rightMargin=dp(12);c.addView(iv,p);}}
     LinearLayout t=col();c.addView(t,new LinearLayout.LayoutParams(0,-2,1));
-    t.addView(tv(o.optString("title"),16,NAVY,true));
+    t.addView(tv((o.optBoolean("pin")?"📌 ":"")+o.optString("title"),16,NAVY,true));
     String body=o.optString("body");if(body.length()>90)body=body.substring(0,90)+"…";
     if(!body.isEmpty())t.addView(tv(body,13,MUT,false));
     String date=new SimpleDateFormat("d MMM yyyy",Locale.ENGLISH).format(new Date(o.optLong("ts")));
@@ -210,6 +217,7 @@ public class MainActivity extends Activity {
   }
   @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);
     if(res!=RESULT_OK)return; if(data==null&&req!=REQ_CAMERA)return;
+    if(req==13&&data!=null&&data.getData()!=null){importBackup(data.getData());return;}
     try{Bitmap b=null;
       if(req==REQ_CAMERA){File cf=new File(getFilesDir(),"camera_tmp.jpg");
         if(cf.exists()&&cf.length()>1000){b=decodeSampled(cf,2000);b=applyExif(cf,b);}
@@ -261,6 +269,19 @@ public class MainActivity extends Activity {
     View gg=new View(this);r2.addView(gg,new LinearLayout.LayoutParams(dp(10),1));
     Button edit=btn("✏️ বদলাও",Color.WHITE,NAVY);r2.addView(edit,new LinearLayout.LayoutParams(0,-2,1));
     edit.setOnClickListener(v->showEditor(o));
+    LinearLayout r3=row();root.addView(r3,lp(-1,-2,12));
+    Button pin=btn(o.optBoolean("pin")?"📌 Pin খুলো":"📌 Pin করো",Color.WHITE,NAVY);
+    r3.addView(pin,new LinearLayout.LayoutParams(0,-2,1));
+    pin.setOnClickListener(v->{try{o.put("pin",!o.optBoolean("pin"));save();showDetail(o);}catch(Exception e){}});
+    View gg2=new View(this);r3.addView(gg2,new LinearLayout.LayoutParams(dp(10),1));
+    Button dup=btn("📄 কপি বানাও",Color.WHITE,NAVY);r3.addView(dup,new LinearLayout.LayoutParams(0,-2,1));
+    dup.setOnClickListener(v->{try{JSONObject c=new JSONObject(o.toString());
+      c.put("id",UUID.randomUUID().toString());c.put("title",o.optString("title")+" (কপি)");
+      c.put("ts",System.currentTimeMillis());
+      if(!o.optString("img").isEmpty()){String nn="img_"+c.optString("id")+".jpg";
+        java.nio.file.Files.copy(new File(getFilesDir(),o.optString("img")).toPath(),
+          new File(getFilesDir(),nn).toPath());c.put("img",nn);}
+      notes.put(c);save();toast("কপি তৈরি ✓");showDetail(c);}catch(Exception e){toast("কপি হয়নি");}});
     Button del=btn("🗑️ মুছে ফেলো",Color.WHITE,0xFFDC2626);root.addView(del,lp(-1,-2,12));
     del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("মুছে ফেলবে?")
       .setMessage("এই নোটটা ফোন থেকে মুছে যাবে। শেয়ার করা লিংক থাকলে সেটা আলাদা থেকে যাবে।")
@@ -299,7 +320,7 @@ public class MainActivity extends Activity {
     ScaleGestureDetector sgd; GestureDetector gd;
     float lastX,lastY; boolean dragging=false;
     boolean cropMode=false, drawMode=false;
-    java.util.List<Path> strokes=new ArrayList<>(); java.util.List<int[]> strokeStyle=new ArrayList<>();
+    java.util.List<Path> strokes=new ArrayList<>(), redoStrokes=new ArrayList<>(); java.util.List<int[]> redoStyle=new ArrayList<>(); java.util.List<int[]> strokeStyle=new ArrayList<>();
     Path curPath=null; int penColor=0xFF111827; float penWidth=6f; float cropX1,cropY1,cropX2,cropY2; boolean cropDrag=false;
     ZoomView(Context c){super(c);setBackgroundColor(0xFF111827);
       sgd=new ScaleGestureDetector(c,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
@@ -408,7 +429,7 @@ public class MainActivity extends Activity {
     LinearLayout tools=row();pad(tools,0,8,0,0);hs.addView(tools);bottom.addView(hs);
     String[][] defs={{"✨ লেখা স্পষ্ট","enhance"},{"✂️ কাটো","crop"},{"↻ ঘোরাও","rotate"},
       {"☀️ উজ্জ্বল+","bright"},{"◐ কনট্রাস্ট+","contrast"},
-      {"🖊️ আঁকো","draw"},{"🎨 রং","color"},{"〰️ মোটা/চিকন","width"},{"⌫ আঁকা মুছো","undo"},
+      {"🖊️ আঁকো","draw"},{"🎨 রং","color"},{"〰️ মোটা/চিকন","width"},{"⌫ আঁকা মুছো","undo"},{"↪️ Redo","redo"},{"🧽 ইরেজার","eraser"},{"↔️ Fit","fit"},
       {"🔍＋","zoomin"},{"🔍－","zoomout"},
       {"↩️ আগের মতো","reset"},{"💾 সেভ করো","save"}};
     for(String[] d:defs){Button b=btn(d[0],0xFF1F2937,Color.WHITE);b.setTextSize(13);
@@ -449,8 +470,17 @@ public class MainActivity extends Activity {
     else if(act.equals("width")){zoomView.penWidth=zoomView.penWidth>=14?3:zoomView.penWidth+4;
       zoomView.drawMode=true;toast("কলম "+(zoomView.penWidth>=10?"মোটা":"চিকন"));}
     else if(act.equals("undo")){if(!zoomView.strokes.isEmpty()){
-      zoomView.strokes.remove(zoomView.strokes.size()-1);
-      zoomView.strokeStyle.remove(zoomView.strokeStyle.size()-1);zoomView.invalidate();}}
+      zoomView.redoStrokes.add(zoomView.strokes.remove(zoomView.strokes.size()-1));
+      zoomView.redoStyle.add(zoomView.strokeStyle.remove(zoomView.strokeStyle.size()-1));zoomView.invalidate();}}
+    else if(act.equals("redo")){if(!zoomView.redoStrokes.isEmpty()){
+      zoomView.strokes.add(zoomView.redoStrokes.remove(zoomView.redoStrokes.size()-1));
+      zoomView.strokeStyle.add(zoomView.redoStyle.remove(zoomView.redoStyle.size()-1));zoomView.invalidate();}}
+    else if(act.equals("eraser")){zoomView.penColor=Color.WHITE;zoomView.penWidth=18;zoomView.drawMode=true;
+      toast("ইরেজার — আঙুল দিয়ে মুছো");}
+    else if(act.equals("fit")){float target=(float)zoomView.getWidth()/viewerBmp.getWidth();
+      if(Math.abs(zoomView.curScale-target)<0.01f)zoomView.fit();
+      else{float f=target/zoomView.curScale;zoomView.curScale=target;
+        zoomView.m.postScale(f,f,zoomView.getWidth()/2f,0);zoomView.clamp();zoomView.invalidate();updatePct();}}
     else if(act.equals("zoomin")||act.equals("zoomout")){
       float f=act.equals("zoomin")?1.6f:0.625f;
       float ns=Math.max(zoomView.baseScale*0.8f,Math.min(zoomView.baseScale*14f,zoomView.curScale*f));
@@ -632,6 +662,43 @@ public class MainActivity extends Activity {
       runOnUiThread(()->{toast("নোট এসেছে ✓");showDetail(o);});
     }catch(Exception e){runOnUiThread(()->toast("নোট পাওয়া গেল না — কোডটা দেখো"));}
     }).start();
+  }
+
+
+  // ---------- backup / restore ----------
+  void exportBackup(){
+    try{JSONArray arr=new JSONArray();
+      for(JSONObject o:list()){JSONObject c=new JSONObject(o.toString());
+        if(!o.optString("img").isEmpty()){File f=new File(getFilesDir(),o.optString("img"));
+          if(f.exists()){byte[] bytes=java.nio.file.Files.readAllBytes(f.toPath());
+            c.put("imgData",Base64.encodeToString(bytes,Base64.NO_WRAP));}}
+        arr.put(c);}
+      JSONObject root=new JSONObject();root.put("app","notekhata");root.put("version",1);root.put("notes",arr);
+      String name="notekhata-backup.json";
+      FileOutputStream out=new FileOutputStream(new File(getFilesDir(),name));
+      out.write(root.toString().getBytes("UTF-8"));out.close();
+      Intent i=new Intent(Intent.ACTION_SEND);i.setType("application/json");
+      i.putExtra(Intent.EXTRA_STREAM,Uri.parse("content://com.plabon.studynotes.share/"+name));
+      i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      startActivity(Intent.createChooser(i,"Backup কোথায় রাখবে? Drive বেছে নাও"));
+    }catch(Exception e){toast("Backup হয়নি");}
+  }
+  void importBackup(Uri uri){
+    new Thread(()->{try{
+      String txt=readAll(getContentResolver().openInputStream(uri));
+      JSONObject root=new JSONObject(txt);JSONArray arr=root.getJSONArray("notes");
+      int added=0;
+      for(int i=0;i<arr.length();i++){JSONObject o=arr.getJSONObject(i);
+        o.put("id",UUID.randomUUID().toString());
+        String data=o.optString("imgData");o.remove("imgData");
+        if(!data.isEmpty()){String name="img_"+o.optString("id")+".jpg";
+          FileOutputStream out=new FileOutputStream(new File(getFilesDir(),name));
+          out.write(Base64.decode(data,Base64.DEFAULT));out.close();o.put("img",name);}
+        else o.put("img","");
+        notes.put(o);added++;}
+      save();final int fa=added;
+      runOnUiThread(()->{toast(fa+"টা নোট ফিরে এসেছে ✓");showHome();});
+    }catch(Exception e){runOnUiThread(()->toast("Backup ফাইলটা ঠিক নয়"));}}).start();
   }
 
   // ---------- Drive / info ----------
