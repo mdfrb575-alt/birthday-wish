@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
   EditText fBook,fSubject,fTopic,fTitle,fBody,fTags; ImageView fPreview;
   static final int REQ_GALLERY=11, REQ_CAMERA=12;
   TextToSpeech tts=null; boolean ttsReady=false, speaking=false;
-  boolean atHome=false, lockOpen=false; int mockToken=0; String pendingImport=null; long lastBack=0; boolean viewerOpen=false, boardNew=false, editorOpen=false, returnToEditor=false; String editorSnapshot="", savedEditorSnapshot=""; String[] savedEditorValues=null; java.util.List<Bitmap> savedPending=null; Bitmap boardSavedBmp=null; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct, viewerPageLabel; int viewerPageIdx=-1;
+  boolean atHome=false, lockOpen=false; java.util.Set<String> practiceKnown=new java.util.HashSet<>(), practiceUnknown=new java.util.HashSet<>(), practiceRevealed=new java.util.HashSet<>(); long practiceSeed=0; int mockToken=0; String pendingImport=null; long lastBack=0; boolean viewerOpen=false, boardNew=false, editorOpen=false, returnToEditor=false; String editorSnapshot="", savedEditorSnapshot=""; String[] savedEditorValues=null; java.util.List<Bitmap> savedPending=null; Bitmap boardSavedBmp=null; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct, viewerPageLabel; int viewerPageIdx=-1;
 
   int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
   GradientDrawable grad(int a,int b,float r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp((int)r));return g;}
@@ -462,6 +462,10 @@ public class MainActivity extends Activity {
     body.addView(healthB,lp(-1,dp(50),10));healthB.setOnClickListener(v->showNoteHealth());
     Button smartB=btn("🧭 আজকের স্মার্ট plan — এখন কী পড়বে, কোনটার পর কোনটা",Color.WHITE,0xFF1D4ED8);
     body.addView(smartB,lp(-1,dp(50),10));smartB.setOnClickListener(v->showSmartPlan());
+    Button sprintB=btn("🏃 ৭ দিনের revision sprint — দুর্বল নোট দিনে ভাগ করে plan",Color.WHITE,0xFF7C2D12);
+    body.addView(sprintB,lp(-1,dp(50),10));sprintB.setOnClickListener(v->showRevisionSprint());
+    Button practiceB=btn("✍️ অনুশীলনী প্রশ্নপত্র — নিজের নোট থেকে প্রশ্ন, উত্তর লুকানো",Color.WHITE,0xFF065F46);
+    body.addView(practiceB,lp(-1,dp(50),10));practiceB.setOnClickListener(v->showPracticeSheet());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
     body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
@@ -2304,7 +2308,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.5.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.7.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2370,6 +2374,8 @@ public class MainActivity extends Activity {
         +"• 🗓️ সাপ্তাহিক পড়ার লক্ষ্য: ডায়েরিতে লেখা মিনিট থেকে এই সপ্তাহের (সোম–রবি) অগ্রগতি, বাকি দিনে প্রতিদিন কত মিনিট লাগবে আর শেষ ৭ দিনের হিসাব দেখায়\n"
         +"• 📈 মাসিক পড়ার report: শেষ ৩০ দিনের মোট মিনিট, সক্রিয় দিন, সবচেয়ে লম্বা ধারাবাহিকতা, বিষয় অনুযায়ী হিসাব ও ৩০ দিনের রঙিন ছক — report কপি, পাঠানো বা নোটে সেভ করা যায়\n"
         +"• 🩺 নোটের স্বাস্থ্য পরীক্ষা: হারানো ছবির পৃষ্ঠা, খালি/ডুপ্লিকেট/অসম্পূর্ণ নোট, tag ছাড়া ও অনেকদিন না-পড়া নোট, পুরোনো backup আর কোনো নোটে না-থাকা ছবির ফাইল একসাথে যাচাই — সমস্যার নোটে চাপ দিলেই খোলে, হারানো পৃষ্ঠার উল্লেখ ও অপ্রয়োজনীয় ফাইল নিশ্চিত করে পরিষ্কার করা যায়\n"
+        +"• ✍️ অনুশীলনী প্রশ্নপত্র: সবচেয়ে দরকারি নোট থেকে প্রশ্ন সাজিয়ে দেয় — আগে না দেখে উত্তর বলো/লেখো, তারপর উত্তর দেখো; পারলাম/পারলাম না হিসাব থাকে, প্রশ্নপত্র কপি বা নোটে সেভ করা যায়\n"
+        +"• 🏃 ৭ দিনের revision sprint: due, শিখছি, প্রিয়/গুরুত্বপূর্ণ ও অনেকদিন না-পড়া নোট গুরুত্ব অনুযায়ী ৭ দিনে ভাগ করে দেয় — প্রতিদিনের নোটে চাপ দিলেই খোলে, পুরো sprint কপি বা নোটে সেভ করা যায়; বাকি হোমওয়ার্ক/ভুল ও পরীক্ষার countdown-ও উপরে মনে করিয়ে দেয়\n"
         +"• 🧭 আজকের স্মার্ট plan: due revision, বাকি হোমওয়ার্ক, ভুলের খাতা, সাপ্তাহিক লক্ষ্যের গতি আর পরীক্ষার countdown মিলিয়ে আজ কোনটার পর কোনটা পড়বে তার ক্রম সাজিয়ে দেয়, প্রতিটা ধাপে সরাসরি যাওয়ার বোতাম থাকে\n"
         +"• 📔 পড়ার ডায়েরি: আজ কী পড়লে, কত মিনিট, কেমন বুঝলে (😕/😐/😊) লিখে রাখা যায় — আজ/সপ্তাহের মোট মিনিট, বিষয় অনুযায়ী হিসাব, আগের লেখা মোছা আর ডায়েরি নোটে সেভ করা যায়\n"
         +"• 🎯 দুর্বল জায়গা: কোন বিষয়/টপিকে due, কঠিন, শিখছি ও অনেকদিন না-পড়া নোট জমেছে তা পয়েন্ট অনুযায়ী সাজিয়ে দেখায় — চাপ দিলেই সেই নোটগুলো পড়া যায়\n"
@@ -6200,6 +6206,8 @@ public class MainActivity extends Activity {
     {"monthly-report","📈 মাসিক পড়ার report","শেষ ৩০ দিনের মিনিট, ধারাবাহিকতা ও বিষয় অনুযায়ী হিসাব","পড়ার সরঞ্জাম",0xFF0369A1,(Runnable)this::showMonthlyReport},
     {"note-health","🩺 নোটের স্বাস্থ্য পরীক্ষা","হারানো ছবি, খালি/ডুপ্লিকেট নোট, পুরোনো backup ও অপ্রয়োজনীয় ফাইল যাচাই","পড়ার সরঞ্জাম",0xFF0F766E,(Runnable)this::showNoteHealth},
     {"smart-plan","🧭 আজকের স্মার্ট plan","Due revision, হোমওয়ার্ক, ভুল ও সাপ্তাহিক লক্ষ্য মিলিয়ে আজকের ক্রম","পড়ার সরঞ্জাম",0xFF1D4ED8,(Runnable)this::showSmartPlan},
+    {"revision-sprint","🏃 ৭ দিনের revision sprint","Due/শিখছি/পুরোনো নোট ৭ দিনে ভাগ করে দিনভিত্তিক plan","পড়ার সরঞ্জাম",0xFF7C2D12,(Runnable)this::showRevisionSprint},
+    {"practice-sheet","✍️ অনুশীলনী প্রশ্নপত্র","নিজের নোট থেকে প্রশ্ন, উত্তর লুকানো, পারলাম/পারলাম না হিসাব","পড়ার সরঞ্জাম",0xFF065F46,(Runnable)this::showPracticeSheet},
     {"today","🎯 আজকের পড়া","Due revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
     {"flashcard","🃏 Flashcard","নোট থেকে auto card ও নিজের প্রশ্ন-উত্তর card","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showFlashcards},
     {"quiz","❓ Quiz","নিজের নোট থেকে MCQ অনুশীলন ও score","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::startQuiz},
@@ -7155,6 +7163,192 @@ public class MainActivity extends Activity {
     Button diary=btn("📔 পড়া শেষে ডায়েরিতে লিখে রাখো",0xFF0E7490,Color.WHITE);
     root.addView(diary,lp(-1,dp(52),14));diary.setOnClickListener(v->showStudyDiary());
     root.addView(tv("সৎ কথা: এই plan শুধু অ্যাপে থাকা তথ্য (revision, হোমওয়ার্ক, ভুল, ডায়েরি, লক্ষ্য, পরীক্ষার তারিখ) থেকে সাজানো — বাইরের কাজ বা ক্লাসের চাপ এতে নেই, নিজের অবস্থা বুঝে ক্রম বদলে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+  // ---------- v7.6.0: 7-day revision sprint ----------
+  int sprintScore(JSONObject o,long now){
+    int sc=0;long r=o.optLong("remindAt");
+    if(r>0&&r<=now)sc+=50;else if(r>0&&r<=now+7L*86400000L)sc+=25;
+    if("learning".equals(o.optString("mastery")))sc+=30;
+    if("mastered".equals(o.optString("mastery")))sc-=40;
+    if(o.optBoolean("fav"))sc+=12;
+    if(o.optBoolean("pin"))sc+=10;
+    if(o.optInt("color")==1||o.optInt("color")==5)sc+=10;
+    long last=Math.max(o.optLong("lastOpened"),o.optLong("ts"));
+    if(last>0){long days=(now-last)/86400000L;sc+=(int)Math.min(30,Math.max(0,days));}
+    if(o.optInt("reviewCount")==0)sc+=8;
+    return sc;
+  }
+  void showRevisionSprint(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🏃 ৭ দিনের revision sprint",21,NAVY,true));
+    long now=System.currentTimeMillis();
+    java.util.ArrayList<JSONObject> ranked=new java.util.ArrayList<>();
+    for(JSONObject o:list())if(!o.optBoolean("archived"))ranked.add(o);
+    java.util.Collections.sort(ranked,(a,b)->Integer.compare(sprintScore(b,now),sprintScore(a,now)));
+    int take=Math.min(ranked.size(),35);
+    long examAt=prefs().getLong("examAt",0);
+    String examLine=examAt>0?prefs().getString("examName","পরীক্ষা")+" — "
+      +Math.max(0,(examAt-now+86399999L)/86400000L)+" দিন বাকি":"পরীক্ষার তারিখ set করা নেই";
+    LinearLayout sum=col();sum.setBackground(grad(0xFF7C2D12,0xFFB45309,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,14));
+    sum.addView(tv("🎯 "+examLine,16,Color.WHITE,true));
+    sum.addView(tv("সবচেয়ে দরকারি "+take+"টা নোট ৭ দিনে ভাগ করা হয়েছে (প্রতিদিন সর্বোচ্চ ৫টা)। বাকি হোমওয়ার্ক "+homeworkPending()+"টা • ভুলের খাতায় বাকি "+mistakeOpenCount()+"টা — এগুলো sprint-এর পাশাপাশি শেষ করো।",13,Color.WHITE,false),lp(-1,-2,4));
+    StringBuilder plan=new StringBuilder("🏃 ৭ দিনের revision sprint\n"+examLine+"\n");
+    String[] dayNames={"আজ","কাল","৩য় দিন","৪র্থ দিন","৫ম দিন","৬ষ্ঠ দিন","৭ম দিন"};
+    java.text.SimpleDateFormat df=new java.text.SimpleDateFormat("d MMM, EEEE",new java.util.Locale("bn","BD"));
+    if(take==0){
+      LinearLayout ok=col();ok.setBackground(cardBg(cardC(),16));pad(ok,16,14,16,14);
+      root.addView(ok,lp(-1,-2,12));
+      ok.addView(tv("এখনো কোনো নোট নেই",16,NAVY,true));
+      ok.addView(tv("আগে কয়েকটা নোট বানাও — তারপর due/শিখছি/পুরোনো নোট থেকে sprint সাজানো যাবে।",13,MUT,false),lp(-1,-2,4));
+      plan.append("\nএখনো কোনো নোট নেই।\n");
+    }
+    for(int d=0;d<7&&d*5<take;d++){
+      String date=df.format(new java.util.Date(now+d*86400000L));
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv("📅 "+dayNames[d]+" — "+date,16,0xFF7C2D12,true));
+      plan.append("\n📅 ").append(dayNames[d]).append(" — ").append(date).append("\n");
+      for(int i=d*5;i<Math.min(take,(d+1)*5);i++){
+        final JSONObject o=ranked.get(i);
+        String why=o.optLong("remindAt")>0&&o.optLong("remindAt")<=now?"⏰ due":
+          ("learning".equals(o.optString("mastery"))?"📖 শিখছি":
+          ("mastered".equals(o.optString("mastery"))?"✅ ঝালাই":"🕘 ঝালাই"));
+        String line=why+"  "+o.optString("title")+"  ("+o.optString("subject")+" › "+o.optString("topic")+")";
+        Button nb=btn(line,Color.WHITE,NAVY);nb.setTextSize(13);
+        card.addView(nb,lp(-1,dp(50),8));nb.setOnClickListener(v->showDetail(o));
+        plan.append("• ").append(line).append("\n");
+      }
+      card.addView(tv("শেষে ১০ মিনিট: আজকের নোটগুলো না দেখে মনে করে বলো/লেখো, ভুল হলে ভুলের খাতায় তোলো।",12,MUT,false),lp(-1,-2,8));
+      plan.append("• শেষে ১০ মিনিট না দেখে মনে করে যাচাই, ভুল হলে ভুলের খাতায় তোলো।\n");
+    }
+    final String planText=plan.toString();
+    LinearLayout actions=row();root.addView(actions,lp(-1,-2,14));
+    Button saveB=btn("📝 sprint নোটে সেভ",0xFF7C2D12,Color.WHITE);saveB.setTextSize(13);
+    actions.addView(saveB,new LinearLayout.LayoutParams(0,dp(52),1));
+    saveB.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+      n.put("id",UUID.randomUUID().toString());n.put("book","পরীক্ষার প্রস্তুতি");
+      n.put("subject","সাধারণ");n.put("topic","৭ দিনের sprint");
+      n.put("title","🏃 ৭ দিনের revision sprint");n.put("body",planText);
+      n.put("tags","revision,sprint,পরীক্ষা");n.put("img","");n.put("ts",t);n.put("createdAt",t);
+      notes.put(n);logActivity("create");save();toast("sprint নোটে সেভ হয়েছে 📝");showDetail(n);
+    }catch(Exception e){toast("সেভ হয়নি");}});
+    View ag=new View(this);actions.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+    Button copyB=btn("📋 sprint কপি",Color.WHITE,0xFF7C2D12);copyB.setTextSize(13);
+    actions.addView(copyB,new LinearLayout.LayoutParams(0,dp(52),1));
+    copyB.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+      cm.setPrimaryClip(ClipData.newPlainText("revision sprint",planText));toast("sprint কপি হয়েছে ✓");});
+    root.addView(tv("সৎ কথা: sprint শুধু অ্যাপে থাকা নোটের অবস্থা (due, শিখছি/শেখা, প্রিয়, শেষ খোলা) থেকে সাজানো — নতুন অধ্যায় শেখা বা ক্লাসের কাজ এতে ধরা নেই। কোনো দিন বাদ গেলে পরের দিন থেকে আবার শুরু করো, পুরো plan ভেঙে ফেলার দরকার নেই।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+  // ---------- v7.7.0: practice sheet from own notes ----------
+  String practiceHint(JSONObject o){
+    String t=(o.optString("body")+" "+o.optString("ocr")).trim().replaceAll("\\s+"," ");
+    if(t.isEmpty())return "এই নোটে লেখা নেই — ছবির পৃষ্ঠা খুলে মিলিয়ে নাও।";
+    return t.length()>420?t.substring(0,420)+"…":t;
+  }
+  void showPracticeSheet(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  ✍️ অনুশীলনী প্রশ্নপত্র",21,NAVY,true));
+    long now=System.currentTimeMillis();
+    java.util.ArrayList<JSONObject> ranked=new java.util.ArrayList<>();
+    for(JSONObject o:list())if(!o.optString("title").trim().isEmpty())ranked.add(o);
+    java.util.Collections.sort(ranked,(a,b)->Integer.compare(sprintScore(b,now),sprintScore(a,now)));
+    if(ranked.size()>10)ranked=new java.util.ArrayList<>(ranked.subList(0,10));
+    if(practiceSeed!=0)java.util.Collections.shuffle(ranked,new java.util.Random(practiceSeed));
+    int done=0;for(JSONObject o:ranked){String id=o.optString("id");
+      if(practiceKnown.contains(id)||practiceUnknown.contains(id))done++;}
+    LinearLayout sum=col();sum.setBackground(grad(0xFF065F46,0xFF059669,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,14));
+    sum.addView(tv("🎯 "+ranked.size()+"টা প্রশ্ন  •  শেষ "+done+"টা  •  পারলাম "+practiceKnown.size()+"  •  পারলাম না "+practiceUnknown.size(),16,Color.WHITE,true));
+    sum.addView(tv("আগে নোট না দেখে মুখে বলো বা খাতায় লেখো, তারপর উত্তর দেখে মিলিয়ে নাও। পারলাম না হলে সেই নোটটা আজই আবার পড়ো।",13,Color.WHITE,false),lp(-1,-2,4));
+    StringBuilder sheet=new StringBuilder("✍️ অনুশীলনী প্রশ্নপত্র\nতারিখ: "
+      +new java.text.SimpleDateFormat("d MMM yyyy",new java.util.Locale("bn","BD")).format(new java.util.Date(now))+"\n");
+    StringBuilder answers=new StringBuilder("\n\n— উত্তর মিলিয়ে দেখো —\n");
+    if(ranked.isEmpty()){
+      LinearLayout ok=col();ok.setBackground(cardBg(cardC(),16));pad(ok,16,14,16,14);
+      root.addView(ok,lp(-1,-2,12));
+      ok.addView(tv("এখনো প্রশ্ন বানানোর মতো নোট নেই",16,NAVY,true));
+      ok.addView(tv("শিরোনামসহ কয়েকটা নোট বানাও — due, শিখছি আর পুরোনো নোট আগে আসবে।",13,MUT,false),lp(-1,-2,4));
+      sheet.append("\nএখনো কোনো নোট নেই।\n");
+    }
+    String[] stems={"নিজের ভাষায় ব্যাখ্যা করো: ","মূল পয়েন্টগুলো সাজিয়ে লেখো: ",
+      "উদাহরণসহ বুঝিয়ে বলো: ","পরীক্ষায় এলে কীভাবে উত্তর শুরু করবে: "};
+    for(int i=0;i<ranked.size();i++){
+      final JSONObject o=ranked.get(i);final String id=o.optString("id");
+      String q=stems[i%stems.length]+o.optString("title");
+      String meta=o.optString("subject")+" › "+o.optString("topic");
+      sheet.append("\n").append(i+1).append(". ").append(q).append("  (").append(meta).append(")\n");
+      answers.append(i+1).append(". ").append(o.optString("title")).append(": ")
+        .append(practiceHint(o)).append("\n");
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      String mark=practiceKnown.contains(id)?"  ✅ পারলাম":practiceUnknown.contains(id)?"  ❌ পারলাম না":"";
+      card.addView(tv((i+1)+". "+q+mark,16,NAVY,true));
+      card.addView(tv(meta,12,MUT,false),lp(-1,-2,3));
+      if(practiceRevealed.contains(id)){
+        LinearLayout hint=col();hint.setBackground(cardBg(dark()?0xFF0F2E24:0xFFECFDF5,12));pad(hint,12,10,12,10);
+        card.addView(hint,lp(-1,-2,8));
+        hint.addView(tv("💡 উত্তর মিলিয়ে দেখো",13,0xFF065F46,true));
+        hint.addView(tv(practiceHint(o),13,NAVY,false),lp(-1,-2,3));
+      }
+      LinearLayout row1=row();card.addView(row1,lp(-1,-2,8));
+      Button reveal=btn(practiceRevealed.contains(id)?"🙈 উত্তর লুকাও":"👁️ উত্তর দেখো",Color.WHITE,0xFF065F46);
+      reveal.setTextSize(13);row1.addView(reveal,new LinearLayout.LayoutParams(0,dp(48),1));
+      reveal.setOnClickListener(v->{if(practiceRevealed.contains(id))practiceRevealed.remove(id);
+        else practiceRevealed.add(id);showPracticeSheet();});
+      View g1=new View(this);row1.addView(g1,new LinearLayout.LayoutParams(dp(8),1));
+      Button open=btn("📖 নোট খুলো",Color.WHITE,NAVY);open.setTextSize(13);
+      row1.addView(open,new LinearLayout.LayoutParams(0,dp(48),1));
+      open.setOnClickListener(v->showDetail(o));
+      LinearLayout row2=row();card.addView(row2,lp(-1,-2,8));
+      Button yes=btn("✅ পারলাম",0xFF059669,Color.WHITE);yes.setTextSize(13);
+      row2.addView(yes,new LinearLayout.LayoutParams(0,dp(48),1));
+      yes.setOnClickListener(v->{practiceKnown.add(id);practiceUnknown.remove(id);
+        logActivity("practice");touchStreak();showPracticeSheet();});
+      View g2=new View(this);row2.addView(g2,new LinearLayout.LayoutParams(dp(8),1));
+      Button no=btn("❌ পারলাম না",Color.WHITE,0xFFDC2626);no.setTextSize(13);
+      row2.addView(no,new LinearLayout.LayoutParams(0,dp(48),1));
+      no.setOnClickListener(v->{practiceUnknown.add(id);practiceKnown.remove(id);
+        practiceRevealed.add(id);logActivity("practice");touchStreak();showPracticeSheet();});
+    }
+    final String sheetText=sheet.toString()+answers.toString();
+    LinearLayout actions=row();root.addView(actions,lp(-1,-2,14));
+    Button shuffle=btn("🔀 এলোমেলো সাজাও",Color.WHITE,0xFF065F46);shuffle.setTextSize(13);
+    actions.addView(shuffle,new LinearLayout.LayoutParams(0,dp(52),1));
+    shuffle.setOnClickListener(v->{practiceSeed=System.nanoTime();showPracticeSheet();});
+    View ag=new View(this);actions.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+    Button reset=btn("↺ হিসাব মুছো",Color.WHITE,NAVY);reset.setTextSize(13);
+    actions.addView(reset,new LinearLayout.LayoutParams(0,dp(52),1));
+    reset.setOnClickListener(v->{practiceKnown.clear();practiceUnknown.clear();
+      practiceRevealed.clear();practiceSeed=0;showPracticeSheet();});
+    LinearLayout actions2=row();root.addView(actions2,lp(-1,-2,8));
+    Button saveB=btn("📝 প্রশ্নপত্র নোটে সেভ",0xFF065F46,Color.WHITE);saveB.setTextSize(13);
+    actions2.addView(saveB,new LinearLayout.LayoutParams(0,dp(52),1));
+    saveB.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+      n.put("id",UUID.randomUUID().toString());n.put("book","পরীক্ষার প্রস্তুতি");
+      n.put("subject","সাধারণ");n.put("topic","অনুশীলনী প্রশ্নপত্র");
+      n.put("title","✍️ অনুশীলনী প্রশ্নপত্র");n.put("body",sheetText);
+      n.put("tags","practice,প্রশ্নপত্র,পরীক্ষা");n.put("img","");n.put("ts",t);n.put("createdAt",t);
+      notes.put(n);logActivity("create");save();toast("প্রশ্নপত্র নোটে সেভ হয়েছে 📝");showDetail(n);
+    }catch(Exception e){toast("সেভ হয়নি");}});
+    View ag2=new View(this);actions2.addView(ag2,new LinearLayout.LayoutParams(dp(8),1));
+    Button copyB=btn("📋 প্রশ্নপত্র কপি",Color.WHITE,0xFF065F46);copyB.setTextSize(13);
+    actions2.addView(copyB,new LinearLayout.LayoutParams(0,dp(52),1));
+    copyB.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+      cm.setPrimaryClip(ClipData.newPlainText("practice sheet",sheetText));toast("প্রশ্নপত্র কপি হয়েছে ✓");});
+    root.addView(tv("সৎ কথা: প্রশ্নগুলো তোমার নোটের শিরোনাম থেকে সাজানো অনুশীলন — বোর্ডের আসল প্রশ্ন নয়। ছবির নোটের উত্তর লেখায় না থাকলে নোট খুলে ছবি দেখে মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
 
