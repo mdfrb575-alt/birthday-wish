@@ -378,7 +378,7 @@ public class MainActivity extends Activity {
     TextView back=tv("←",26,NAVY,true);back.setMinWidth(dp(48));back.setMinHeight(dp(48));back.setGravity(Gravity.CENTER);
     back.setContentDescription("ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
     hr.addView(tv("  🎯 আজকের পড়া",22,NAVY,true));
-    root.addView(tv("আগে due revision, তারপর শিখছি/প্রিয় নোট, শেষে অনেকদিন না-পড়া নোট — একসাথে সর্বোচ্চ ১০টা।",13,MUT,false),lp(-1,-2,10));
+    root.addView(tv("আগে মেয়াদ পেরোনো revision, তারপর শিখছি/প্রিয় নোট, শেষে অনেকদিন না-পড়া নোট — একসাথে সর্বোচ্চ ১০টা।",13,MUT,false),lp(-1,-2,10));
     long now=System.currentTimeMillis();List<JSONObject> q=new ArrayList<>();
     List<JSONObject> due=new ArrayList<>(),learn=new ArrayList<>(),old=new ArrayList<>();
     for(JSONObject o:list()){if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now)due.add(o);
@@ -709,37 +709,190 @@ public class MainActivity extends Activity {
       return "ঈমান ও আকিদা|ইবাদত|আখলাক ও নৈতিকতা|কুরআন ও হাদিসের শিক্ষা|নবী-রাসূলের জীবনী|সমাজ ও মানবকল্যাণ".split("\\|");
     return "অধ্যায় ১: পরিচিতি ও মূল ধারণা|অধ্যায় ২: গুরুত্বপূর্ণ বিষয়|অধ্যায় ৩: অনুশীলনী|অধ্যায় ৪: পরীক্ষার প্রস্তুতি".split("\\|");
   }
+  // v8.15: count straight from the raw array — list() sorts every call,
+  // which made book/chapter screens re-sort all notes once per chapter.
   int notesForBook(String book,String subject){
-    int n=0;for(JSONObject o:list())
-      if(o.optString("subject").equals(subject)||o.optString("book").equals(book))n++;
+    int n=0;for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);
+      if(o==null||o.optBoolean("trash")||o.optBoolean("archived"))continue;
+      if(o.optString("subject").equals(subject)||o.optString("book").equals(book))n++;}
     return n;}
   int notesForChapter(String subject,String chapter){
+    if(chapter==null||chapter.isEmpty())return 0;
     String core=chapter.split(":")[0].trim();int n=0;
-    for(JSONObject o:list())
-      if(o.optString("topic").contains(core)||o.optString("title").contains(core))n++;
+    for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);
+      if(o==null||o.optBoolean("trash")||o.optBoolean("archived"))continue;
+      if(o.optString("topic").contains(core)||o.optString("title").contains(core))n++;}
     return n;}
 
   // ---------- v8.14.0: chapter progress, book/chapter search, continue, AI context ----------
+  // ---------- v8.15.0: daily dashboard, weak chapter, chapter revision due ----------
   String classBookQuery="", chapterQuery="", chapterListBook="", chapterListSubject="";
   LinearLayout classBookListBox=null, chapterListBox=null;
+  String chapterProgressRaw=null; JSONObject chapterProgressCache=null;
+  java.util.Map<String,String[]> chaptersCache=new java.util.HashMap<>();
+  String[] cachedChapters(String book,String subject){
+    String k=(book==null?"":book)+"|"+(subject==null?"":subject);
+    String[] r=chaptersCache.get(k);
+    if(r==null){r=chaptersFor(book==null?"":book,subject==null?"":subject);
+      if(r==null)r=new String[0];chaptersCache.put(k,r);}
+    return r;}
   String chapterKey(String book,String chapter){
-    return level()+"|"+studyClass()+"|"+book+"|"+chapter;}
+    return level()+"|"+studyClass()+"|"+(book==null?"":book)+"|"+(chapter==null?"":chapter);}
   JSONObject chapterProgressMap(){
-    try{return new JSONObject(prefs().getString("chapterProgress","{}"));}
+    // cached parse: classProgress() asks once per chapter, and re-parsing
+    // the JSON each time was the slowest part of home/book screens.
+    String raw=prefs().getString("chapterProgress","{}");
+    if(chapterProgressCache!=null&&raw.equals(chapterProgressRaw))
+      return chapterProgressCache;
+    try{chapterProgressCache=new JSONObject(raw);}
+    catch(Exception e){chapterProgressCache=new JSONObject();}
+    chapterProgressRaw=raw;return chapterProgressCache;}
+  JSONObject prefJsonMap(String key){
+    try{return new JSONObject(prefs().getString(key,"{}"));}
     catch(Exception e){return new JSONObject();}}
+  long chapterTime(String prefKey,String book,String chapter){
+    return prefJsonMap(prefKey).optLong(chapterKey(book,chapter),0);}
+  void touchChapter(String book,String chapter,boolean done){
+    if(book==null||chapter==null||book.isEmpty()||chapter.isEmpty())return;
+    try{String k=chapterKey(book,chapter);long now=System.currentTimeMillis();
+      JSONObject t=prefJsonMap("chapterTouchedAt");t.put(k,now);
+      JSONObject d=prefJsonMap("chapterDoneAt");
+      if(done)d.put(k,now);else d.remove(k);
+      prefs().edit().putString("chapterTouchedAt",t.toString())
+        .putString("chapterDoneAt",d.toString()).apply();
+    }catch(Exception e){}}
   int chapterStatus(String book,String chapter){
+    if(book==null||chapter==null)return 0;
     return chapterProgressMap().optInt(chapterKey(book,chapter),0);}
   void setChapterStatus(String book,String subject,String chapter,int status){
+    if(book==null||chapter==null)return;
     try{JSONObject m=chapterProgressMap();String k=chapterKey(book,chapter);
       if(status<=0)m.remove(k);else m.put(k,status);
-      prefs().edit().putString("chapterProgress",m.toString()).apply();
+      String raw=m.toString();chapterProgressRaw=raw;chapterProgressCache=m;
+      prefs().edit().putString("chapterProgress",raw).apply();
     }catch(Exception e){}
+    touchChapter(book,chapter,status==2);
     rememberLastChapter(book,subject,chapter);}
+  // Weakest chapter to nudge today: still-learning first, then chapters in
+  // a started book with few notes / not touched for long. Explainable score,
+  // no black box — the reason text says exactly why it was picked.
+  String[] weakChapter(){
+    if(studyClass().isEmpty())return null;
+    java.util.List<String> noteHeads=new ArrayList<>();
+    for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);
+      if(o==null||o.optBoolean("trash")||o.optBoolean("archived"))continue;
+      noteHeads.add(o.optString("topic")+" "+o.optString("title"));}
+    JSONObject touched=prefJsonMap("chapterTouchedAt");
+    long now=System.currentTimeMillis();
+    String[] best=null;int bestScore=-1;String bestReason="";
+    for(String[] bk:classBooks()){
+      String book=bk[1],subject=bk[2];
+      int[] pr=bookProgress(book,subject);
+      for(String ch:cachedChapters(book,subject)){
+        int st=chapterStatus(book,ch);if(st==2)continue;
+        String core=ch.split(":")[0].trim();int nn=0;
+        for(String h:noteHeads)if(h.contains(core))nn++;
+        long at=touched.optLong(chapterKey(book,ch),0);
+        long days=at>0?(now-at)/86400000L:-1;
+        int score=(st==1?100:(pr[0]+pr[1]>0?40:5))
+          +Math.max(0,30-10*nn)
+          +(days<0?(st==1?45:0):(int)Math.min(60,days*2));
+        if(score>bestScore){bestScore=score;best=new String[]{book,subject,ch};
+          bestReason=st==1?"🌱 শিখছি অবস্থায় আছে"
+            :(pr[0]+pr[1]>0?"এই বই শুরু হয়েছে, এই অধ্যায় বাকি":"শুরু করার জন্য");
+          if(nn==0)bestReason+=", এখনো নোট নেই";
+          if(days>=7)bestReason+=", "+days+" দিন ছোঁয়া হয়নি";
+          else if(days<0&&st==1)bestReason+=", অনেকদিন ধরে পড়ে আছে";}}}
+    if(best==null)return null;
+    return new String[]{best[0],best[1],best[2],bestReason};}
+  // Done chapters due a refresher: finished 7+ days ago (or finished before
+  // v8.15, so no date is known — those are honestly labelled as such).
+  java.util.List<String[]> chapterRevisionDue(){
+    java.util.List<String[]> out=new ArrayList<>();
+    if(studyClass().isEmpty())return out;
+    JSONObject doneAt=prefJsonMap("chapterDoneAt");
+    long now=System.currentTimeMillis();
+    for(String[] bk:classBooks())for(String ch:cachedChapters(bk[1],bk[2])){
+      if(chapterStatus(bk[1],ch)!=2)continue;
+      long at=doneAt.optLong(chapterKey(bk[1],ch),0);
+      long days=at>0?(now-at)/86400000L:-1;
+      if(days<0||days>=7)out.add(new String[]{bk[1],bk[2],ch,""+days});}
+    Collections.sort(out,(a,b)->Long.compare(
+      Long.parseLong(a[3])<0?Long.MAX_VALUE:Long.parseLong(a[3]),
+      Long.parseLong(b[3])<0?Long.MAX_VALUE:Long.parseLong(b[3])));
+    Collections.reverse(out);return out;}
+  View dailyDashboardCard(){
+    LinearLayout card=col();card.setBackground(cardBg(cardC(),20));
+    pad(card,18,16,18,16);card.setElevation(dp(1));
+    card.addView(tv("📅 আজকের ড্যাশবোর্ড",17,NAVY,true));
+    long now=System.currentTimeMillis();int dueN=0;
+    for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);
+      if(o==null||o.optBoolean("trash")||o.optBoolean("archived"))continue;
+      long r=o.optLong("remindAt");if(r>0&&r<=now)dueN++;}
+    if(studyClass().isEmpty()){
+      card.addView(tv("ক্লাস বেছে নিলে এখানে অধ্যায়ের অগ্রগতি, দুর্বল অধ্যায় আর "
+        +"ঝালাইয়ের সময় — সব একসাথে দেখাবে।",13,MUT,false),lp(-1,-2,4));
+      Button pick=btn("🏫 ক্লাস বেছে নাও",PURPLE,Color.WHITE);pick.setTextSize(13.5f);
+      pick.setContentDescription("ক্লাস বেছে নাও");
+      card.addView(pick,lp(-1,dp(54),12));
+      pick.setOnClickListener(v->showClassPicker(false));
+      return card;}
+    int[] cp=classProgress();
+    int pct=cp[2]>0?Math.round(100f*cp[0]/cp[2]):0;
+    card.addView(tv(studyClass()+"  •  ✅ "+cp[0]+"/"+cp[2]+" অধ্যায় শেষ ("+pct+"%)"
+      +"  •  🌱 "+cp[1]+"টা শিখছি",13,MUT,false),lp(-1,-2,4));
+    card.addView(progressBar(cp[0],cp[1],cp[2]),lp(-1,dp(12),10));
+    String[] weak=weakChapter();
+    java.util.List<String[]> revDue=chapterRevisionDue();
+    card.addView(tv("⏰ মেয়াদ পেরোনো revision নোট: "+dueN+"টা"
+      +"  •  🔁 ঝালাইয়ের সময় হয়েছে এমন অধ্যায়: "+revDue.size()+"টা",
+      13,NAVY,true),lp(-1,-2,12));
+    if(weak!=null){
+      final String[] w=weak;
+      Button wb=btn("🌱 আজ এটা ধরো: "+w[2],Color.WHITE,0xFF9A3412);
+      wb.setTextSize(13.5f);
+      wb.setContentDescription("দুর্বল অধ্যায় খোলো: "+w[2]+"। "+w[3]);
+      card.addView(wb,lp(-1,dp(56),10));
+      wb.setOnClickListener(v->chapterActions(w[0],w[1],w[2]));
+      card.addView(tv(w[0]+"  •  "+w[3]+" — চাপ দিলে নোট, AI plan, কুইজ সব পাবে।",
+        12,MUT,false),lp(-1,-2,4));}
+    if(!revDue.isEmpty()){
+      final String[] rd=revDue.get(0);long days=Long.parseLong(rd[3]);
+      Button rb=btn("🔁 ঝালাই দাও: "+rd[2],Color.WHITE,0xFF0F766E);
+      rb.setTextSize(13.5f);
+      rb.setContentDescription("ঝালাইয়ের অধ্যায় খোলো: "+rd[2]);
+      card.addView(rb,lp(-1,dp(56),10));
+      rb.setOnClickListener(v->chapterActions(rd[0],rd[1],rd[2]));
+      card.addView(tv(days<0?"আগে শেষ করা অধ্যায় — শেষ করার তারিখ জানা নেই, একবার ঝালাই দিলে ভালো।"
+        :days+" দিন আগে শেষ করেছিলে — এখন ঝালাই দিলে মনে থাকবে।",
+        12,MUT,false),lp(-1,-2,4));}
+    LinearLayout qr=row();card.addView(qr,lp(-1,-2,12));
+    Button q1=btn("🎯 আজকের পড়া",PURPLE,Color.WHITE);q1.setTextSize(13);
+    q1.setContentDescription("আজকের পড়া শুরু করো");
+    qr.addView(q1,new LinearLayout.LayoutParams(0,dp(54),1));
+    q1.setOnClickListener(v->showTodayQueue());
+    View qg=new View(this);qr.addView(qg,new LinearLayout.LayoutParams(dp(10),1));
+    Button q2=btn("🧭 স্মার্ট plan",Color.WHITE,PURPLE);q2.setTextSize(13);
+    q2.setContentDescription("আজকের স্মার্ট plan খোলো");
+    qr.addView(q2,new LinearLayout.LayoutParams(0,dp(54),1));
+    q2.setOnClickListener(v->showSmartPlan());
+    return card;}
+  void showQuickActions(){
+    String[] labels={"📝 নতুন নোট","⚡ দ্রুত নোট","🎯 আজকের পড়া",
+      "🏫 ক্লাসের বই-অধ্যায়","🤖 AI সহকারী","🔎 সব খুঁজুন"};
+    new AlertDialog.Builder(this).setTitle("⚡ দ্রুত কাজ")
+      .setItems(labels,(d,w)->{
+        if(w==0)showEditor(null);
+        else if(w==1)showQuickNote();
+        else if(w==2)showTodayQueue();
+        else if(w==3)showClassBooks();
+        else if(w==4)showAiAssistant();
+        else showGlobalSearch();}).show();}
   String chapterStatusLabel(int st){
     return st==2?"✅ শেষ":st==1?"🌱 শিখছি":"⚪ শুরু হয়নি";}
   String chapterStatusIcon(int st){return st==2?"✅":st==1?"🌱":"📖";}
   int[] bookProgress(String book,String subject){
-    String[] chs=chaptersFor(book,subject);int done=0,learning=0;
+    String[] chs=cachedChapters(book,subject);int done=0,learning=0;
     for(String ch:chs){int st=chapterStatus(book,ch);
       if(st==2)done++;else if(st==1)learning++;}
     return new int[]{done,learning,chs.length};}
@@ -769,6 +922,7 @@ public class MainActivity extends Activity {
       .putString("aiCtxSubject",subject==null?"":subject)
       .putString("aiCtxChapter",chapter==null?"":chapter).apply();}
   void rememberLastChapter(String book,String subject,String chapter){
+    if(book==null||chapter==null)return;
     prefs().edit().putString("lastChapterLevel",level())
       .putString("lastChapterClass",studyClass())
       .putString("lastChapterBook",book)
@@ -817,7 +971,8 @@ public class MainActivity extends Activity {
     e.setMinHeight(dp(56));pad(e,16,14,16,14);e.setElevation(dp(1));
     e.setContentDescription(hint);return e;}
   boolean matchesQuery(String hay,String q){
-    String h=hay.toLowerCase();
+    if(q==null||q.trim().isEmpty())return true;
+    String h=(hay==null?"":hay).toLowerCase();
     for(String w:q.trim().toLowerCase().split("\\s+"))
       if(!w.isEmpty()&&!h.contains(w))return false;
     return true;}
@@ -875,7 +1030,7 @@ public class MainActivity extends Activity {
       String matchChapter="";
       if(!q.isEmpty()){
         boolean hit=matchesQuery(bk[0]+" "+book+" "+subject,q);
-        if(!hit)for(String ch:chaptersFor(book,subject))
+        if(!hit)for(String ch:cachedChapters(book,subject))
           if(matchesQuery(ch,q)){hit=true;matchChapter=ch;break;}
         if(!hit)continue;
       }
@@ -928,9 +1083,9 @@ public class MainActivity extends Activity {
       13,MUT,false),lp(-1,-2,4));
     prog.addView(progressBar(pr[0],pr[1],pr[2]),lp(-1,dp(12),10));
     String nextCh="";
-    for(String ch:chaptersFor(book,subject))
+    for(String ch:cachedChapters(book,subject))
       if(chapterStatus(book,ch)==1){nextCh=ch;break;}
-    if(nextCh.isEmpty())for(String ch:chaptersFor(book,subject))
+    if(nextCh.isEmpty())for(String ch:cachedChapters(book,subject))
       if(chapterStatus(book,ch)==0){nextCh=ch;break;}
     if(!nextCh.isEmpty()){final String nc=nextCh;
       Button nb2=btn((chapterStatus(book,nc)==1?"▶️ শিখছি — এখান থেকে চালিয়ে যাও: ":"▶️ পরের বাকি অধ্যায়: ")+nc,
@@ -989,7 +1144,7 @@ public class MainActivity extends Activity {
     String book=chapterListBook,subject=chapterListSubject;
     String q=chapterQuery.trim();
     int filter=prefs().getInt("chapterFilter",-1);
-    String[] chapters=chaptersFor(book,subject);
+    String[] chapters=cachedChapters(book,subject);
     int shown=0;
     for(int i=0;i<chapters.length;i++){
       final String ch=chapters[i];final int ix=i+1;
@@ -1089,11 +1244,13 @@ public class MainActivity extends Activity {
     FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(bgC());
     FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-1,-1);sp.bottomMargin=dp(76);
     frame.addView(sv,sp);
-    if(tab==0||tab==1){
-      Button fab=btn("＋  নতুন নোট",PURPLE,Color.WHITE);fab.setTextSize(15);fab.setContentDescription("নতুন নোট বানাও");
+    { // v8.15: same FAB on every tab; tap = new note, long-press = quick actions
+      Button fab=btn("＋  নতুন নোট",PURPLE,Color.WHITE);fab.setTextSize(15);
+      fab.setContentDescription("নতুন নোট বানাও। দ্রুত কাজের মেনুর জন্য long-press করো");
       FrameLayout.LayoutParams fp=new FrameLayout.LayoutParams(-2,dp(54));fp.gravity=Gravity.BOTTOM|Gravity.END;
       fp.setMargins(0,0,dp(18),dp(92));frame.addView(fab,fp);
-      fab.setOnClickListener(v->showEditor(null));}
+      fab.setOnClickListener(v->showEditor(null));
+      fab.setOnLongClickListener(v->{showQuickActions();return true;});}
     frame.addView(bottomNav(),new FrameLayout.LayoutParams(-1,dp(76),Gravity.BOTTOM));
     setContentView(frame);atHome=true;
   }
@@ -1154,7 +1311,7 @@ public class MainActivity extends Activity {
     LinearLayout tt=col();tr.addView(tt,new LinearLayout.LayoutParams(0,-2,1));
     tt.addView(tv("আজকের পড়া",20,Color.WHITE,true));
     int dueN=0;for(JSONObject o:list())if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=System.currentTimeMillis())dueN++;
-    tt.addView(tv(dueN>0?"⏰ "+dueN+"টা revision আজ due — আগে এগুলো শেষ করো":"Due revision আর দুর্বল নোট সাজিয়ে দেওয়া আছে",13,0xFFE0E7FF,false),lp(-1,-2,4));
+    tt.addView(tv(dueN>0?"⏰ "+dueN+"টা revision-এর মেয়াদ পেরিয়েছে — আগে এগুলো শেষ করো":"মেয়াদ পেরোনো revision আর দুর্বল নোট সাজিয়ে দেওয়া আছে",13,0xFFE0E7FF,false),lp(-1,-2,4));
     TextView go=tv("শুরু করো →",13.5f,PURPLE,true);go.setGravity(Gravity.CENTER);
     GradientDrawable gg=new GradientDrawable();gg.setColor(Color.WHITE);gg.setCornerRadius(dp(999));go.setBackground(gg);
     pad(go,16,10,16,10);tr.addView(go);
@@ -1164,6 +1321,7 @@ public class MainActivity extends Activity {
     mg.setPadding(dp(16),0,0,0);meta.addView(mg);
     today.setContentDescription("আজকের পড়া শুরু করো");
     today.setOnClickListener(v->showTodayQueue());
+    body.addView(dailyDashboardCard(),lp(-1,-2,16));
 
     long examAt=prefs().getLong("examAt",0);
     if(examAt>0){long days=(examAt-System.currentTimeMillis()+86399999L)/86400000L;
@@ -1219,14 +1377,15 @@ public class MainActivity extends Activity {
       }
     }
 
-    if(!prefs().getBoolean("tipsSeen",false)){
+    if(!prefs().getBoolean("tipsSeenV815",false)){
       LinearLayout tip=col();tip.setBackground(cardBg(tint(AMBER),20));pad(tip,18,16,18,16);tip.setElevation(dp(1));
       body.addView(tip,lp(-1,-2,16));
       tip.addView(tv("💡 সহজে ব্যবহারের টিপস",16,NAVY,true));
-      tip.addView(tv("• নোটে long-press করলে pin/প্রিয়/archive-এর shortcut\n• উপরের খোঁজায় নোট, বিষয়, টুল — সব একসাথে পাওয়া যায়\n• 🤖 AI-কে ছবি পাঠালে হাতের লেখাও পড়ে বুঝিয়ে দেবে",13.5f,NAVY,false),lp(-1,-2,6));
+      tip.addView(tv("• 📅 আজকের ড্যাশবোর্ডে অগ্রগতি, দুর্বল অধ্যায় আর ঝালাইয়ের অধ্যায় একসাথে\n• ＋ নতুন নোট বোতামে long-press করলে দ্রুত কাজের মেনু আসবে (সব ট্যাবেই আছে)\n• নোটে long-press করলে pin/প্রিয়/archive-এর shortcut\n• 🤖 AI-কে ছবি পাঠালে হাতের লেখাও পড়ে বুঝিয়ে দেবে",13.5f,NAVY,false),lp(-1,-2,6));
       Button ok=btn("বুঝেছি ✓",PURPLE,Color.WHITE);ok.setTextSize(13);
       tip.addView(ok,lp(-1,dp(46),12));
-      ok.setOnClickListener(v->{prefs().edit().putBoolean("tipsSeen",true).apply();showHome();});}
+      ok.setOnClickListener(v->{prefs().edit().putBoolean("tipsSeen",true)
+        .putBoolean("tipsSeenV815",true).apply();showHome();});}
     section(body,"দ্রুত শুরু",null);
     java.util.List<View> quick=new ArrayList<>();
     quick.add(tile("⚡","দ্রুত নোট","লিখলেই সেভ",AMBER,()->showQuickNote()));
@@ -5280,7 +5439,7 @@ public class MainActivity extends Activity {
         +"• ছবি দেখার সময় ‹ আগের / পরের › দিয়ে পৃষ্ঠা বদলানো যায় (edit নিজে সেভ হয়); বোর্ডে 🖍️ হাইলাইট, 📏 সোজা লাইন, 🔤 লেখা বসানো যায়\n"
         +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n"
         +"• 🧩 নোট বানানোর সময় তৈরি ছক (সূত্র/সংজ্ঞা/MCQ ভুল/অধ্যায় সারাংশ) বসানো যায়; 🔊 নোট শুনে পড়া যায় (ফোনে বাংলা voice থাকলে)\n"
-        +"• 🎯 আজকের পড়া: due revision + শিখছি/প্রিয় + অনেকদিন না-পড়া নোট এক queue-তে; revision শেষ করলে পরেরটা নিজে নিজে ১→৩→৭→১৫→৩০→৬০ দিন পর সেট হয় (spaced repetition)\n"
+        +"• 🎯 আজকের পড়া: মেয়াদ পেরোনো revision + শিখছি/প্রিয় + অনেকদিন না-পড়া নোট এক queue-তে; revision শেষ করলে পরেরটা নিজে নিজে ১→৩→৭→১৫→৩০→৬০ দিন পর সেট হয় (spaced repetition)\n"
         +"• 💾 Backup না নিলে বা ৭ দিনের বেশি পুরোনো হলে হোমে সতর্কতা দেখায়\n"
         +"• ⚡ দ্রুত নোট: হোম থেকে শিরোনাম+লেখা দিলেই সেভ; নোট খুললে 🔗 সম্পর্কিত নোট (একই টপিক/বিষয়/tag) আর তৈরি/বদল/পড়ার তারিখ দেখায়\n"
         +"• 📥 .txt/.md লেখা ফাইল থেকে নোট আনা যায়; 📤 সব নোট এক লেখা ফাইলে পাঠানো যায়; 📊 হিসাব থেকে সাপ্তাহিক report পাঠানো যায়\n"
@@ -5328,7 +5487,7 @@ public class MainActivity extends Activity {
         +"• 📚 Revision Library: সব বিষয়ের quick revision ও পড়ার সরঞ্জাম এক জায়গায় — নাম/বিষয় দিয়ে খোঁজা, category filter, ⭐ প্রিয় মডিউল আর সাম্প্রতিক খোলা মডিউল মনে থাকে\n"
         +"• 🔎 সব খুঁজুন: এক search-এ নিজের নোট (শিরোনাম/বই/বিষয়/টপিক/tag/লেখা/OCR) আর সব পড়ার মডিউল একসাথে পাওয়া যায়; সাম্প্রতিক খোঁজাও মনে থাকে\n"
         +"• 🎲 এলোমেলো revision: due, কঠিন, গুরুত্বপূর্ণ ও অনেকদিন না-পড়া নোটকে বেশি সুযোগ দিয়ে একটা নোট আর একটা পড়ার মডিউল সাজিয়ে দেয়; আজ কয়টা এলোমেলো revision খুললে তাও মনে থাকে\n"
-        +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
+        +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, মেয়াদ পেরোনো revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🗓️ সাপ্তাহিক পড়ার লক্ষ্য: ডায়েরিতে লেখা মিনিট থেকে এই সপ্তাহের (সোম–রবি) অগ্রগতি, বাকি দিনে প্রতিদিন কত মিনিট লাগবে আর শেষ ৭ দিনের হিসাব দেখায়\n"
         +"• 📈 মাসিক পড়ার report: শেষ ৩০ দিনের মোট মিনিট, সক্রিয় দিন, সবচেয়ে লম্বা ধারাবাহিকতা, বিষয় অনুযায়ী হিসাব ও ৩০ দিনের রঙিন ছক — report কপি, পাঠানো বা নোটে সেভ করা যায়\n"
         +"• 🩺 নোটের স্বাস্থ্য পরীক্ষা: হারানো ছবির পৃষ্ঠা, খালি/ডুপ্লিকেট/অসম্পূর্ণ নোট, tag ছাড়া ও অনেকদিন না-পড়া নোট, পুরোনো backup আর কোনো নোটে না-থাকা ছবির ফাইল একসাথে যাচাই — সমস্যার নোটে চাপ দিলেই খোলে, হারানো পৃষ্ঠার উল্লেখ ও অপ্রয়োজনীয় ফাইল নিশ্চিত করে পরিষ্কার করা যায়\n"
@@ -5338,7 +5497,8 @@ public class MainActivity extends Activity {
         +"• 📄 এক পৃষ্ঠার সারাংশ: বিষয় বেছে সবচেয়ে দরকারি নোটগুলোর মূল লাইন এক পৃষ্ঠায় সাজিয়ে দেয় — যেটা লাগবে না বাদ দেওয়া যায়, সারাংশ কপি বা নোটে সেভ করা যায়\n"
         +"• ✍️ অনুশীলনী প্রশ্নপত্র: সবচেয়ে দরকারি নোট থেকে প্রশ্ন সাজিয়ে দেয় — আগে না দেখে উত্তর বলো/লেখো, তারপর উত্তর দেখো; পারলাম/পারলাম না হিসাব থাকে, প্রশ্নপত্র কপি বা নোটে সেভ করা যায়\n"
         +"• 🏃 ৭ দিনের revision sprint: due, শিখছি, প্রিয়/গুরুত্বপূর্ণ ও অনেকদিন না-পড়া নোট গুরুত্ব অনুযায়ী ৭ দিনে ভাগ করে দেয় — প্রতিদিনের নোটে চাপ দিলেই খোলে, পুরো sprint কপি বা নোটে সেভ করা যায়; বাকি হোমওয়ার্ক/ভুল ও পরীক্ষার countdown-ও উপরে মনে করিয়ে দেয়\n"
-        +"• 🧭 আজকের স্মার্ট plan: due revision, বাকি হোমওয়ার্ক, ভুলের খাতা, সাপ্তাহিক লক্ষ্যের গতি আর পরীক্ষার countdown মিলিয়ে আজ কোনটার পর কোনটা পড়বে তার ক্রম সাজিয়ে দেয়, প্রতিটা ধাপে সরাসরি যাওয়ার বোতাম থাকে\n"
+        +"• 📅 আজকের ড্যাশবোর্ড (হোমে): ক্লাসের অধ্যায়-অগ্রগতি, মেয়াদ পেরোনো revision, দুর্বল অধ্যায়ের পরামর্শ (শিখছি + নোট কম + অনেকদিন না-ছোঁয়া থেকে হিসাব, কারণসহ) আর ৭ দিন আগে শেষ করা অধ্যায়ের ঝালাই — সব এক কার্ডে; ＋ বোতামে long-press করলে দ্রুত কাজের মেনু\n"
+        +"• 🧭 আজকের স্মার্ট plan: মেয়াদ পেরোনো revision, বাকি হোমওয়ার্ক, ভুলের খাতা, সাপ্তাহিক লক্ষ্যের গতি আর পরীক্ষার countdown মিলিয়ে আজ কোনটার পর কোনটা পড়বে তার ক্রম সাজিয়ে দেয়, প্রতিটা ধাপে সরাসরি যাওয়ার বোতাম থাকে\n"
         +"• 📔 পড়ার ডায়েরি: আজ কী পড়লে, কত মিনিট, কেমন বুঝলে (😕/😐/😊) লিখে রাখা যায় — আজ/সপ্তাহের মোট মিনিট, বিষয় অনুযায়ী হিসাব, আগের লেখা মোছা আর ডায়েরি নোটে সেভ করা যায়\n"
         +"• 🎯 দুর্বল জায়গা: কোন বিষয়/টপিকে due, কঠিন, শিখছি ও অনেকদিন না-পড়া নোট জমেছে তা পয়েন্ট অনুযায়ী সাজিয়ে দেখায় — চাপ দিলেই সেই নোটগুলো পড়া যায়\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
@@ -6320,7 +6480,7 @@ public class MainActivity extends Activity {
     StringBuilder b=new StringBuilder();
     b.append("🧭 ").append(days).append(" দিনের পরীক্ষার প্রস্তুতি plan\n");
     b.append("বাকি অধ্যায়: ").append(remaining.size()).append("টা  •  বাকি ভুল: ")
-      .append(mistakeOpenCount()).append("টা  •  due revision: ").append(due.size())
+      .append(mistakeOpenCount()).append("টা  •  মেয়াদ পেরোনো revision: ").append(due.size())
       .append("টা  •  কঠিন/গুরুত্বপূর্ণ নোট: ").append(hard.size()).append("টা\n\n");
     int perDay=remaining.isEmpty()?0:(int)Math.ceil((double)remaining.size()/Math.max(1,days-1));
     for(int d=1;d<=days;d++){
@@ -6357,7 +6517,7 @@ public class MainActivity extends Activity {
     for(JSONObject o:list())if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now+86400000L)due++;
     LinearLayout sum=col();sum.setBackground(grad(0xFFB45309,AMBER,16));pad(sum,16,14,16,14);
     root.addView(sum,lp(-1,-2,14));
-    sum.addView(tv("অধ্যায় শেষ: "+finished+"/"+total+"  •  বাকি ভুল: "+mistakeOpenCount()+"  •  due revision: "+due,17,Color.WHITE,true));
+    sum.addView(tv("অধ্যায় শেষ: "+finished+"/"+total+"  •  বাকি ভুল: "+mistakeOpenCount()+"  •  মেয়াদ পেরোনো revision: "+due,17,Color.WHITE,true));
     sum.addView(tv("কত দিনে প্রস্তুতি শেষ করতে চাও বেছে নাও — বাকি কাজ দিনে ভাগ করে plan বানিয়ে দিচ্ছি।",13,0xFFFFEDD5,false),lp(-1,-2,5));
     LinearLayout dr=row();root.addView(dr,lp(-1,-2,14));
     int[] dayOptions={3,7,14,30};
@@ -9180,14 +9340,14 @@ public class MainActivity extends Activity {
     {"weekly-goal","🗓️ সাপ্তাহিক পড়ার লক্ষ্য","ডায়েরির মিনিট থেকে সপ্তাহের লক্ষ্য ও প্রতিদিন কত বাকি","পড়ার সরঞ্জাম",0xFF155E75,(Runnable)this::showWeeklyGoal},
     {"monthly-report","📈 মাসিক পড়ার report","শেষ ৩০ দিনের মিনিট, ধারাবাহিকতা ও বিষয় অনুযায়ী হিসাব","পড়ার সরঞ্জাম",0xFF0369A1,(Runnable)this::showMonthlyReport},
     {"note-health","🩺 নোটের স্বাস্থ্য পরীক্ষা","হারানো ছবি, খালি/ডুপ্লিকেট নোট, পুরোনো backup ও অপ্রয়োজনীয় ফাইল যাচাই","পড়ার সরঞ্জাম",0xFF0F766E,(Runnable)this::showNoteHealth},
-    {"smart-plan","🧭 আজকের স্মার্ট plan","Due revision, হোমওয়ার্ক, ভুল ও সাপ্তাহিক লক্ষ্য মিলিয়ে আজকের ক্রম","পড়ার সরঞ্জাম",0xFF1D4ED8,(Runnable)this::showSmartPlan},
+    {"smart-plan","🧭 আজকের স্মার্ট plan","মেয়াদ পেরোনো revision, হোমওয়ার্ক, ভুল ও সাপ্তাহিক লক্ষ্য মিলিয়ে আজকের ক্রম","পড়ার সরঞ্জাম",0xFF1D4ED8,(Runnable)this::showSmartPlan},
     {"revision-sprint","🏃 ৭ দিনের revision sprint","Due/শিখছি/পুরোনো নোট ৭ দিনে ভাগ করে দিনভিত্তিক plan","পড়ার সরঞ্জাম",0xFF7C2D12,(Runnable)this::showRevisionSprint},
     {"practice-sheet","✍️ অনুশীলনী প্রশ্নপত্র","নিজের নোট থেকে প্রশ্ন, উত্তর লুকানো, পারলাম/পারলাম না হিসাব","পড়ার সরঞ্জাম",0xFF065F46,(Runnable)this::showPracticeSheet},
     {"one-page-summary","📄 এক পৃষ্ঠার সারাংশ","বিষয় বেছে দরকারি নোটের মূল লাইন এক পৃষ্ঠায়, কপি/সেভ","পড়ার সরঞ্জাম",0xFF7C2D12,(Runnable)this::showOnePageSummary},
     {"viva","🎤 মৌখিক পরীক্ষা","একটা করে প্রশ্ন, মুখে উত্তর, ২/১/০ নম্বর ও দুর্বল নোটে reminder","পড়ার সরঞ্জাম",0xFFBE123C,(Runnable)this::showViva},
     {"cq-practice","✒️ CQ লেখার অনুশীলন","ক/খ/গ/ঘ কাঠামো, খসড়া লেখা, checklist থেকে ১০-এ নম্বর ও দুর্বল নোটে reminder","পড়ার সরঞ্জাম",0xFF0F766E,(Runnable)this::showCqPractice},
     {"target-practice","🎯 লক্ষ্য অনুশীলন","বিষয় বেছে ৮টা নোটের session, ফলাফল থেকে reminder ও সেরা score","পড়ার সরঞ্জাম",0xFF7C3AED,(Runnable)this::showTargetPractice},
-    {"today","🎯 আজকের পড়া","Due revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
+    {"today","🎯 আজকের পড়া","মেয়াদ পেরোনো revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
     {"flashcard","🃏 Flashcard","নোট থেকে auto card ও নিজের প্রশ্ন-উত্তর card","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showFlashcards},
     {"quiz","❓ Quiz","নিজের নোট থেকে MCQ অনুশীলন ও score","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::startQuiz},
     {"focus","⏱️ Focus timer","15/25/50/90 মিনিট মনোযোগ দিয়ে পড়া","পড়ার সরঞ্জাম",0xFF059669,(Runnable)this::showFocus},
@@ -9521,7 +9681,7 @@ public class MainActivity extends Activity {
     Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
     back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
     hr.addView(tv("  🎯 দুর্বল জায়গা",22,NAVY,true));
-    root.addView(tv("কোন বিষয় আর টপিকে বেশি মনোযোগ দরকার, নিজের নোট থেকেই হিসাব করা। Due revision, কঠিন/গুরুত্বপূর্ণ label, শিখছি অবস্থা আর অনেকদিন না-পড়া নোটে পয়েন্ট বেশি; শেখা হয়ে গেলে পয়েন্ট কমে।",13,MUT,false),lp(-1,-2,8));
+    root.addView(tv("কোন বিষয় আর টপিকে বেশি মনোযোগ দরকার, নিজের নোট থেকেই হিসাব করা। মেয়াদ পেরোনো revision, কঠিন/গুরুত্বপূর্ণ label, শিখছি অবস্থা আর অনেকদিন না-পড়া নোটে পয়েন্ট বেশি; শেখা হয়ে গেলে পয়েন্ট কমে।",13,MUT,false),lp(-1,-2,8));
     // aggregate subject -> [score,notes,due,hard,learning,stale]
     Map<String,int[]> bySubject=new LinkedHashMap<>(),byTopic=new LinkedHashMap<>();
     Map<String,List<JSONObject>> topicNotes=new LinkedHashMap<>();
@@ -10016,7 +10176,7 @@ public class MainActivity extends Activity {
       +"নোট: "+all.size()+"টা\nহারানো ছবির পৃষ্ঠা: "+missingCount+"টা ("+missing.size()+" নোটে)\n"
       +"খালি নোট: "+empty.size()+"টা\nডুপ্লিকেট মনে হচ্ছে: "+duplicate.size()+"টা\n"
       +"অসম্পূর্ণ সাজানো: "+incomplete.size()+"টা\nTag ছাড়া: "+noTag.size()+"টা\n"
-      +"৩০ দিনের বেশি না-পড়া: "+stale.size()+"টা\nDue revision: "+due.size()+"টা\n"
+      +"৩০ দিনের বেশি না-পড়া: "+stale.size()+"টা\nমেয়াদ পেরোনো revision: "+due.size()+"টা\n"
       +"বড় নোট (৫ MB+): "+large.size()+"টা\nঅপ্রয়োজনীয় ছবির ফাইল: "+orphans.size()
       +"টা ("+fmtBytes(orphanBytes)+")\nBackup: "+(lastBackup==0?"কখনো নেওয়া হয়নি"
         :new SimpleDateFormat("d MMM yyyy, h:mm a",Locale.ENGLISH).format(new Date(lastBackup)))+"\n";
@@ -10063,7 +10223,7 @@ public class MainActivity extends Activity {
     healthSection(root,"📭 খালি নোট","লেখাও নেই, পড়ার মতো পৃষ্ঠাও নেই — লিখে রাখো বা Trash-এ পাঠাও।",0xFFB45309,empty);
     healthSection(root,"👯 ডুপ্লিকেট মনে হচ্ছে","একই বিষয়ে একই শিরোনামের নোট — সত্যিই আলাদা হলে শিরোনাম বদলে দাও।",0xFF7C3AED,duplicate);
     healthSection(root,"🧩 অসম্পূর্ণ সাজানো","বই/বিষয়/টপিক/শিরোনামের কোনোটা খালি — সাজালে খুঁজে পাওয়া সহজ হবে।",0xFF0369A1,incomplete);
-    healthSection(root,"⏰ Due revision","Revision-এর সময় পেরিয়ে গেছে — আজকের পড়ায় আগে এগুলো।",0xFFDC2626,due);
+    healthSection(root,"⏰ মেয়াদ পেরোনো revision","Revision-এর সময় পেরিয়ে গেছে — আজকের পড়ায় আগে এগুলো।",0xFFDC2626,due);
     healthSection(root,"🕘 ৩০ দিনের বেশি না-পড়া","শেখা শেষ হয়নি, অনেকদিন খোলা হয়নি — ভুলে যাওয়ার আগেই একবার দেখো।",0xFF9A3412,stale);
     healthSection(root,"🏷️ Tag ছাড়া নোট","Tag দিলে পরে খুঁজে পাওয়া আর সাজানো সহজ হয়।",MUT,noTag);
     healthSection(root,"🐘 বড় নোট (৫ MB-এর বেশি)","ছবির জায়গা বেশি নিচ্ছে — দরকার না হলে পুরোনো পৃষ্ঠা কমাও, Backup-ও বড় হবে।",0xFFB45309,large);
@@ -10119,8 +10279,18 @@ public class MainActivity extends Activity {
     sum.addView(tv("আজ পড়েছো "+todayMin+" মিনিট • এই সপ্তাহে "+weekMin+"/"+goal+" মিনিট"
       +(need>0?" • লক্ষ্যে পৌঁছাতে বাকি "+daysLeft+" দিনে প্রতিদিন প্রায় "+perDay+" মিনিট":" • সাপ্তাহিক লক্ষ্য হয়ে গেছে ✓"),13,Color.WHITE,false),lp(-1,-2,4));
     int n=0;
-    if(due>0)planStep(root,++n,"⏰ Due revision শেষ করো ("+due+"টা)",
+    java.util.List<String[]> chRev=chapterRevisionDue();
+    String[] weakCh=weakChapter();
+    if(due>0)planStep(root,++n,"⏰ মেয়াদ পেরোনো revision শেষ করো ("+due+"টা)",
       "সময় পেরিয়ে যাওয়া revision আগে — আজকের পড়ার queue-তে সবার আগে এগুলোই আছে।",0xFFDC2626,this::showTodayQueue);
+    if(!chRev.isEmpty()){final String[] rd=chRev.get(0);
+      planStep(root,++n,"🔁 অধ্যায় ঝালাই দাও ("+chRev.size()+"টা অধ্যায়ের সময় হয়েছে)",
+        "সবার আগে: "+rd[2]+" ("+rd[0]+") — শেষ করা অধ্যায় ৭ দিন পর ঝালাই দিলে মনে থাকে।",
+        0xFF0F766E,()->chapterActions(rd[0],rd[1],rd[2]));}
+    if(weakCh!=null){final String[] w=weakCh;
+      planStep(root,++n,"🌱 দুর্বল অধ্যায় ধরো: "+w[2],
+        w[0]+"  •  "+w[3]+"। চাপ দিলে নোট, AI plan আর কুইজ এক জায়গা থেকে।",
+        0xFF9A3412,()->chapterActions(w[0],w[1],w[2]));}
     if(hw>0)planStep(root,++n,"📌 বাকি হোমওয়ার্ক ("+hw+"টা)",
       "জমা দেওয়ার কাজ ফেলে রাখলে চাপ বাড়ে — রুটিন ও হোমওয়ার্ক থেকে শেষ করে টিক দাও।",0xFF7C3AED,this::showRoutineHomework);
     if(mistakes>0)planStep(root,++n,"🧯 ভুলের খাতা ঠিক করো ("+mistakes+"টা বাকি)",
@@ -10135,7 +10305,7 @@ public class MainActivity extends Activity {
       LinearLayout ok=col();ok.setBackground(cardBg(cardC(),16));pad(ok,16,14,16,14);
       root.addView(ok,lp(-1,-2,12));
       ok.addView(tv("🎉 আজকের জন্য জরুরি কিছু বাকি নেই",16,0xFF059669,true));
-      ok.addView(tv("Due revision, হোমওয়ার্ক আর ভুলের খাতা — সব পরিষ্কার। চাইলে নতুন অধ্যায়ের নোট বানাও বা Flashcard দিয়ে ঝালাই করো।",13,MUT,false),lp(-1,-2,4));
+      ok.addView(tv("মেয়াদ পেরোনো revision, হোমওয়ার্ক আর ভুলের খাতা — সব পরিষ্কার। চাইলে নতুন অধ্যায়ের নোট বানাও বা Flashcard দিয়ে ঝালাই করো।",13,MUT,false),lp(-1,-2,4));
       Button fc=btn("🃏 Flashcard দিয়ে ঝালাই করো",PURPLE,Color.WHITE);
       ok.addView(fc,lp(-1,dp(50),10));fc.setOnClickListener(v->showFlashcards());
     }
