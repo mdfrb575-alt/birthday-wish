@@ -1933,5 +1933,93 @@ body.r7-party-on{animation:r7disco 1.2s linear infinite}
  paintLang();
 })();
 </script>
+<style id="round11-style">
+.r11-presets{margin:18px 0 6px;padding:20px 16px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(0,0,0,.25));border:1px solid rgba(255,255,255,.5);box-shadow:0 24px 54px rgba(0,0,0,.4);color:#fff;text-align:center}
+.r11-presets h3{margin:0 0 4px;font-size:24px}.r11-presets p{margin:0 0 14px;opacity:.95}
+.r11-pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.r11-preset{border:2px solid rgba(255,255,255,.55);border-radius:22px;padding:18px 6px 14px;color:#fff;font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 16px 34px rgba(0,0,0,.42);transition:transform .2s,box-shadow .2s}
+.r11-preset:active{transform:scale(.96)}
+.r11-preset .ic{display:block;font-size:42px;margin-bottom:6px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.r11-preset small{display:block;font-weight:700;opacity:.92;margin-top:3px;font-size:12px}
+.r11-royal{background:linear-gradient(160deg,#f6c453,#b45309 55%,#451a03)}
+.r11-candy{background:linear-gradient(160deg,#ff8ac2,#db2777 55%,#701a4d)}
+.r11-galaxy{background:linear-gradient(160deg,#38bdf8,#4338ca 55%,#12002e)}
+.r11-sec{margin:24px auto;max-width:460px;padding:26px 18px;border-radius:30px;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 24px 54px rgba(0,0,0,.42);overflow:hidden;position:relative;background:radial-gradient(420px 240px at 50% -10%,rgba(255,213,74,.55),transparent 65%),linear-gradient(165deg,#7c2d12,#831843 55%,#1a0533)}
+.r11-sec h3{margin:0 0 6px;font-size:28px}.r11-sec p{margin:0 0 18px;opacity:.96}
+.r11-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.r11-box{border:2px solid rgba(255,255,255,.6);border-radius:24px;padding:22px 4px 16px;font-size:58px;cursor:pointer;color:#fff;box-shadow:0 18px 38px rgba(0,0,0,.45);transition:transform .35s,opacity .35s,filter .35s}
+.r11-box:active{transform:scale(.94)}
+.r11-box small{display:block;font-size:13px;font-weight:900;margin-top:6px}
+.r11-box.b1{background:linear-gradient(160deg,#f59e0b,#b45309)}
+.r11-box.b2{background:linear-gradient(160deg,#ec4899,#9d174d)}
+.r11-box.b3{background:linear-gradient(160deg,#06b6d4,#1d4ed8)}
+.r11-box.picked{transform:translateY(-10px) scale(1.08);box-shadow:0 0 0 3px #ffd54a,0 26px 50px rgba(0,0,0,.55)}
+.r11-box.dim{opacity:.38;filter:grayscale(.7)}
+.r11-result{min-height:58px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#ffe082;margin-top:16px;line-height:1.45}
+.r11-party{position:fixed;left:16px;bottom:16px;z-index:70;border:1px solid rgba(255,255,255,.55);background:linear-gradient(135deg,#ff4081,#ff9100);color:#fff;font:inherit;font-weight:900;font-size:16px;padding:14px 20px;border-radius:999px;cursor:pointer;box-shadow:0 16px 38px rgba(0,0,0,.5);display:none}
+@media(max-width:380px){.r11-box{font-size:46px}.r11-preset .ic{font-size:34px}}
+</style>
+<script id="round11-visible">
+(function(){
+ var bn=function(){return document.documentElement.lang!=='en'};
+ /* ---- creator one-tap party presets ---- */
+ var setup=document.getElementById('setup');
+ if(setup&&!document.querySelector('.r11-presets')){
+  var box=document.createElement('div');box.className='r11-presets';
+  box.innerHTML='<h3 class="r11-p-h">🎉 এক ট্যাপে পুরো party সাজ</h3><p class="r11-p-p">একটা style বেছে নাও — কেক আর theme একসাথে বসে যাবে!</p>'
+   +'<div class="r11-pgrid">'
+   +'<button type="button" class="r11-preset r11-royal" data-cake="golden" data-theme="blackgold"><span class="ic">👑</span><span class="r11-n1">Royal</span><small class="r11-s1">সোনালি কেক</small></button>'
+   +'<button type="button" class="r11-preset r11-candy" data-cake="rainbow" data-theme="pink"><span class="ic">🍬</span><span class="r11-n2">Candy</span><small class="r11-s2">রংধনু কেক</small></button>'
+   +'<button type="button" class="r11-preset r11-galaxy" data-cake="galaxy" data-theme="blue"><span class="ic">🌌</span><span class="r11-n3">Galaxy</span><small class="r11-s3">গ্যালাক্সি কেক</small></button>'
+   +'</div>';
+  var card=setup.querySelector('.card');
+  if(card)card.parentNode.insertBefore(box,card);else setup.appendChild(box);
+  box.querySelectorAll('.r11-preset').forEach(function(b){b.onclick=function(){
+   var c=document.querySelector('.cake-btn[data-cake="'+b.dataset.cake+'"]');if(c)c.click();
+   var t=document.querySelector('.theme-btn[data-theme="'+b.dataset.theme+'"]');if(t)t.click();
+   try{confettiBurst(46)}catch(e){}
+   try{toast(bn()?'🎉 Party সাজ তৈরি!':'🎉 Party look ready!')}catch(e){}
+   var lp=document.getElementById('livePreview');if(lp)setTimeout(function(){lp.scrollIntoView({behavior:'smooth',block:'center'})},250);
+  }});
+ }
+ /* ---- celebration treasure gifts + party button ---- */
+ var cel=document.getElementById('celebrate');
+ if(cel&&!document.querySelector('.r11-sec')){
+  var sec=document.createElement('div');sec.className='r11-sec';
+  sec.innerHTML='<h3 class="r11-t-h">🎁 তিনটি উপহার, একটা তোমার!</h3><p class="r11-t-p">ভাগ্য পরীক্ষা করো — যেকোনো একটা বাক্সে ট্যাপ করো।</p>'
+   +'<div class="r11-boxes">'
+   +'<button type="button" class="r11-box b1">🎁<small class="r11-b1">১ নম্বর</small></button>'
+   +'<button type="button" class="r11-box b2">🎁<small class="r11-b2">২ নম্বর</small></button>'
+   +'<button type="button" class="r11-box b3">🎁<small class="r11-b3">৩ নম্বর</small></button>'
+   +'</div><div class="r11-result"></div>';
+  cel.appendChild(sec);
+  var prizesBn=['👑 রাজার মতো সম্মান আর সাফল্য তোমার হোক!','💎 হীরার মতো ঝলমলে হোক তোমার আগামী বছর!','🌈 রংধনুর মতো রঙিন হোক তোমার প্রতিটা দিন!'];
+  var prizesEn=['👑 Royal honour and success are yours!','💎 May your year sparkle like a diamond!','🌈 May every day be as colourful as a rainbow!'];
+  var order=[0,1,2].sort(function(){return Math.random()-.5}),done=false;
+  var boxes=sec.querySelectorAll('.r11-box'),res=sec.querySelector('.r11-result');
+  boxes.forEach(function(b,i){b.onclick=function(){
+   if(done)return;done=true;
+   boxes.forEach(function(x,j){x.classList.add(j===i?'picked':'dim');x.textContent=(j===i?'🎉':'🎁')});
+   res.textContent=(bn()?prizesBn:prizesEn)[order[i]];
+   try{confettiBurst(110);balloons(6);firework(innerWidth/2,innerHeight*.32);setTimeout(function(){firework(innerWidth*.25,innerHeight*.4)},350);setTimeout(function(){firework(innerWidth*.75,innerHeight*.4)},700)}catch(e){}
+  }});
+  var party=document.createElement('button');party.type='button';party.className='r11-party';party.textContent='🎉 Party!';
+  document.body.appendChild(party);
+  party.onclick=function(){try{confettiBurst(130);balloons(8);firework(innerWidth/2,innerHeight*.3);setTimeout(function(){firework(innerWidth*.2,innerHeight*.42)},300);setTimeout(function(){firework(innerWidth*.8,innerHeight*.42)},600)}catch(e){}};
+  setInterval(function(){party.style.display=(cel.offsetParent!==null||getComputedStyle(cel).display!=='none')?'block':'none'},600);
+ }
+ function paintLang(){
+  var b=bn();var set=function(sel,txt){var e=document.querySelector(sel);if(e)e.textContent=txt};
+  set('.r11-p-h',b?'🎉 এক ট্যাপে পুরো party সাজ':'🎉 One-tap party look');
+  set('.r11-p-p',b?'একটা style বেছে নাও — কেক আর theme একসাথে বসে যাবে!':'Pick a style — cake and theme set together!');
+  set('.r11-s1',b?'সোনালি কেক':'Golden cake');set('.r11-s2',b?'রংধনু কেক':'Rainbow cake');set('.r11-s3',b?'গ্যালাক্সি কেক':'Galaxy cake');
+  set('.r11-t-h',b?'🎁 তিনটি উপহার, একটা তোমার!':'🎁 Three gifts, one is yours!');
+  set('.r11-t-p',b?'ভাগ্য পরীক্ষা করো — যেকোনো একটা বাক্সে ট্যাপ করো।':'Try your luck — tap any one box.');
+  set('.r11-b1',b?'১ নম্বর':'Box 1');set('.r11-b2',b?'২ নম্বর':'Box 2');set('.r11-b3',b?'৩ নম্বর':'Box 3');
+ }
+ new MutationObserver(paintLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ paintLang();
+})();
+</script>
 </body>
 </html>
