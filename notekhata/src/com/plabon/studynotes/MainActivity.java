@@ -446,6 +446,10 @@ public class MainActivity extends Activity {
     body.addView(examReadyB,lp(-1,dp(50),10));examReadyB.setOnClickListener(v->showExamReady());
     Button libraryB=btn("📚 Revision Library — সব বিষয় ও পড়ার সরঞ্জাম খুঁজে নাও ("+revisionModules().length+"টা)",PURPLE,Color.WHITE);
     body.addView(libraryB,lp(-1,dp(54),10));libraryB.setOnClickListener(v->showRevisionLibrary());
+    Button globalB=btn("🔎 সব খুঁজুন — নোট আর পড়ার মডিউল একসাথে",Color.WHITE,0xFF0F766E);
+    body.addView(globalB,lp(-1,dp(50),10));globalB.setOnClickListener(v->showGlobalSearch());
+    Button randomB=btn("🎲 এলোমেলো revision — দুর্বল নোট আর মডিউল মিলিয়ে একটা করে",Color.WHITE,0xFFBE123C);
+    body.addView(randomB,lp(-1,dp(50),10));randomB.setOnClickListener(v->showRandomRevision());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
     body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
@@ -2288,7 +2292,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.7.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.9.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2348,6 +2352,8 @@ public class MainActivity extends Activity {
         +"• 🏃 শারীরিক শিক্ষা ও ক্রীড়া: সক্ষমতা, ব্যায়াম ও পুষ্টি, খেলার নিয়ম, প্রশিক্ষণ, আঘাতের প্রাথমিক চিকিৎসা ও ক্রীড়া নৈতিকতার quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🕌 আরবি শিক্ষা: বর্ণ ও উচ্চারণ, শব্দ ও ব্যাকরণ, বাক্য গঠন, সাহিত্য ও দৈনন্দিন আরবির quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 📚 Revision Library: সব বিষয়ের quick revision ও পড়ার সরঞ্জাম এক জায়গায় — নাম/বিষয় দিয়ে খোঁজা, category filter, ⭐ প্রিয় মডিউল আর সাম্প্রতিক খোলা মডিউল মনে থাকে\n"
+        +"• 🔎 সব খুঁজুন: এক search-এ নিজের নোট (শিরোনাম/বই/বিষয়/টপিক/tag/লেখা/OCR) আর সব পড়ার মডিউল একসাথে পাওয়া যায়; সাম্প্রতিক খোঁজাও মনে থাকে\n"
+        +"• 🎲 এলোমেলো revision: due, কঠিন, গুরুত্বপূর্ণ ও অনেকদিন না-পড়া নোটকে বেশি সুযোগ দিয়ে একটা নোট আর একটা পড়ার মডিউল সাজিয়ে দেয়; আজ কয়টা এলোমেলো revision খুললে তাও মনে থাকে\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -6168,6 +6174,8 @@ public class MainActivity extends Activity {
   // ---------- v6.7.0: Revision Library (all study modules in one searchable place) ----------
   String libQuery="", libCat="সব";
   Object[][] revisionModules(){return new Object[][]{
+    {"global-search","🔎 সব খুঁজুন","নিজের নোট আর সব পড়ার মডিউল এক search-এ","পড়ার সরঞ্জাম",0xFF0F766E,(Runnable)this::showGlobalSearch},
+    {"random-revision","🎲 এলোমেলো revision","Due/কঠিন/গুরুত্বপূর্ণ নোট ও মডিউল থেকে একটা করে","পড়ার সরঞ্জাম",0xFFBE123C,(Runnable)this::showRandomRevision},
     {"today","🎯 আজকের পড়া","Due revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
     {"flashcard","🃏 Flashcard","নোট থেকে auto card ও নিজের প্রশ্ন-উত্তর card","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showFlashcards},
     {"quiz","❓ Quiz","নিজের নোট থেকে MCQ অনুশীলন ও score","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::startQuiz},
@@ -6300,6 +6308,188 @@ public class MainActivity extends Activity {
       card.setOnClickListener(v->openLibraryModule(m));
       text.setOnClickListener(v->openLibraryModule(m));
     }
+  }
+
+  // ---------- v6.8.0: Global search (notes + study modules together) ----------
+  String globalQuery="";
+  boolean globalMatch(String hay,String q){
+    String h=hay.toLowerCase(Locale.ROOT);
+    for(String w:q.trim().toLowerCase(Locale.ROOT).split("\\s+"))
+      if(!w.isEmpty()&&!h.contains(w))return false;
+    return true;
+  }
+  String globalSnippet(JSONObject o,String q){
+    String body=(o.optString("body")+" "+o.optString("ocrText")).replaceAll("\\s+"," ").trim();
+    if(body.isEmpty())return o.optString("book")+" › "+o.optString("subject")+" › "+o.optString("topic");
+    String low=body.toLowerCase(Locale.ROOT);int at=-1;
+    for(String w:q.trim().toLowerCase(Locale.ROOT).split("\\s+"))
+      if(!w.isEmpty()){at=low.indexOf(w);if(at>=0)break;}
+    if(at<0)return body.length()>110?body.substring(0,110)+"…":body;
+    int a=Math.max(0,at-45),b=Math.min(body.length(),at+85);
+    return (a>0?"…":"")+body.substring(a,b)+(b<body.length()?"…":"");
+  }
+  void rememberGlobalQuery(String q){
+    q=q.trim();if(q.length()<2)return;
+    List<String> r=new ArrayList<>();
+    try{JSONArray a=new JSONArray(prefs().getString("globalRecentQueries","[]"));
+      for(int i=0;i<a.length();i++){String x=a.optString(i);
+        if(!x.isEmpty()&&!x.equalsIgnoreCase(q)&&!r.contains(x))r.add(x);}}catch(Exception e){}
+    r.add(0,q);while(r.size()>8)r.remove(r.size()-1);
+    prefs().edit().putString("globalRecentQueries",new JSONArray(r).toString()).apply();
+  }
+  void showGlobalSearch(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🔎 সব খুঁজুন",22,NAVY,true));
+    root.addView(tv("নিজের নোট আর সব পড়ার মডিউল একসাথে খুঁজুন — শিরোনাম, বই, বিষয়, টপিক, tag, নোটের লেখা ও OCR লেখা সব ধরা হয়।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 ভেক্টর, সমাস, pH, quiz, হিসাব…");
+    search.setText(globalQuery);search.setSelection(search.getText().length());
+    search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());search.setHintTextColor(mutC());
+    search.setTextSize(15);search.setSingleLine(true);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    LinearLayout recentBox=col();root.addView(recentBox);
+    LinearLayout listBox=col();root.addView(listBox);
+    Runnable renderRecent=()->{
+      recentBox.removeAllViews();
+      List<String> recent=new ArrayList<>();
+      try{JSONArray a=new JSONArray(prefs().getString("globalRecentQueries","[]"));
+        for(int i=0;i<a.length();i++)if(!a.optString(i).isEmpty())recent.add(a.optString(i));}catch(Exception e){}
+      if(recent.isEmpty()||!globalQuery.trim().isEmpty())return;
+      recentBox.addView(tv("🕘 সাম্প্রতিক খোঁজা",13,MUT,true),lp(-1,-2,12));
+      HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+      LinearLayout chips=row();pad(chips,0,8,0,2);hs.addView(chips);recentBox.addView(hs);
+      for(String q:recent){TextView chip=tv(q,13,NAVY,true);chip.setBackground(cardBg(cardC(),20));
+        pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);
+        chips.addView(chip,cp);
+        chip.setOnClickListener(v->{globalQuery=q;showGlobalSearch();});}
+    };
+    search.addTextChangedListener(new TextWatcher(){
+      public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){
+        globalQuery=a.toString();renderRecent.run();renderGlobalResults(listBox);}
+      public void afterTextChanged(Editable a){}});
+    search.setOnEditorActionListener((v,actionId,event)->{
+      rememberGlobalQuery(globalQuery);renderRecent.run();return false;});
+    renderRecent.run();renderGlobalResults(listBox);
+    setContentView(sv);
+  }
+  void renderGlobalResults(LinearLayout listBox){
+    listBox.removeAllViews();
+    String q=globalQuery.trim();
+    List<JSONObject> noteHits=new ArrayList<>();
+    if(!q.isEmpty())for(JSONObject o:list()){
+      String hay=o.optString("title")+" "+o.optString("book")+" "+o.optString("subject")+" "
+        +o.optString("topic")+" "+o.optString("tags")+" "+o.optString("body")+" "+o.optString("ocrText");
+      if(globalMatch(hay,q))noteHits.add(o);
+      if(noteHits.size()>=30)break;
+    }
+    List<Object[]> moduleHits=new ArrayList<>();
+    if(!q.isEmpty())for(Object[] m:revisionModules()){
+      if("global-search".equals(m[0]))continue;
+      if(globalMatch(m[1]+" "+m[2]+" "+m[3],q))moduleHits.add(m);
+    }
+    if(q.isEmpty()){
+      LinearLayout empty=col();empty.setBackground(cardBg(cardC(),16));pad(empty,18,18,18,18);
+      listBox.addView(empty,lp(-1,-2,14));
+      empty.addView(tv("কী খুঁজছেন লিখুন",16,NAVY,true));
+      empty.addView(tv(list().size()+"টা নোট আর "+(revisionModules().length-1)+"টা পড়ার মডিউল থেকে একসাথে খোঁজা হবে।",13,MUT,false),lp(-1,-2,5));
+      return;
+    }
+    listBox.addView(tv("📝 নোট — "+noteHits.size()+"টা"+(noteHits.size()>=30?" (প্রথম ৩০টা)":""),15,NAVY,true),lp(-1,-2,16));
+    if(noteHits.isEmpty())listBox.addView(tv("এই খোঁজে কোনো নোট মেলেনি।",13,MUT,false),lp(-1,-2,6));
+    for(JSONObject o:noteHits){
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      listBox.addView(card,lp(-1,-2,10));
+      card.addView(tv(o.optString("book")+" › "+o.optString("subject")+" › "+o.optString("topic"),12,PURPLE,true));
+      card.addView(tv(o.optString("title").isEmpty()?"(শিরোনাম নেই)":o.optString("title"),17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(globalSnippet(o,q),13,MUT,false),lp(-1,-2,4));
+      card.setOnClickListener(v->{rememberGlobalQuery(q);showDetail(o);});
+    }
+    listBox.addView(tv("📚 পড়ার মডিউল — "+moduleHits.size()+"টা",15,NAVY,true),lp(-1,-2,18));
+    if(moduleHits.isEmpty())listBox.addView(tv("এই খোঁজে কোনো মডিউল মেলেনি।",13,MUT,false),lp(-1,-2,6));
+    for(Object[] m:moduleHits){
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      listBox.addView(card,lp(-1,-2,10));
+      card.addView(tv((String)m[3],12,(Integer)m[4],true));
+      card.addView(tv((String)m[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv((String)m[2],13,MUT,false),lp(-1,-2,4));
+      card.setOnClickListener(v->{rememberGlobalQuery(q);openLibraryModule(m);});
+    }
+  }
+
+  // ---------- v6.9.0: Random revision (weak notes first, plus a module) ----------
+  int randomWeight(JSONObject o){
+    int w=1;long now=System.currentTimeMillis();
+    if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now)w+=5;
+    int c=o.optInt("color");if(c==1||c==2||c==5)w+=3;if(c==4)w+=2;
+    if(o.optBoolean("fav")||o.optBoolean("pin"))w+=2;
+    if("learning".equals(o.optString("mastery")))w+=3;
+    if("mastered".equals(o.optString("mastery")))w=1;
+    long last=o.optLong("lastOpened");if(last==0||now-last>7L*86400000L)w+=2;
+    return w;
+  }
+  String randomWhy(JSONObject o){
+    long now=System.currentTimeMillis();List<String> why=new ArrayList<>();
+    if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now)why.add("⏰ revision due");
+    int c=o.optInt("color");if(c>0&&c<LABEL_NAMES.length)why.add(LABEL_NAMES[c]);
+    if("learning".equals(o.optString("mastery")))why.add("📖 শিখছি");
+    if(o.optBoolean("fav"))why.add("⭐ প্রিয়");
+    long last=o.optLong("lastOpened");
+    if(last==0)why.add("এখনো খোলা হয়নি");
+    else if(now-last>7L*86400000L)why.add("অনেকদিন পড়া হয়নি");
+    return why.isEmpty()?"এলোমেলো বাছাই":String.join("  •  ",why);
+  }
+  void showRandomRevision(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🎲 এলোমেলো revision",22,NAVY,true));
+    String today=new SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date());
+    int done=today.equals(prefs().getString("randomRevisionDate",""))?prefs().getInt("randomRevisionCount",0):0;
+    root.addView(tv("কী পড়বে ঠিক করতে না পারলে এখান থেকে শুরু করো। Due, কঠিন, গুরুত্বপূর্ণ আর অনেকদিন না-পড়া নোটের আসার সুযোগ বেশি। আজ এলোমেলো revision খুলেছো: "+done+"টা।",13,MUT,false),lp(-1,-2,8));
+    List<JSONObject> pool=new ArrayList<>();
+    for(JSONObject o:list())for(int i=0;i<randomWeight(o);i++)pool.add(o);
+    java.util.Random rnd=new java.util.Random();
+    if(pool.isEmpty()){
+      LinearLayout empty=col();empty.setBackground(cardBg(cardC(),16));pad(empty,18,18,18,18);
+      root.addView(empty,lp(-1,-2,14));
+      empty.addView(tv("এখনো কোনো নোট নেই",16,NAVY,true));
+      empty.addView(tv("নোট বানালে এখানে এলোমেলো revision আসবে। ততক্ষণ নিচের মডিউলটা পড়তে পারো।",13,MUT,false),lp(-1,-2,5));
+    }else{
+      JSONObject o=pool.get(rnd.nextInt(pool.size()));
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,18,16,18,16);
+      root.addView(card,lp(-1,-2,14));
+      card.addView(tv("📝 আজকের এলোমেলো নোট",13,0xFFBE123C,true));
+      card.addView(tv(o.optString("book")+" › "+o.optString("subject")+" › "+o.optString("topic"),12,PURPLE,true),lp(-1,-2,8));
+      card.addView(tv(o.optString("title").isEmpty()?"(শিরোনাম নেই)":o.optString("title"),20,NAVY,true),lp(-1,-2,4));
+      card.addView(tv(randomWhy(o),13,MUT,false),lp(-1,-2,6));
+      String body=o.optString("body").replaceAll("\\s+"," ").trim();
+      if(!body.isEmpty())card.addView(tv(body.length()>160?body.substring(0,160)+"…":body,13,MUT,false),lp(-1,-2,8));
+      Button open=btn("নোটটা পড়ো →",PURPLE,Color.WHITE);card.addView(open,lp(-1,dp(52),14));
+      open.setOnClickListener(v->{
+        prefs().edit().putString("randomRevisionDate",today)
+          .putInt("randomRevisionCount",done+1).apply();showDetail(o);});
+    }
+    List<Object[]> mods=new ArrayList<>();
+    for(Object[] m:revisionModules())
+      if(!"random-revision".equals(m[0])&&!"global-search".equals(m[0]))mods.add(m);
+    Object[] m=mods.get(rnd.nextInt(mods.size()));
+    LinearLayout mc=col();mc.setBackground(cardBg(cardC(),16));pad(mc,18,16,18,16);
+    root.addView(mc,lp(-1,-2,12));
+    mc.addView(tv("📚 সঙ্গে এই মডিউলটা",13,(Integer)m[4],true));
+    mc.addView(tv((String)m[1],18,NAVY,true),lp(-1,-2,6));
+    mc.addView(tv((String)m[2]+"  •  "+m[3],13,MUT,false),lp(-1,-2,5));
+    Button openM=btn("মডিউল খোলো →",Color.WHITE,(Integer)m[4]);mc.addView(openM,lp(-1,dp(50),12));
+    openM.setOnClickListener(v->openLibraryModule(m));
+    Button again=btn("🎲 আরেকটা দাও",0xFFBE123C,Color.WHITE);
+    root.addView(again,lp(-1,dp(54),14));again.setOnClickListener(v->showRandomRevision());
+    setContentView(sv);
   }
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
