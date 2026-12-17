@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
   Bitmap pendingBmp=null; boolean pendingDirty=false; java.util.List<Bitmap> pendingBmps=new ArrayList<>(); TextView fPageInfo; String viewerPageFile=null; boolean boardAddPage=false;
   EditText fBook,fSubject,fTopic,fTitle,fBody,fTags; ImageView fPreview;
   static final int REQ_GALLERY=11, REQ_CAMERA=12;
-  boolean viewerOpen=false, boardNew=false; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct;
+  boolean viewerOpen=false, boardNew=false; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct, viewerPageLabel; int viewerPageIdx=-1;
 
   int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
   GradientDrawable grad(int a,int b,float r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp((int)r));return g;}
@@ -201,6 +201,18 @@ public class MainActivity extends Activity {
       et.addView(tv(new SimpleDateFormat("d MMMM yyyy",Locale.ENGLISH).format(new Date(examAt))+"  •  চাপ দিয়ে বদলাও",12,Color.WHITE,false));
       ec.setOnClickListener(v->showPlanner());}
 
+    // continue reading: most recently opened note
+    JSONObject recent=null;
+    for(JSONObject o:list())if(o.optLong("lastOpened")>0&&(recent==null||o.optLong("lastOpened")>recent.optLong("lastOpened")))recent=o;
+    if(recent!=null){final JSONObject ro=recent;
+      LinearLayout rc2=row();rc2.setBackground(grad(0xFF059669,BLUE,16));pad(rc2,16,14,16,14);body.addView(rc2,lp(-1,-2,12));
+      rc2.addView(tv("▶️",26,Color.WHITE,false));
+      LinearLayout rt2=col();rt2.setPadding(dp(10),0,0,0);rc2.addView(rt2,new LinearLayout.LayoutParams(0,-2,1));
+      rt2.addView(tv("যেখানে ছেড়েছিলে",12,0xFFD1FAE5,true));
+      rt2.addView(tv(ro.optString("title"),16,Color.WHITE,true));
+      rt2.addView(tv(ro.optString("subject")+" › "+ro.optString("topic")+(pages(ro).size()>0?"  •  "+pages(ro).size()+" পৃষ্ঠা":""),12,0xFFD1FAE5,false));
+      rc2.setOnClickListener(v->showDetail(ro));}
+
     // book chips
     HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
     LinearLayout chips=row();pad(chips,0,16,0,4);hs.addView(chips);body.addView(hs);
@@ -319,7 +331,7 @@ public class MainActivity extends Activity {
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setBackground(cardBg(0xFFF1F5F9,10));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(64),dp(64));p.rightMargin=dp(12);c.addView(iv,p);}}
     LinearLayout t=col();c.addView(t,new LinearLayout.LayoutParams(0,-2,1));
-    t.addView(tv((o.optBoolean("pin")?"📌 ":"")+(o.optBoolean("fav")?"⭐ ":"")+o.optString("title"),16,NAVY,true));
+    t.addView(tv((o.optBoolean("pin")?"📌 ":"")+(o.optBoolean("fav")?"⭐ ":"")+("mastered".equals(o.optString("mastery"))?"✅ ":"")+o.optString("title"),16,NAVY,true));
     String body=o.optString("body");if(body.length()>90)body=body.substring(0,90)+"…";
     if(!body.isEmpty())t.addView(tv(body,13,MUT,false));
     String date=new SimpleDateFormat("d MMM yyyy",Locale.ENGLISH).format(new Date(o.optLong("ts")));
@@ -526,6 +538,13 @@ public class MainActivity extends Activity {
         java.nio.file.Files.copy(new File(getFilesDir(),pf).toPath(),new File(getFilesDir(),nn).toPath());nps.add(nn);}
       setPages(c,nps);c.put("remindAt",0);
       notes.put(c);save();toast("কপি তৈরি ✓");showDetail(c);}catch(Exception e){toast("কপি হয়নি");}});
+    String mastery=o.optString("mastery");
+    Button mast=btn("mastered".equals(mastery)?"✅ শেখা হয়ে গেছে — আবার শিখছি করো":("learning".equals(mastery)?"📖 শিখছি — শেখা হলে চাপ দাও":"🎓 শেখা শুরু করো"),Color.WHITE,0xFF059669);
+    root.addView(mast,lp(-1,dp(50),12));
+    mast.setOnClickListener(v->{try{String cur=o.optString("mastery");
+      o.put("mastery","mastered".equals(cur)?"learning":("learning".equals(cur)?"mastered":"learning"));
+      if("mastered".equals(o.optString("mastery")))logActivity("mastered");
+      save();toast("mastered".equals(o.optString("mastery"))?"✅ শেখা হয়ে গেছে!":"📖 শেখা চলছে");showDetail(o);}catch(Exception e){}});
     Button rem=btn(o.optLong("remindAt")>0?"🔔 Revision: "+remindText(o):"🔔 Revision reminder দাও",Color.WHITE,PURPLE);
     root.addView(rem,lp(-1,dp(50),12));rem.setOnClickListener(v->showReminderDialog(o));
     Button pdf=btn("📄 PDF বানিয়ে পাঠাও ("+Math.max(1,pages(o).size())+" পৃষ্ঠা)",Color.WHITE,PURPLE);root.addView(pdf,lp(-1,dp(50),12));
@@ -570,6 +589,7 @@ public class MainActivity extends Activity {
     boolean cropMode=false, drawMode=false;
     java.util.List<Path> strokes=new ArrayList<>(), redoStrokes=new ArrayList<>(); java.util.List<int[]> redoStyle=new ArrayList<>(); java.util.List<int[]> strokeStyle=new ArrayList<>();
     Path curPath=null; int penColor=0xFF111827; float penWidth=6f; float cropX1,cropY1,cropX2,cropY2; boolean cropDrag=false;
+    boolean lineMode=false; float lineX,lineY; String pendingText=null;
     ZoomView(Context c){super(c);setBackgroundColor(0xFF111827);
       sgd=new ScaleGestureDetector(c,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
         public boolean onScale(ScaleGestureDetector d){
@@ -619,13 +639,30 @@ public class MainActivity extends Activity {
         Paint fill=new Paint();fill.setColor(0x337C3AED);
         cv.drawRect(Math.min(cropX1,cropX2),Math.min(cropY1,cropY2),Math.max(cropX1,cropX2),Math.max(cropY1,cropY2),fill);}
     }
+    void stampText(String text,float[] pt){
+      if(viewerBmp==null)return;
+      Bitmap out=viewerBmp.copy(Bitmap.Config.ARGB_8888,true);
+      Canvas cv=new Canvas(out);
+      Paint tp=new Paint(Paint.ANTI_ALIAS_FLAG);
+      tp.setColor(penColor==Color.WHITE||(penColor>>>24)<200?0xFFDC2626:penColor);
+      tp.setTextSize(Math.max(30f,viewerBmp.getWidth()/16f));
+      tp.setTypeface(Typeface.DEFAULT_BOLD);
+      float tw=tp.measureText(text);
+      Paint bg=new Paint();bg.setColor(0xCCFFFFFF);
+      cv.drawRect(pt[0]-8,pt[1]-tp.getTextSize()-6,pt[0]+tw+8,pt[1]+12,bg);
+      cv.drawText(text,pt[0],pt[1],tp);
+      viewerBmp=out;
+    }
     float[] toBitmap(float x,float y){Matrix inv=new Matrix();m.invert(inv);
       float[] pts={x,y};inv.mapPoints(pts);return pts;}
     public boolean onTouchEvent(MotionEvent e){
       if(drawMode){
         float[] pt=toBitmap(e.getX(),e.getY());
-        if(e.getAction()==MotionEvent.ACTION_DOWN){curPath=new Path();curPath.moveTo(pt[0],pt[1]);}
-        else if(e.getAction()==MotionEvent.ACTION_MOVE&&curPath!=null)curPath.lineTo(pt[0],pt[1]);
+        if(e.getAction()==MotionEvent.ACTION_DOWN&&pendingText!=null){stampText(pendingText,pt);pendingText=null;invalidate();return true;}
+        if(e.getAction()==MotionEvent.ACTION_DOWN){curPath=new Path();curPath.moveTo(pt[0],pt[1]);lineX=pt[0];lineY=pt[1];}
+        else if(e.getAction()==MotionEvent.ACTION_MOVE&&curPath!=null){
+          if(lineMode){curPath.reset();curPath.moveTo(lineX,lineY);curPath.lineTo(pt[0],pt[1]);}
+          else curPath.lineTo(pt[0],pt[1]);}
         else if(e.getAction()==MotionEvent.ACTION_UP&&curPath!=null){
           strokes.add(curPath);strokeStyle.add(new int[]{penColor,(int)(penWidth*10)});curPath=null;}
         invalidate();return true;
@@ -658,6 +695,7 @@ public class MainActivity extends Activity {
   void showPhotoViewer(JSONObject o,Bitmap bmp){showPhotoViewer(o,bmp,null);}
   void showPhotoViewer(JSONObject o,Bitmap bmp,String pageFile){
     viewerOpen=true;viewerNote=o;viewerBmp=bmp;viewerOrig=bmp;viewerPageFile=pageFile;
+    viewerPageIdx=(o!=null&&pageFile!=null)?pages(o).indexOf(pageFile):-1;
     FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(0xFF111827);
     zoomView=new ZoomView(this);
     frame.addView(zoomView,new FrameLayout.LayoutParams(-1,-1));
@@ -667,6 +705,13 @@ public class MainActivity extends Activity {
     close.setOnClickListener(v->onBackPressed());
     TextView ttl=tv("  "+(o==null?"নোটের ছবি":o.optString("title")),16,Color.WHITE,true);
     top.addView(ttl,new LinearLayout.LayoutParams(0,-2,1));
+    if(o!=null&&viewerPageIdx>=0&&pages(o).size()>1){
+      TextView prev=tv("‹ আগের  ",14,Color.WHITE,true);top.addView(prev);
+      prev.setOnClickListener(v->navViewerPage(-1));
+      viewerPageLabel=tv("পৃষ্ঠা "+(viewerPageIdx+1)+"/"+pages(o).size(),13,0xFFDDD6FE,true);top.addView(viewerPageLabel);
+      TextView next=tv("  পরের ›  ",14,Color.WHITE,true);top.addView(next);
+      next.setOnClickListener(v->navViewerPage(1));
+    } else viewerPageLabel=null;
     zoomPct=tv("100%",13,0xFFDDD6FE,true);top.addView(zoomPct);
     FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-1,-2);tp.gravity=Gravity.TOP;
     frame.addView(top,tp);
@@ -678,7 +723,7 @@ public class MainActivity extends Activity {
     LinearLayout tools=row();pad(tools,0,8,0,0);hs.addView(tools);bottom.addView(hs);
     String[][] defs={{"✨ লেখা স্পষ্ট","enhance"},{"✂️ কাটো","crop"},{"↻ ঘোরাও","rotate"},
       {"☀️ উজ্জ্বল+","bright"},{"◐ কনট্রাস্ট+","contrast"},
-      {"🖊️ আঁকো","draw"},{"🎨 রং","color"},{"〰️ মোটা/চিকন","width"},{"⌫ আঁকা মুছো","undo"},{"↪️ Redo","redo"},{"🧽 ইরেজার","eraser"},{"↔️ Fit","fit"},
+      {"🖊️ আঁকো","draw"},{"🎨 রং","color"},{"〰️ মোটা/চিকন","width"},{"🖍️ হাইলাইট","highlight"},{"📏 সোজা লাইন","line"},{"🔤 লেখা বসাও","text"},{"⌫ আঁকা মুছো","undo"},{"↪️ Redo","redo"},{"🧽 ইরেজার","eraser"},{"↔️ Fit","fit"},
       {"🔍＋","zoomin"},{"🔍－","zoomout"},
       {"↩️ আগের মতো","reset"},{"💾 সেভ করো","save"}};
     for(String[] d:defs){Button b=btn(d[0],0xFF1F2937,Color.WHITE);b.setTextSize(13);
@@ -689,6 +734,26 @@ public class MainActivity extends Activity {
     frame.addView(bottom,bp2);
     setContentView(frame);
     zoomView.post(()->zoomView.fit());
+  }
+  void navViewerPage(int dir){
+    if(viewerNote==null||viewerPageIdx<0)return;
+    List<String> ps=pages(viewerNote);
+    int ni=viewerPageIdx+dir;
+    if(ni<0||ni>=ps.size()){toast(dir<0?"এটাই প্রথম পৃষ্ঠা":"এটাই শেষ পৃষ্ঠা");return;}
+    // auto-save current page edits before leaving it
+    try{viewerBmp=bakeStrokes();
+      if(viewerPageFile!=null&&!viewerPageFile.isEmpty()){
+        FileOutputStream out=new FileOutputStream(new File(getFilesDir(),viewerPageFile));
+        viewerBmp.compress(Bitmap.CompressFormat.JPEG,88,out);out.close();}
+    }catch(Exception e){}
+    String pf=ps.get(ni);File f=new File(getFilesDir(),pf);
+    Bitmap bmp=f.exists()?BitmapFactory.decodeFile(f.getAbsolutePath()):null;
+    if(bmp==null){toast("পৃষ্ঠা খোলা গেল না");return;}
+    viewerPageIdx=ni;viewerPageFile=pf;viewerBmp=bmp;viewerOrig=bmp;
+    if(zoomView!=null){zoomView.strokes.clear();zoomView.strokeStyle.clear();
+      zoomView.redoStrokes.clear();zoomView.redoStyle.clear();zoomView.cropMode=false;zoomView.pendingText=null;}
+    if(viewerPageLabel!=null)viewerPageLabel.setText("পৃষ্ঠা "+(ni+1)+"/"+ps.size());
+    refreshViewer();toast("📄 পৃষ্ঠা "+(ni+1)+" / "+ps.size());
   }
   void refreshViewer(){if(zoomView!=null){zoomView.fit();zoomView.invalidate();}}
   void viewerAction(String act,Button b){
@@ -724,6 +789,18 @@ public class MainActivity extends Activity {
     else if(act.equals("redo")){if(!zoomView.redoStrokes.isEmpty()){
       zoomView.strokes.add(zoomView.redoStrokes.remove(zoomView.redoStrokes.size()-1));
       zoomView.strokeStyle.add(zoomView.redoStyle.remove(zoomView.redoStyle.size()-1));zoomView.invalidate();}}
+    else if(act.equals("highlight")){zoomView.penColor=0x66FDE047;zoomView.penWidth=26;zoomView.drawMode=true;zoomView.lineMode=false;
+      toast("হাইলাইটার — লেখার ওপর টানো");}
+    else if(act.equals("line")){zoomView.lineMode=!zoomView.lineMode;zoomView.drawMode=true;
+      b.setText(zoomView.lineMode?"📏 লাইন শেষ":"📏 সোজা লাইন");
+      toast(zoomView.lineMode?"আঙুল টানলেই সোজা লাইন হবে":"সোজা লাইন বন্ধ");}
+    else if(act.equals("text")){
+      EditText e=new EditText(this);e.setHint("যে লেখাটা বসাবে");e.setSingleLine(true);
+      new AlertDialog.Builder(this).setTitle("🔤 লেখা বসাও").setView(e)
+        .setPositiveButton("বসাও",(d,w)->{String t=e.getText().toString().trim();
+          if(!t.isEmpty()){zoomView.pendingText=t;zoomView.drawMode=true;
+            toast("যেখানে বসাবে, সেখানে চাপ দাও");}})
+        .setNegativeButton("বাতিল",null).show();}
     else if(act.equals("eraser")){zoomView.penColor=Color.WHITE;zoomView.penWidth=18;zoomView.drawMode=true;
       toast("ইরেজার — আঙুল দিয়ে মুছো");}
     else if(act.equals("fit")){float target=(float)zoomView.getWidth()/viewerBmp.getWidth();
@@ -1080,6 +1157,8 @@ public class MainActivity extends Activity {
         +"• এক নোটে অনেক পৃষ্ঠা, বিষয় অনুযায়ী filter, dark mode (🌙) আর revision reminder আছে\n"
         +"• 🏷️ tag, ⭐ প্রিয় নোট আর 📊 পড়ার হিসাব আছে\n"
         +"• 🃏 Flashcard, ❓ Quiz, 🔥 streak আর home screen widget আছে\n"
+        +"• ⏱️ Focus timer, পড়ার plan, exam countdown, ▶️ যেখানে ছেড়েছিলে, ✅ শেখা-অবস্থা আছে\n"
+        +"• ছবি দেখার সময় ‹ আগের / পরের › দিয়ে পৃষ্ঠা বদলানো যায় (edit নিজে সেভ হয়); বোর্ডে 🖍️ হাইলাইট, 📏 সোজা লাইন, 🔤 লেখা বসানো যায়\n"
         +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
         +"• শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই\n"
