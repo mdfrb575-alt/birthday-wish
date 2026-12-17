@@ -8,8 +8,12 @@ import android.os.*;
 import android.provider.MediaStore;
 import android.speech.tts.TextToSpeech;
 import android.graphics.pdf.PdfDocument;
+import android.graphics.pdf.PdfRenderer;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
 import android.media.ExifInterface;
 import android.text.*;
+import android.text.style.*;
 import android.util.Base64;
 import android.view.*;
 import android.widget.*;
@@ -23,13 +27,15 @@ import java.util.*;
 public class MainActivity extends Activity {
   static final int PURPLE=0xFF7C3AED, BLUE=0xFF2563EB, NAVY=0xFF0F172A, BG=0xFFF4F6FB, MUT=0xFF64748B, AMBER=0xFFF59E0B;
   JSONArray notes=new JSONArray();
-  String filterBook="সব বই", filterSubject="সব বিষয়", filterTag="সব tag", query=""; boolean favOnly=false;
+  String filterBook="সব বই", filterSubject="সব বিষয়", filterTag="সব tag", query=""; boolean favOnly=false; int filterColor=0;
+  static final String[] LABEL_NAMES={"রং নেই","🔴 লাল — খুব গুরুত্বপূর্ণ","🟠 কমলা — পরীক্ষায় আসতে পারে","🟢 সবুজ — শেখা শেষ","🔵 নীল — পরে পড়ব","🟣 বেগুনি — কঠিন"};
+  static final int[] LABEL_COLORS={0,0xFFDC2626,0xFFEA580C,0xFF059669,0xFF2563EB,0xFF7C3AED};
   JSONObject editing=null, current=null;
   Bitmap pendingBmp=null; boolean pendingDirty=false; java.util.List<Bitmap> pendingBmps=new ArrayList<>(); TextView fPageInfo; String viewerPageFile=null; boolean boardAddPage=false;
   EditText fBook,fSubject,fTopic,fTitle,fBody,fTags; ImageView fPreview;
   static final int REQ_GALLERY=11, REQ_CAMERA=12;
   TextToSpeech tts=null; boolean ttsReady=false, speaking=false;
-  boolean atHome=false; long lastBack=0; boolean viewerOpen=false, boardNew=false, editorOpen=false, returnToEditor=false; String editorSnapshot="", savedEditorSnapshot=""; String[] savedEditorValues=null; java.util.List<Bitmap> savedPending=null; Bitmap boardSavedBmp=null; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct, viewerPageLabel; int viewerPageIdx=-1;
+  boolean atHome=false, lockOpen=false; int mockToken=0; String pendingImport=null; long lastBack=0; boolean viewerOpen=false, boardNew=false, editorOpen=false, returnToEditor=false; String editorSnapshot="", savedEditorSnapshot=""; String[] savedEditorValues=null; java.util.List<Bitmap> savedPending=null; Bitmap boardSavedBmp=null; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct, viewerPageLabel; int viewerPageIdx=-1;
 
   int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
   GradientDrawable grad(int a,int b,float r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp((int)r));return g;}
@@ -46,15 +52,19 @@ public class MainActivity extends Activity {
   void pad(View v,int a,int b,int c,int d){v.setPadding(dp(a),dp(b),dp(c),dp(d));}
   LinearLayout.LayoutParams lp(int w,int h,int mt){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h);p.topMargin=dp(mt);return p;}
 
-  @Override protected void onCreate(Bundle s){super.onCreate(s);load();touchStreak();updateWidget();
+  @Override protected void onCreate(Bundle s){super.onCreate(s);load();touchStreak();updateWidget();scheduleDailyReminder();
     Uri data=getIntent().getData();
     for(JSONObject o:list())if(o.optLong("remindAt")>System.currentTimeMillis())scheduleReminder(o);
-    if(data!=null && data.getQueryParameter("n")!=null){showHome();importCode(data.getQueryParameter("n"));}
-    else showHome();
+    if(data!=null && data.getQueryParameter("n")!=null)pendingImport=data.getQueryParameter("n");
+    if(!prefs().getString("pinHash","").isEmpty())showLock();
+    else startApp();
   }
-  @Override public void setContentView(View v){stopSpeech();super.setContentView(v);atHome=false;}
+  void startApp(){showHome();
+    if(pendingImport!=null){String c=pendingImport;pendingImport=null;importCode(c);}}
+  @Override public void setContentView(View v){stopSpeech();mockToken++;try{getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}catch(Exception e){}super.setContentView(v);atHome=false;}
   @Override protected void onDestroy(){stopSpeech();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
   @Override public void onBackPressed(){
+    if(lockOpen){finish();return;}
     if(atHome){long now=System.currentTimeMillis();
       if(now-lastBack<2000)finish();else{lastBack=now;toast("বের হতে আবার back চাপ দাও");}return;}
     if(viewerOpen){viewerOpen=false;
@@ -237,6 +247,87 @@ public class MainActivity extends Activity {
         }catch(Exception e){toast("সেভ হয়নি");}})
       .setNegativeButton("বাতিল",null).show();
   }
+
+  // ---------- v2.8.0 local: study calendar + daily study reminder ----------
+  String dailyRemindText(){int h=prefs().getInt("dailyRemindHour",20),m=prefs().getInt("dailyRemindMin",0);
+    Calendar c=Calendar.getInstance();c.set(Calendar.HOUR_OF_DAY,h);c.set(Calendar.MINUTE,m);
+    return new SimpleDateFormat("h:mm a",Locale.ENGLISH).format(c.getTime());}
+  void scheduleDailyReminder(){
+    try{AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);
+      Intent i=new Intent(this,ReminderReceiver.class);i.putExtra("type","daily");
+      i.putExtra("title","আজকের পড়া");
+      PendingIntent pi=PendingIntent.getBroadcast(this,987654,i,
+        PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+      if(!prefs().getBoolean("dailyRemindOn",false)){am.cancel(pi);return;}
+      Calendar c=Calendar.getInstance();
+      c.set(Calendar.HOUR_OF_DAY,prefs().getInt("dailyRemindHour",20));
+      c.set(Calendar.MINUTE,prefs().getInt("dailyRemindMin",0));
+      c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);
+      if(c.getTimeInMillis()<=System.currentTimeMillis())c.add(Calendar.DAY_OF_YEAR,1);
+      am.setRepeating(AlarmManager.RTC_WAKEUP,c.getTimeInMillis(),AlarmManager.INTERVAL_DAY,pi);
+    }catch(Exception e){}}
+  int activityPoints(JSONObject d){if(d==null)return 0;
+    return d.optInt("open")+d.optInt("review")*2+d.optInt("create")+d.optInt("task")
+      +d.optInt("flash")+d.optInt("quiz")+d.optInt("mastered")*2+d.optInt("focus");}
+  void showCalendar(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setGravity(Gravity.CENTER);back.setContentDescription("ফিরে যাও");
+    hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📅 পড়ার ক্যালেন্ডার",22,NAVY,true));
+    root.addView(tv("শেষ ৩৫ দিনে কোন দিন কতটা পড়া হয়েছে — রং যত গাঢ়, পড়া তত বেশি। নিচের সংখ্যা = ওই দিনের পয়েন্ট।",13,MUT,false),lp(-1,-2,10));
+    JSONObject act;try{act=new JSONObject(prefs().getString("activity","{}"));}catch(Exception e){act=new JSONObject();}
+    int active=0,total=0;
+    // weekday header (oldest day first, rows of 7)
+    String[] wd={"শনি","রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র"};
+    LinearLayout grid=col();grid.setBackground(cardBg(cardC(),16));pad(grid,12,12,12,12);
+    root.addView(grid,lp(-1,-2,12));
+    Calendar start=Calendar.getInstance();start.add(Calendar.DAY_OF_YEAR,-34);
+    // align first row label by actual weekday of each cell instead of fixed header
+    for(int r=0;r<5;r++){LinearLayout rowL=row();grid.addView(rowL,lp(-1,-2,r==0?0:6));
+      for(int colI=0;colI<7;colI++){Calendar c=(Calendar)start.clone();
+        c.add(Calendar.DAY_OF_YEAR,r*7+colI);
+        String key=new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH).format(c.getTime());
+        int pts=activityPoints(act.optJSONObject(key));
+        if(pts>0)active++;total+=pts;
+        boolean today=key.equals(new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH).format(new Date()));
+        LinearLayout cell=col();cell.setGravity(Gravity.CENTER);
+        int colr=pts==0?(dark()?0xFF1E293B:0xFFF1F5F9):pts<3?0xFFA7F3D0:pts<6?0xFF34D399:pts<10?0xFF059669:0xFF065F46;
+        GradientDrawable gd=new GradientDrawable();gd.setColor(colr);gd.setCornerRadius(dp(10));
+        if(today)gd.setStroke(dp(2),AMBER);
+        cell.setBackground(gd);pad(cell,2,8,2,8);
+        cell.setContentDescription(key+" — "+pts+" পয়েন্ট");
+        int ink=pts>=6?Color.WHITE:NAVY;
+        cell.addView(tv(new SimpleDateFormat("d MMM",Locale.ENGLISH).format(c.getTime()),10,ink,true));
+        cell.addView(tv(pts>0?pts+"":"·",13,ink,true));
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-2,1);
+        if(colI>0)cp.leftMargin=dp(6);rowL.addView(cell,cp);}}
+    LinearLayout sum=col();sum.setBackground(grad(0xFF059669,BLUE,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,12));
+    sum.addView(tv("শেষ ৩৫ দিনে "+active+" দিন পড়া হয়েছে  •  মোট "+total+" পয়েন্ট",16,Color.WHITE,true));
+    sum.addView(tv("🔥 Streak: "+streakDays()+" দিন  •  আজ: "+todayPoints()+"/"+dailyGoal()+" পয়েন্ট",13,Color.WHITE,false));
+    // daily reminder controls
+    LinearLayout rc=col();rc.setBackground(cardBg(cardC(),16));pad(rc,16,14,16,14);
+    root.addView(rc,lp(-1,-2,12));
+    boolean on=prefs().getBoolean("dailyRemindOn",false);
+    rc.addView(tv("🔔 প্রতিদিন পড়ার reminder",16,NAVY,true));
+    rc.addView(tv(on?"চালু আছে — প্রতিদিন "+dailyRemindText()+"-এ মনে করিয়ে দেবে।":"বন্ধ আছে — চালু করলে প্রতিদিন একই সময়ে পড়তে মনে করিয়ে দেবে।",13,MUT,false),lp(-1,-2,6));
+    Button setT=btn(on?"⏰ সময় বদলাও ("+dailyRemindText()+")":"⏰ সময় ঠিক করে চালু করো",PURPLE,Color.WHITE);
+    rc.addView(setT,lp(-1,dp(50),12));
+    setT.setOnClickListener(v->new TimePickerDialog(this,(tp,h,m)->{
+      prefs().edit().putBoolean("dailyRemindOn",true).putInt("dailyRemindHour",h).putInt("dailyRemindMin",m).apply();
+      askNotifPermission();scheduleDailyReminder();
+      toast("🔔 প্রতিদিন "+dailyRemindText()+"-এ reminder আসবে");showCalendar();
+    },prefs().getInt("dailyRemindHour",20),prefs().getInt("dailyRemindMin",0),false).show());
+    if(on){Button off=btn("🔕 Reminder বন্ধ করো",Color.WHITE,0xFFDC2626);
+      rc.addView(off,lp(-1,dp(50),10));
+      off.setOnClickListener(v->{prefs().edit().putBoolean("dailyRemindOn",false).apply();
+        scheduleDailyReminder();toast("দৈনিক reminder বন্ধ");showCalendar();});}
+    root.addView(tv("সৎ কথা: reminder inexact alarm-এ চলে, তাই ফোনের battery saving-এর কারণে মাঝে মাঝে কয়েক মিনিট দেরি হতে পারে। Notification permission না দিলে reminder দেখা যাবে না।",12,MUT,false),lp(-1,-2,12));
+    setContentView(sv);
+  }
   void showTodayQueue(){
     ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
     LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
@@ -333,6 +424,18 @@ public class MainActivity extends Activity {
     body.addView(quickB,lp(-1,dp(50),10));quickB.setOnClickListener(v->showQuickNote());
     Button goalB=btn("🏆 আজকের লক্ষ্য "+Math.min(todayPoints(),dailyGoal())+"/"+dailyGoal()+" পয়েন্ট  •  অর্জন ও বিষয়ের অগ্রগতি",Color.WHITE,0xFF7C3AED);
     body.addView(goalB,lp(-1,dp(50),10));goalB.setOnClickListener(v->showGoals());
+    Button calB=btn("📅 পড়ার ক্যালেন্ডার"+(prefs().getBoolean("dailyRemindOn",false)?"  •  🔔 প্রতিদিন "+dailyRemindText():"  •  দৈনিক reminder"),Color.WHITE,0xFF059669);
+    body.addView(calB,lp(-1,dp(50),10));calB.setOnClickListener(v->showCalendar());
+    Button formulaB=btn("🧮 সূত্রের খাতা ও একক রূপান্তর — HSC সূত্র এক জায়গায়",Color.WHITE,0xFF0F766E);
+    body.addView(formulaB,lp(-1,dp(50),10));formulaB.setOnClickListener(v->showFormulas());
+    Button mockB=btn("📝 মক পরীক্ষা ও ক্যালকুলেটর — সময় ধরে পরীক্ষার অনুশীলন",Color.WHITE,0xFFDC2626);
+    body.addView(mockB,lp(-1,dp(50),10));mockB.setOnClickListener(v->showMockCalc());
+    Button gpaB=btn("🎓 GPA হিসাব ও পর্যায় সারণি — SSC/HSC গ্রেড পয়েন্ট",Color.WHITE,0xFF0F766E);
+    body.addView(gpaB,lp(-1,dp(50),10));gpaB.setOnClickListener(v->showGpaPeriodic());
+    Button routineB=btn("🗓️ ক্লাস রুটিন ও হোমওয়ার্ক"+(homeworkPending()>0?"  •  📌 "+homeworkPending()+"টা হোমওয়ার্ক বাকি":""),Color.WHITE,0xFF7C3AED);
+    body.addView(routineB,lp(-1,dp(50),10));routineB.setOnClickListener(v->showRoutineHomework());
+    Button vocabB=btn("🔤 English শব্দভাণ্ডার — HSC দরকারি শব্দ, অর্থ ও উদাহরণ",Color.WHITE,0xFF2563EB);
+    body.addView(vocabB,lp(-1,dp(50),10));vocabB.setOnClickListener(v->showVocab());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -389,6 +492,16 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);tchips.addView(c,cp);
         c.setOnClickListener(v->{filterTag=b;showHome();});}
     }
+    body.addView(tv("🎨 রঙের label অনুযায়ী",13,PURPLE,true),lp(-1,-2,14));
+    HorizontalScrollView hs4=new HorizontalScrollView(this);hs4.setHorizontalScrollBarEnabled(false);
+    LinearLayout cchips=row();pad(cchips,0,8,0,4);hs4.addView(cchips);body.addView(hs4);
+    for(int ci=0;ci<LABEL_NAMES.length;ci++){final int cix=ci;
+      String lab=ci==0?"সব রং":LABEL_NAMES[ci].substring(0,LABEL_NAMES[ci].indexOf(" —"));
+      TextView c=tv(lab,13,filterColor==ci?Color.WHITE:NAVY,true);
+      c.setBackground(filterColor==ci?grad(ci==0?PURPLE:LABEL_COLORS[ci],ci==0?BLUE:LABEL_COLORS[ci],20):cardBg(cardC(),20));
+      pad(c,16,9,16,9);c.setMinHeight(dp(44));c.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);cchips.addView(c,cp);
+      c.setOnClickListener(v->{filterColor=cix;showHome();});}
     // revision due / upcoming
     List<JSONObject> rev=new ArrayList<>();
     for(JSONObject o:list())if(o.optLong("remindAt")>0)rev.add(o);
@@ -432,6 +545,15 @@ public class MainActivity extends Activity {
     View igap=new View(this);irow.addView(igap,new LinearLayout.LayoutParams(dp(10),1));
     Button expTxt=btn("📤 সব নোট লেখায় পাঠাও",Color.WHITE,NAVY);irow.addView(expTxt,new LinearLayout.LayoutParams(0,-2,1));
     expTxt.setOnClickListener(v->exportAllText());
+    LinearLayout prow=row();body.addView(prow,lp(-1,-2,10));
+    Button pdfB=btn("📕 PDF থেকে নোট আনো",Color.WHITE,0xFFDC2626);prow.addView(pdfB,new LinearLayout.LayoutParams(0,-2,1));
+    pdfB.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("application/pdf");
+      i.addCategory(Intent.CATEGORY_OPENABLE);
+      try{startActivityForResult(i,26);}catch(Exception e){toast("PDF বেছে নেওয়া গেল না");}});
+    View pgap=new View(this);prow.addView(pgap,new LinearLayout.LayoutParams(dp(10),1));
+    Button lockB=btn(prefs().getString("pinHash","").isEmpty()?"🔐 অ্যাপ lock (PIN)":"🔐 অ্যাপ lock চালু ✓",Color.WHITE,NAVY);
+    prow.addView(lockB,new LinearLayout.LayoutParams(0,-2,1));
+    lockB.setOnClickListener(v->showPinSettings());
 
     LinearLayout xrow=row();body.addView(xrow,lp(-1,-2,10));
     Button sortB=btn("↕️ সাজানো",Color.WHITE,NAVY);xrow.addView(sortB,new LinearLayout.LayoutParams(0,-2,1));
@@ -454,6 +576,26 @@ public class MainActivity extends Activity {
   View statCard(String icon,String big,String small){LinearLayout c=col();c.setBackground(cardBg(Color.WHITE,16));pad(c,14,14,14,14);c.setGravity(Gravity.CENTER);
     c.addView(tv(icon,20,NAVY,false));c.addView(tv(big,20,NAVY,true));c.addView(tv(small,12,MUT,false));return c;}
 
+  // v2.6.0 local: highlight every search word where it matched
+  CharSequence highlighted(String text){
+    if(text==null||query.trim().isEmpty())return text==null?"":text;
+    SpannableString sp=new SpannableString(text);String low=text.toLowerCase();
+    for(String w:query.trim().toLowerCase().split("\\s+")){
+      if(w.isEmpty())continue;int from=0;
+      while(true){int i=low.indexOf(w,from);if(i<0)break;
+        sp.setSpan(new BackgroundColorSpan(dark()?0xFF854D0E:0xFFFDE68A),i,i+w.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sp.setSpan(new ForegroundColorSpan(dark()?0xFFFFF7ED:0xFF78350F),i,i+w.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sp.setSpan(new StyleSpan(Typeface.BOLD),i,i+w.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        from=i+Math.max(1,w.length());}}
+    return sp;}
+  TextView tvH(String text,float sp,int color,boolean bold){TextView t=tv("",sp,color,bold);t.setText(highlighted(text));return t;}
+  String searchSnippet(String body){
+    if(body.length()<=110||query.trim().isEmpty())return body.length()>110?body.substring(0,110)+"…":body;
+    String low=body.toLowerCase();int hit=-1;
+    for(String w:query.trim().toLowerCase().split("\\s+")){int i=low.indexOf(w);if(i>=0&&(hit<0||i<hit))hit=i;}
+    if(hit<0)return body.substring(0,110)+"…";
+    int a=Math.max(0,hit-35),b=Math.min(body.length(),hit+85);
+    return (a>0?"…":"")+body.substring(a,b)+(b<body.length()?"…":"");}
   void renderList(){if(listBox==null)return;listBox.removeAllViews();
     Map<String,List<JSONObject>> groups=new LinkedHashMap<>();
     for(JSONObject o:list()){
@@ -461,6 +603,7 @@ public class MainActivity extends Activity {
       if(!filterSubject.equals("সব বিষয়")&&!o.optString("subject").equals(filterSubject))continue;
       if(favOnly&&!o.optBoolean("fav"))continue;
       if(!filterTag.equals("সব tag")&&!tagsOf(o).contains(filterTag))continue;
+      if(filterColor>0&&o.optInt("color")!=filterColor)continue;
       String hay=(o.optString("book")+" "+o.optString("subject")+" "+o.optString("topic")+" "+o.optString("title")+" "+o.optString("body")+" "+o.optString("tags")+" "+o.optString("ocrText")).toLowerCase();
       boolean qok=true;
       for(String w:query.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){qok=false;break;}
@@ -471,37 +614,41 @@ public class MainActivity extends Activity {
     }
     int found=0;for(List<JSONObject> g:groups.values())found+=g.size();
     boolean filtered=!query.trim().isEmpty()||favOnly||!filterBook.equals("সব বই")
-      ||!filterSubject.equals("সব বিষয়")||!filterTag.equals("সব tag");
+      ||!filterSubject.equals("সব বিষয়")||!filterTag.equals("সব tag")||filterColor>0;
     LinearLayout rh=row();listBox.addView(rh,lp(-1,-2,16));
     rh.addView(tv("📝 "+found+"টা নোট"+(filtered?" (filter করা)":""),15,NAVY,true),
       new LinearLayout.LayoutParams(0,-2,1));
     if(filtered){Button clr=btn("✕ সব filter মুছো",Color.WHITE,0xFFDC2626);clr.setTextSize(12);
       clr.setContentDescription("সব filter মুছে ফেলো");rh.addView(clr);
       clr.setOnClickListener(v->{query="";favOnly=false;filterBook="সব বই";
-        filterSubject="সব বিষয়";filterTag="সব tag";showHome();});}
+        filterSubject="সব বিষয়";filterTag="সব tag";filterColor=0;showHome();});}
     if(groups.isEmpty()){TextView e=tv(filtered?"এই খোঁজে কোনো নোট পাওয়া যায়নি।\nওপরের ✕ চাপ দিয়ে সব নোট দেখো।"
         :"কোনো নোট পাওয়া যায়নি।\n＋ নতুন নোট চাপ দিয়ে প্রথম নোট বানাও।",15,MUT,false);
       e.setGravity(Gravity.CENTER);pad(e,20,40,20,20);listBox.addView(e);return;}
     for(Map.Entry<String,List<JSONObject>> en:groups.entrySet()){
-      TextView h=tv("📖  "+en.getKey(),14,PURPLE,true);listBox.addView(h,lp(-1,-2,18));
+      TextView h=tvH("📖  "+en.getKey(),14,PURPLE,true);listBox.addView(h,lp(-1,-2,18));
       for(JSONObject o:en.getValue())listBox.addView(noteCard(o),lp(-1,-2,10));
     }
   }
   View noteCard(JSONObject o){LinearLayout c=row();c.setBackground(cardBg(Color.WHITE,16));pad(c,14,14,14,14);
+    int lc=o.optInt("color");if(lc>0&&lc<LABEL_COLORS.length){View bar=new View(this);
+      GradientDrawable bgd=new GradientDrawable();bgd.setColor(LABEL_COLORS[lc]);bgd.setCornerRadius(dp(3));bar.setBackground(bgd);
+      bar.setContentDescription(LABEL_NAMES[lc]);
+      LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(6),-1);bp.rightMargin=dp(12);c.addView(bar,bp);}
     String img=o.optString("img");
     if(!img.isEmpty()){File f=new File(getFilesDir(),img);
       if(f.exists()){ImageView iv=new ImageView(this);iv.setImageBitmap(decodeSampled(f,192));iv.setContentDescription(o.optString("title"));
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setBackground(cardBg(0xFFF1F5F9,10));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(64),dp(64));p.rightMargin=dp(12);c.addView(iv,p);}}
     LinearLayout t=col();c.addView(t,new LinearLayout.LayoutParams(0,-2,1));
-    t.addView(tv((o.optBoolean("pin")?"📌 ":"")+(o.optBoolean("fav")?"⭐ ":"")+("mastered".equals(o.optString("mastery"))?"✅ ":"")+o.optString("title"),16,NAVY,true));
-    String body=o.optString("body");if(body.length()>90)body=body.substring(0,90)+"…";
-    if(!body.isEmpty())t.addView(tv(body,13,MUT,false));
+    t.addView(tvH((o.optBoolean("pin")?"📌 ":"")+(o.optBoolean("fav")?"⭐ ":"")+("mastered".equals(o.optString("mastery"))?"✅ ":"")+o.optString("title"),16,NAVY,true));
+    String body=searchSnippet(o.optString("body"));
+    if(!body.isEmpty())t.addView(tvH(body,13,MUT,false));
     String date=new SimpleDateFormat("d MMM yyyy",Locale.ENGLISH).format(new Date(o.optLong("ts")));
     int pc=pages(o).size();
     if(!tagsOf(o).isEmpty()){StringBuilder tb=new StringBuilder();
       for(String tg:tagsOf(o))tb.append("#").append(tg).append("  ");
-      t.addView(tv(tb.toString().trim(),12,0xFFD97706,true));}
+      t.addView(tvH(tb.toString().trim(),12,0xFFD97706,true));}
     t.addView(tv((pc==0?"✍️ টাইপ করা নোট":"📷 "+pc+" পৃষ্ঠা")+"  •  "+date+(o.optBoolean("sample")?"  •  উদাহরণ":"")
       +(o.optLong("remindAt")>0?"  •  🔔 "+remindText(o):""),11,0xFF94A3B8,false));
     c.addView(tv("›",24,MUT,true));
@@ -513,7 +660,7 @@ public class MainActivity extends Activity {
   void quickActions(JSONObject o){
     String[] items={o.optBoolean("pin")?"📌 Pin খুলো":"📌 Pin করো",
       o.optBoolean("fav")?"⭐ প্রিয় থেকে সরাও":"⭐ প্রিয় করো",
-      "✏️ বদলাও","📄 কপি বানাও","🗄️ Archive-এ রাখো","🗑️ Trash-এ পাঠাও"};
+      "✏️ বদলাও","📄 কপি বানাও","🎨 রঙের label দাও","🗄️ Archive-এ রাখো","🗑️ Trash-এ পাঠাও"};
     new AlertDialog.Builder(this).setTitle(o.optString("title"))
       .setItems(items,(d,w)->{try{
         if(w==0){o.put("pin",!o.optBoolean("pin"));save();showHome();}
@@ -529,12 +676,19 @@ public class MainActivity extends Activity {
             if(src.exists()){Bitmap b=BitmapFactory.decodeFile(src.getAbsolutePath());
               if(b!=null)ps.add(writePage(c,b));}}
           setPages(c,ps);notes.put(c);save();toast("কপি বানানো হয়েছে ✓");showHome();}
-        else if(w==4){o.put("archived",true);save();toast("Archive-এ গেছে 🗄️");showHome();}
+        else if(w==4)showColorPicker(o,false);
+        else if(w==5){o.put("archived",true);save();toast("Archive-এ গেছে 🗄️");showHome();}
         else{o.put("trash",true);save();toast("Trash-এ গেছে");showHome();}
       }catch(Exception e){toast("হয়নি");}})
       .setNegativeButton("বাতিল",null).show();
   }
 
+  void showColorPicker(JSONObject o,boolean fromDetail){
+    new AlertDialog.Builder(this).setTitle("🎨 রঙের label — "+o.optString("title"))
+      .setItems(LABEL_NAMES,(d,w)->{try{o.put("color",w);save();
+        toast(w==0?"রঙের label সরানো হয়েছে":"Label দেওয়া হয়েছে: "+LABEL_NAMES[w]);if(fromDetail)showDetail(o);else showHome();}
+        catch(Exception e){toast("হয়নি");}})
+      .setNegativeButton("বাতিল",null).show();}
   // ---------- editor ----------
   EditText field(LinearLayout parent,String label,String hint,String val,boolean multi){
     parent.addView(tv(label,13,PURPLE,true),lp(-1,-2,14));
@@ -600,6 +754,7 @@ public class MainActivity extends Activity {
     if(res!=RESULT_OK)return; if(data==null&&req!=REQ_CAMERA&&req!=23)return;
     if(req==13&&data!=null&&data.getData()!=null){importBackup(data.getData());return;}
     if(req==25&&data!=null&&data.getData()!=null){importTextFile(data.getData());return;}
+    if(req==26&&data!=null&&data.getData()!=null){importPdf(data.getData());return;}
     try{Bitmap b=null;
       if(req==REQ_CAMERA){File cf=new File(getFilesDir(),"camera_tmp.jpg");
         if(cf.exists()&&cf.length()>1000){b=decodeSampled(cf,2000);b=applyExif(cf,b);}
@@ -716,6 +871,9 @@ public class MainActivity extends Activity {
     Button ocr=btn("🔤 ছবি থেকে লেখা (OCR)",Color.WHITE,PURPLE);
     fr2.addView(ocr,new LinearLayout.LayoutParams(0,-2,1));
     ocr.setOnClickListener(v->showOcr(o));
+    int curColor=o.optInt("color");
+    Button colorB=btn(curColor>0?"🎨 Label: "+LABEL_NAMES[curColor]+"  (বদলাও)":"🎨 রঙের label দাও — গুরুত্বপূর্ণ নোট চিহ্নিত করো",Color.WHITE,curColor>0?LABEL_COLORS[curColor]:PURPLE);
+    root.addView(colorB,lp(-1,dp(50),10));colorB.setOnClickListener(v->showColorPicker(o,true));
     int wc=wordCount(o);
     root.addView(tv("📖 "+(wc>0?wc+" শব্দ  •  পড়তে প্রায় "+Math.max(1,(wc+149)/150)+" মিনিট":"ছবির নোট")+"  •  "+Math.max(1,pgs.size())+" পৃষ্ঠা",12,MUT,false),lp(-1,-2,12));
     LinearLayout rrow=row();root.addView(rrow,lp(-1,-2,10));
@@ -728,6 +886,8 @@ public class MainActivity extends Activity {
       cm.setPrimaryClip(ClipData.newPlainText("note",t));toast("নোটের লেখা কপি হয়েছে ✓");});
     Button listenB=btn("🔊 নোটটা শুনে পড়ো",Color.WHITE,0xFF059669);
     root.addView(listenB,lp(-1,dp(50),12));listenB.setOnClickListener(v->toggleSpeech(o,listenB));
+    Button recallB=btn("🧠 মুখস্থ পরীক্ষা — নোট না দেখে মনে করে লেখো",Color.WHITE,0xFF7C3AED);
+    root.addView(recallB,lp(-1,dp(50),10));recallB.setOnClickListener(v->showRecall(o));
     Button share=btn("🔗  শেয়ার লিংক বানাও",PURPLE,Color.WHITE);share.setTextSize(16);
     root.addView(share,lp(-1,dp(54),18));share.setOnClickListener(v->shareLink(o,share));
     root.addView(tv("লিংক পাঠালে অন্যরা এই নোটটাই দেখতে পাবে। ছবি compress করে পাঠানো হয়, তাই ফ্রি storage-এ অনেক নোট ধরে।",12,MUT,false),lp(-1,-2,8));
@@ -788,6 +948,57 @@ public class MainActivity extends Activity {
     del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("মুছে ফেলবে?")
       .setMessage("নোটটা Trash-এ যাবে — সেখান থেকে ফেরানো যাবে।")
       .setPositiveButton("Trash-এ পাঠাও",(d,w)->{try{o.put("trash",true);save();toast("Trash-এ গেছে");showHome();}catch(Exception e){}}).setNegativeButton("না",null).show());
+    setContentView(sv);
+  }
+
+
+  // ---------- v2.9.0 local: recall test (মুখস্থ পরীক্ষা) ----------
+  java.util.Set<String> keyWords(String text){
+    java.util.Set<String> stop=new HashSet<>(Arrays.asList("এবং","হলো","হয়","করে","থেকে","জন্য","সাথে","এটা","এই","যে","না","কি","কী","আর","বা","এর","তে","কে","the","and","for","with","that","this","from","are","was"));
+    java.util.Set<String> out=new LinkedHashSet<>();
+    for(String w:text.toLowerCase().split("[^\\p{L}\\p{N}]+")){
+      if(w.length()>=3&&!stop.contains(w))out.add(w);
+      if(out.size()>=120)break;
+    }
+    return out;
+  }
+  void showRecall(JSONObject o){
+    String source=(o.optString("body")+" "+o.optString("ocrText")).trim();
+    if(source.length()<20){toast("এই নোটে লেখা কম — আগে লেখা/OCR যোগ করো, তারপর মুখস্থ পরীক্ষা");return;}
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);back.setMinWidth(dp(48));back.setMinHeight(dp(48));back.setGravity(Gravity.CENTER);
+    back.setContentDescription("নোটে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showDetail(o));
+    hr.addView(tv("  🧠 মুখস্থ পরীক্ষা",22,NAVY,true));
+    root.addView(tv(o.optString("title"),18,NAVY,true),lp(-1,-2,16));
+    root.addView(tv(o.optString("book")+" › "+o.optString("subject")+" › "+o.optString("topic"),13,MUT,false),lp(-1,-2,6));
+    root.addView(tv("নোটটা না দেখে যা যা মনে আছে নিচে লেখো। তারপর যাচাই চাপলে মূল শব্দ কতগুলো মনে পড়েছে দেখাবে — এটাই আসল মুখস্থ যাচাই।",14,MUT,false),lp(-1,-2,12));
+    EditText ans=new EditText(this);ans.setHint("মনে করে লেখো…");ans.setTextSize(16);ans.setTextColor(inkC());ans.setHintTextColor(mutC());
+    ans.setBackground(cardBg(cardC(),14));pad(ans,14,12,14,12);ans.setMinLines(7);ans.setGravity(Gravity.TOP);
+    root.addView(ans,lp(-1,-2,14));
+    TextView result=tv("",15,NAVY,true);root.addView(result,lp(-1,-2,14));
+    Button check=btn("✅ যাচাই করো",PURPLE,Color.WHITE);root.addView(check,lp(-1,dp(54),14));
+    check.setOnClickListener(v->{
+      java.util.Set<String> keys=keyWords(source);
+      java.util.Set<String> mine=keyWords(ans.getText().toString());
+      if(mine.isEmpty()){toast("আগে মনে করে কিছু লেখো");return;}
+      List<String> hit=new ArrayList<>(),miss=new ArrayList<>();
+      for(String k:keys){if(mine.contains(k))hit.add(k);else miss.add(k);}
+      int pct=keys.isEmpty()?0:(int)Math.round(100.0*hit.size()/keys.size());
+      String verdict=pct>=80?"🏆 দারুণ! প্রায় সব মনে আছে":pct>=50?"👍 ভালো — আরেকবার পড়লে পাকা হবে":pct>=25?"📖 অর্ধেকের কম — নোটটা আবার পড়ো":"💪 এখনো কাঁচা — পড়ে আবার পরীক্ষা দাও";
+      StringBuilder sb=new StringBuilder();
+      sb.append(verdict).append("\nমূল শব্দ ").append(keys.size()).append("টার মধ্যে মনে পড়েছে ").append(hit.size()).append("টা (").append(pct).append("%)");
+      if(!miss.isEmpty()){sb.append("\n\n❌ বাদ পড়েছে: ");
+        for(int i=0;i<Math.min(20,miss.size());i++){if(i>0)sb.append(", ");sb.append(miss.get(i));}
+        if(miss.size()>20)sb.append(" … আরও ").append(miss.size()-20).append("টা");}
+      result.setText(sb.toString());
+      try{o.put("recallBest",Math.max(o.optInt("recallBest"),pct));o.put("recallCount",o.optInt("recallCount")+1);save();}catch(Exception e){}
+      logActivity("recall");
+    });
+    if(o.optInt("recallCount")>0)root.addView(tv("আগের সেরা score: "+o.optInt("recallBest")+"%  •  পরীক্ষা দিয়েছ "+o.optInt("recallCount")+" বার",13,MUT,false),lp(-1,-2,10));
+    Button reveal=btn("👀 নোটটা দেখো (হার মানলে)",Color.WHITE,PURPLE);root.addView(reveal,lp(-1,dp(50),12));
+    reveal.setOnClickListener(v->showDetail(o));
     setContentView(sv);
   }
 
@@ -886,8 +1097,8 @@ public class MainActivity extends Activity {
     Button th=btn(sepia?"🌙 রাতের রং":"📜 কাগজের রং",Color.WHITE,PURPLE);cr.addView(th,new LinearLayout.LayoutParams(0,-2,1));
     th.setOnClickListener(v->{prefs().edit().putBoolean("readSepia",!prefs().getBoolean("readSepia",true)).apply();showReading(o);});
     root.addView(tv("পড়ার সময় screen জেগে থাকবে।",12,MUT,false),lp(-1,-2,14));
-    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     setContentView(sv);
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   }
   void deleteNote(JSONObject o){JSONArray n=new JSONArray();
     for(int i=0;i<notes.length();i++){JSONObject x=notes.optJSONObject(i);
@@ -1577,8 +1788,443 @@ public class MainActivity extends Activity {
         +"সৎ কথা: অ্যাপের ভেতর থেকে সরাসরি Drive-এ auto-save করতে Google-এর অনুমতি (OAuth) সেটআপ লাগে, সেটা এখনো করা হয়নি। তাই এখন share দিয়ে রাখতে হবে।")
       .setPositiveButton("বুঝেছি",null).show();
   }
+  // ---------- v3.0.0 local: PDF import + PIN app lock ----------
+  String displayName(Uri uri){try(Cursor c=getContentResolver().query(uri,null,null,null,null)){
+    if(c!=null&&c.moveToFirst()){int i=c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+      if(i>=0&&c.getString(i)!=null)return c.getString(i);}}catch(Exception e){}
+    return "PDF নোট";}
+  void importPdf(Uri uri){
+    toast("📕 PDF পড়ছি… একটু অপেক্ষা করো");
+    new Thread(()->{PdfRenderer renderer=null;ParcelFileDescriptor fd=null;
+      try{String name=displayName(uri);
+        String title=name.replaceAll("(?i)\\.pdf$","").trim();if(title.isEmpty())title="PDF নোট";
+        File tmp=new File(getCacheDir(),"import.pdf");
+        try(InputStream in=getContentResolver().openInputStream(uri);
+            FileOutputStream out=new FileOutputStream(tmp)){
+          byte[]buf=new byte[16384];int n;while((n=in.read(buf))>0)out.write(buf,0,n);}
+        fd=ParcelFileDescriptor.open(tmp,ParcelFileDescriptor.MODE_READ_ONLY);
+        renderer=new PdfRenderer(fd);
+        int total=renderer.getPageCount();int count=Math.min(total,30);
+        JSONObject o=new JSONObject();o.put("id",UUID.randomUUID().toString());
+        o.put("book","আনা নোট");o.put("subject","PDF");o.put("topic",title);
+        o.put("title",title);o.put("tags","pdf,imported");
+        o.put("body","📕 PDF ফাইল থেকে আনা নোট।\nমোট পৃষ্ঠা: "+total
+          +(total>count?"\n(প্রথম "+count+" পৃষ্ঠা আনা হয়েছে — বড় PDF-এর বাকি পৃষ্ঠা আনতে PDF ভাগ করে আনো)":"")
+          +"\n\nপৃষ্ঠায় চাপ দিলে PDF-এর মতো বড় করে zoom করে পড়া যাবে, লেখা স্পষ্ট করা ও আঁকাও যাবে।");
+        o.put("ts",System.currentTimeMillis());o.put("createdAt",System.currentTimeMillis());
+        List<String> ps=new ArrayList<>();
+        for(int i=0;i<count;i++){PdfRenderer.Page page=renderer.openPage(i);
+          int w=1240;int h=Math.max(1,(int)((long)w*page.getHeight()/Math.max(1,page.getWidth())));
+          Bitmap bmp=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+          Canvas cv=new Canvas(bmp);cv.drawColor(Color.WHITE);
+          page.render(bmp,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+          page.close();ps.add(writePage(o,bmp));bmp.recycle();}
+        setPages(o,ps);notes.put(o);save();logActivity("create");
+        final JSONObject fo=o;final int ft=total,fc=count;
+        runOnUiThread(()->{toast("📕 PDF নোট তৈরি ✓ "+fc+"/"+ft+" পৃষ্ঠা");showDetail(fo);});
+      }catch(Exception e){
+        runOnUiThread(()->toast("PDF আনা গেল না — ফাইলটা password দেওয়া বা নষ্ট হতে পারে"));
+      }finally{try{if(renderer!=null)renderer.close();}catch(Exception e){}
+        try{if(fd!=null)fd.close();}catch(Exception e){}}
+    }).start();}
+  String pinHash(String pin){try{MessageDigest md=MessageDigest.getInstance("SHA-256");
+    byte[]d=md.digest(("notekhata:"+pin).getBytes("UTF-8"));StringBuilder sb=new StringBuilder();
+    for(byte b:d)sb.append(String.format("%02x",b));return sb.toString();}catch(Exception e){return "";}}
+  EditText pinField(String hint){EditText e=new EditText(this);e.setHint(hint);
+    e.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+    e.setGravity(Gravity.CENTER);e.setTextSize(22);e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+    return e;}
+  void showLock(){lockOpen=true;
+    LinearLayout root=col();root.setBackground(grad(0xFF4C1D95,BLUE,0));pad(root,28,60,28,28);
+    root.setGravity(Gravity.CENTER_HORIZONTAL);
+    TextView ic=tv("🔐",56,Color.WHITE,false);ic.setGravity(Gravity.CENTER);root.addView(ic);
+    TextView t=tv("নোটখাতা lock করা",24,Color.WHITE,true);t.setGravity(Gravity.CENTER);root.addView(t,lp(-1,-2,10));
+    TextView sub=tv("তোমার ৪ সংখ্যার PIN দাও",14,0xFFDDD6FE,false);sub.setGravity(Gravity.CENTER);root.addView(sub,lp(-1,-2,6));
+    EditText pin=pinField("••••");pin.setBackground(cardBg(Color.WHITE,14));
+    root.addView(pin,lp(-1,dp(60),22));
+    Button open=btn("খোলো",Color.WHITE,PURPLE);root.addView(open,lp(-1,dp(54),14));
+    open.setOnClickListener(v->{
+      if(pinHash(pin.getText().toString()).equals(prefs().getString("pinHash",""))){
+        lockOpen=false;toast("স্বাগতম ✓");startApp();}
+      else{pin.setText("");toast("ভুল PIN — আবার চেষ্টা করো");}});
+    TextView note=tv("PIN ভুলে গেলে অ্যাপের data মুছলে (Settings › Apps › নোটখাতা › Clear data) lock উঠে যাবে, কিন্তু ফোনের নোটও যাবে — তাই Backup রাখো।",
+      12,0xFFDDD6FE,false);note.setGravity(Gravity.CENTER);root.addView(note,lp(-1,-2,18));
+    setContentView(root);}
+  void askPin(String title,String msg,java.util.function.Consumer<String> done){
+    EditText pin=pinField("৪ সংখ্যার PIN");
+    new AlertDialog.Builder(this).setTitle(title).setMessage(msg).setView(pin)
+      .setPositiveButton("ঠিক আছে",(d,w)->{String v=pin.getText().toString().trim();
+        if(v.length()!=4)toast("PIN ঠিক ৪ সংখ্যার হতে হবে");else done.accept(v);})
+      .setNegativeButton("বাতিল",null).show();}
+  void showPinSettings(){
+    boolean has=!prefs().getString("pinHash","").isEmpty();
+    if(!has){askPin("🔐 নতুন PIN বসাও","অ্যাপ খুললেই এই PIN লাগবে। মনে রাখবে এমন ৪ সংখ্যা দাও।",
+      p1->askPin("আবার একই PIN দাও","নিশ্চিত হতে একই PIN আবার দাও।",p2->{
+        if(p1.equals(p2)){prefs().edit().putString("pinHash",pinHash(p1)).apply();
+          toast("🔐 অ্যাপ lock চালু হয়েছে");showHome();}
+        else toast("দুই PIN মেলেনি — আবার চেষ্টা করো");}));}
+    else new AlertDialog.Builder(this).setTitle("🔐 অ্যাপ lock চালু আছে")
+      .setItems(new String[]{"PIN বদলাও","Lock বন্ধ করো"},(d,w)->
+        askPin("এখনকার PIN দাও","আগে এখনকার PIN দিয়ে নিশ্চিত করো।",cur->{
+          if(!pinHash(cur).equals(prefs().getString("pinHash",""))){toast("ভুল PIN");return;}
+          if(w==1){prefs().edit().remove("pinHash").apply();toast("Lock বন্ধ হয়েছে");showHome();}
+          else askPin("নতুন PIN বসাও","নতুন ৪ সংখ্যার PIN দাও।",p1->
+            askPin("আবার একই PIN দাও","নিশ্চিত হতে একই PIN আবার দাও।",p2->{
+              if(p1.equals(p2)){prefs().edit().putString("pinHash",pinHash(p1)).apply();
+                toast("PIN বদলানো হয়েছে ✓");showHome();}
+              else toast("দুই PIN মেলেনি");}));}))
+      .setNegativeButton("বাতিল",null).show();}
+
+  // ---------- v3.1.0 local: formula sheet + unit converter ----------
+  static final String[][] FORMULAS={
+    {"গণিত","দ্বিঘাত সমীকরণ","x = [-b ± √(b²-4ac)] / 2a","ax²+bx+c=0 (a≠0)"},
+    {"গণিত","সরলরেখার ঢাল","m = (y₂-y₁)/(x₂-x₁)","দুই বিন্দুগামী রেখা"},
+    {"গণিত","বিন্দু থেকে রেখার দূরত্ব","d = |ax₁+by₁+c| / √(a²+b²)","রেখা ax+by+c=0"},
+    {"গণিত","বৃত্তের সমীকরণ","(x-h)²+(y-k)² = r²","কেন্দ্র (h,k), ব্যাসার্ধ r"},
+    {"গণিত","ত্রিকোণমিতি মূল সম্পর্ক","sin²θ + cos²θ = 1","tanθ = sinθ/cosθ"},
+    {"গণিত","sin(A+B)","sinA cosB + cosA sinB","cos(A+B)=cosA cosB − sinA sinB"},
+    {"গণিত","সমান্তর ধারা","Sₙ = n/2 [2a+(n-1)d]","n-তম পদ: a+(n-1)d"},
+    {"গণিত","গুণোত্তর ধারা","Sₙ = a(rⁿ-1)/(r-1)","n-তম পদ: arⁿ⁻¹"},
+    {"গণিত","বিন্যাস ও সমাবেশ","ⁿPᵣ = n!/(n-r)!  •  ⁿCᵣ = n!/[r!(n-r)!]","ক্রম গুরুত্বপূর্ণ হলে বিন্যাস"},
+    {"গণিত","অন্তরজের মূল নিয়ম","d/dx (xⁿ) = n·xⁿ⁻¹","d/dx(sin x)=cos x, d/dx(eˣ)=eˣ"},
+    {"গণিত","যোগজের মূল নিয়ম","∫xⁿdx = xⁿ⁺¹/(n+1) + c","∫(1/x)dx = ln|x| + c"},
+    {"গণিত","ভেক্টরের ডট গুণ","A·B = |A||B|cosθ","লম্ব হলে A·B = 0"},
+    {"পদার্থ","গতির সমীকরণ","v = u+at  •  s = ut+½at²  •  v² = u²+2as","সুষম ত্বরণের জন্য"},
+    {"পদার্থ","নিউটনের দ্বিতীয় সূত্র","F = ma","ভরবেগ p = mv"},
+    {"পদার্থ","কাজ ও শক্তি","W = Fs cosθ  •  Eₖ = ½mv²  •  Eₚ = mgh","ক্ষমতা P = W/t"},
+    {"পদার্থ","মহাকর্ষ বল","F = G m₁m₂ / r²","G = 6.674×10⁻¹¹ N m²/kg²"},
+    {"পদার্থ","সরল ছন্দিত গতি","T = 2π√(m/k)  •  T = 2π√(L/g)","স্প্রিং / সরল দোলক"},
+    {"পদার্থ","তরঙ্গ","v = fλ","f = কম্পাঙ্ক, λ = তরঙ্গদৈর্ঘ্য"},
+    {"পদার্থ","ওহমের সূত্র","V = IR","ক্ষমতা P = VI = I²R"},
+    {"পদার্থ","কুলম্বের সূত্র","F = (1/4πε₀) q₁q₂/r²","তড়িৎ ক্ষেত্র E = F/q"},
+    {"পদার্থ","লেন্সের সূত্র","1/f = 1/v + 1/u","বিবর্ধন m = v/u"},
+    {"পদার্থ","আলোক তড়িৎ ক্রিয়া","E = hf = hc/λ","h = 6.626×10⁻³⁴ J·s"},
+    {"রসায়ন","মোলের হিসাব","n = m/M  •  কণার সংখ্যা = n × 6.022×10²³","M = মোলার ভর"},
+    {"রসায়ন","আদর্শ গ্যাস সমীকরণ","PV = nRT","R = 0.0821 L·atm/(mol·K)"},
+    {"রসায়ন","pH","pH = −log[H⁺]","pH + pOH = 14 (25°C)"},
+    {"রসায়ন","ঘনমাত্রা (মোলারিটি)","M = দ্রাবের মোল / দ্রবণের লিটার","লঘুকরণ: M₁V₁ = M₂V₂"},
+    {"রসায়ন","শতকরা সংযুক্তি","% = (উপাদানের ভর/মোট ভর) × 100",""},
+    {"ICT","সংখ্যা পদ্ধতি","বাইনারি: 2  •  অক্টাল: 8  •  দশমিক: 10  •  হেক্সা: 16","1 byte = 8 bit, 1 KB = 1024 byte"},
+    {"ICT","লজিক গেট","AND: A·B  •  OR: A+B  •  NOT: Ā","XOR: A⊕B, NAND = NOT(AND)"},
+    {"ICT","ডেটা ট্রান্সমিশন","ব্যান্ডউইথ = প্রতি সেকেন্ডে বিট (bps)","1 Mbps = 10⁶ bps"},
+  };
+  String formulaCat="সব";String formulaQuery="";
+  void showFormulas(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🧮 সূত্রের খাতা",22,NAVY,true));
+    root.addView(tv("HSC-র দরকারি সূত্র এক জায়গায়। কার্ডে চাপ দিলে সূত্র কপি হবে, ‘নোটে সেভ’ চাপলে নিজের খাতায় নোট হয়ে যাবে।",13,MUT,false),lp(-1,-2,10));
+    EditText search=new EditText(this);search.setHint("🔍  সূত্র খুঁজুন… যেমন: বৃত্ত, pH, গ্যাস");
+    search.setText(formulaQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,14));
+    LinearLayout chips=row();root.addView(chips,lp(-1,-2,12));
+    for(String c:new String[]{"সব","গণিত","পদার্থ","রসায়ন","ICT"}){
+      TextView chip=tv(c,13,c.equals(formulaCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(formulaCat)?grad(0xFF0F766E,BLUE,20):cardBg(cardC(),20));
+      pad(chip,14,9,14,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{formulaCat=c;showFormulas();});}
+    LinearLayout listBox=col();root.addView(listBox,lp(-1,-2,6));
+    Runnable render=()->{listBox.removeAllViews();int shown=0;
+      String q=formulaQuery.trim().toLowerCase(Locale.ROOT);
+      for(String[] f:FORMULAS){
+        if(!"সব".equals(formulaCat)&&!formulaCat.equals(f[0]))continue;
+        String hay=(f[0]+" "+f[1]+" "+f[2]+" "+f[3]).toLowerCase(Locale.ROOT);
+        if(!q.isEmpty()&&!hay.contains(q))continue;shown++;
+        LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+        card.addView(tv(f[0]+"  •  "+f[1],13,PURPLE,true));
+        card.addView(tv(f[2],18,NAVY,true),lp(-1,-2,6));
+        if(!f[3].isEmpty())card.addView(tv(f[3],12,MUT,false),lp(-1,-2,4));
+        LinearLayout br=row();card.addView(br,lp(-1,-2,10));
+        Button copy=btn("📋 কপি",Color.WHITE,NAVY);copy.setTextSize(13);br.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+        View gg=new View(this);br.addView(gg,new LinearLayout.LayoutParams(dp(10),1));
+        Button saveB=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);saveB.setTextSize(13);br.addView(saveB,new LinearLayout.LayoutParams(0,-2,1));
+        copy.setOnClickListener(v->{try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+          cm.setPrimaryClip(android.content.ClipData.newPlainText("formula",f[1]+": "+f[2]));toast("সূত্র কপি হয়েছে ✓");}catch(Exception e){toast("কপি করা গেল না");}});
+        card.setOnClickListener(v->copy.performClick());
+        saveB.setOnClickListener(v->{try{JSONObject o=new JSONObject();
+          o.put("id",UUID.randomUUID().toString());o.put("book","সূত্রের খাতা");o.put("subject",f[0]);
+          o.put("topic",f[1]);o.put("title",f[1]+" — সূত্র");o.put("tags","সূত্র,"+f[0]);
+          o.put("body",f[2]+(f[3].isEmpty()?"":"\n\n"+f[3]));
+          o.put("ts",System.currentTimeMillis());o.put("createdAt",System.currentTimeMillis());
+          notes.put(o);save();logActivity("create");toast("নোটে সেভ হয়েছে ✓");showDetail(o);
+        }catch(Exception e){toast("সেভ করা গেল না");}});
+        listBox.addView(card,lp(-1,-2,10));}
+      if(shown==0)listBox.addView(tv("এই নামে সূত্র পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",14,MUT,false),lp(-1,-2,16));};
+    render.run();
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){formulaQuery=a.toString();render.run();}
+      public void afterTextChanged(Editable a){}});
+    // unit converter
+    root.addView(tv("🔄 একক রূপান্তর",18,NAVY,true),lp(-1,-2,22));
+    root.addView(tv("একটা সংখ্যা লিখলেই নিচে সব রূপান্তর দেখাবে।",12,MUT,false),lp(-1,-2,4));
+    EditText num=new EditText(this);num.setHint("সংখ্যা লিখুন… যেমন: 5");
+    num.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL|InputType.TYPE_NUMBER_FLAG_SIGNED);
+    num.setBackground(cardBg(cardC(),14));num.setTextColor(inkC());num.setHintTextColor(mutC());
+    num.setTextSize(17);pad(num,16,12,16,12);root.addView(num,lp(-1,-2,10));
+    TextView out=tv("",15,NAVY,false);out.setBackground(cardBg(cardC(),16));pad(out,16,14,16,14);
+    root.addView(out,lp(-1,-2,10));
+    Runnable conv=()->{String t=num.getText().toString().trim();double x;
+      try{x=Double.parseDouble(t);}catch(Exception e){out.setText("সংখ্যা লিখলেই এখানে রূপান্তর দেখাবে।");return;}
+      out.setText(String.format(Locale.ENGLISH,
+        "%.4g km = %.4g m = %.4g cm\n%.4g m = %.4g ft = %.4g inch\n%.4g kg = %.4g g = %.4g lb\n%.4g L = %.4g mL\n%.4g °C = %.4g °F = %.4g K\n%.4g ঘণ্টা = %.4g মিনিট = %.4g সেকেন্ড\n%.4g eV = %.4g J",
+        x,x*1000,x*100000, x,x*3.28084,x*39.3701, x,x*1000,x*2.20462, x,x*1000,
+        x,x*9.0/5.0+32,x+273.15, x,x*60,x*3600, x,x*1.602e-19));};
+    conv.run();
+    num.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){conv.run();}
+      public void afterTextChanged(Editable a){}});
+    setContentView(sv);
+  }
+
+  // ---------- v3.2.0 local: mock exam + scientific calculator ----------
+  int mockMinutes=60; String mockSubject="সব বিষয়";
+  void showMockCalc(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📝 মক পরীক্ষা",22,NAVY,true));
+    root.addView(tv("নিজের নোট থেকে প্রশ্ন আসবে, নোট না দেখে খাতায় লিখবে। সময় শেষ হলে ঘণ্টা বাজবে — পরীক্ষার হলের মতো অনুশীলন।",13,MUT,false),lp(-1,-2,10));
+    root.addView(tv("সময় বেছে নাও",15,NAVY,true),lp(-1,-2,16));
+    LinearLayout mrow=row();root.addView(mrow,lp(-1,-2,8));
+    for(int m:new int[]{25,60,120,180}){
+      TextView chip=tv(m+" মিনিট",13,m==mockMinutes?Color.WHITE:NAVY,true);
+      chip.setBackground(m==mockMinutes?grad(0xFFDC2626,AMBER,20):cardBg(cardC(),20));
+      pad(chip,14,9,14,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);mrow.addView(chip,cp);
+      chip.setOnClickListener(v->{mockMinutes=m;showMockCalc();});}
+    root.addView(tv("বিষয় বেছে নাও",15,NAVY,true),lp(-1,-2,16));
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout schips=row();pad(schips,0,8,0,4);hs.addView(schips);root.addView(hs);
+    List<String> sall=new ArrayList<>();sall.add("সব বিষয়");sall.addAll(subjects());
+    for(String b:sall){TextView c=tv(b,13,b.equals(mockSubject)?Color.WHITE:NAVY,true);
+      c.setBackground(b.equals(mockSubject)?grad(0xFF059669,BLUE,20):cardBg(cardC(),20));
+      pad(c,16,9,16,9);c.setMinHeight(dp(44));c.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);schips.addView(c,cp);
+      c.setOnClickListener(v->{mockSubject=b;showMockCalc();});}
+    int pool=0;for(JSONObject o:list())if("সব বিষয়".equals(mockSubject)||mockSubject.equals(o.optString("subject")))pool++;
+    root.addView(tv("এই বিষয়ে নোট আছে "+pool+"টা — মক পরীক্ষায় সর্বোচ্চ ৭টা প্রশ্ন আসবে।"
+      +(prefs().getInt("mockCount",0)>0?"  আগের মক: "+prefs().getInt("mockCount",0)+"বার, সেরা "+prefs().getInt("mockBest",0)+"টা শেষ।":""),12,MUT,false),lp(-1,-2,10));
+    Button start=btn("▶️ মক পরীক্ষা শুরু করো",PURPLE,Color.WHITE);
+    root.addView(start,lp(-1,dp(54),14));
+    start.setOnClickListener(v->startMock());
+    // calculator
+    root.addView(tv("🧮 বৈজ্ঞানিক ক্যালকুলেটর",18,NAVY,true),lp(-1,-2,28));
+    root.addView(tv("sin/cos/tan ডিগ্রিতে (°) হিসাব হয়। যেমন: sin(30), sqrt(2)^2, log(100), 2*pi",12,MUT,false),lp(-1,-2,4));
+    EditText expr=new EditText(this);expr.setHint("হিসাব লিখুন… যেমন: (5+3)*2^2");
+    expr.setBackground(cardBg(cardC(),14));expr.setTextColor(inkC());expr.setHintTextColor(mutC());
+    expr.setTextSize(18);pad(expr,16,12,16,12);root.addView(expr,lp(-1,-2,10));
+    TextView ans=tv("উত্তর এখানে দেখাবে",17,NAVY,true);ans.setBackground(cardBg(cardC(),16));pad(ans,16,14,16,14);
+    root.addView(ans,lp(-1,-2,10));
+    String[][] keys={{"7","8","9","÷","C"},{"4","5","6","×","⌫"},{"1","2","3","−","("},
+      {"0",".","pi","e",")"},{"sin(","cos(","tan(","sqrt(","^"},{"log(","ln(","+","=","📋"}};
+    for(String[] kr:keys){LinearLayout krow=row();root.addView(krow,lp(-1,-2,6));
+      for(String k:kr){Button kb=btn(k,"=".equals(k)?PURPLE:Color.WHITE,"=".equals(k)?Color.WHITE:NAVY);
+        kb.setTextSize(15);krow.addView(kb,new LinearLayout.LayoutParams(0,dp(48),1));
+        View gg=new View(this);krow.addView(gg,new LinearLayout.LayoutParams(dp(6),1));
+        kb.setOnClickListener(v->{String t=expr.getText().toString();
+          if("C".equals(k)){expr.setText("");ans.setText("উত্তর এখানে দেখাবে");}
+          else if("⌫".equals(k)){if(!t.isEmpty())expr.setText(t.substring(0,t.length()-1));}
+          else if("=".equals(k)){try{double r=evalExpr(t);
+              String rs=(r==Math.rint(r)&&Math.abs(r)<1e15)?String.valueOf((long)r)
+                :String.format(Locale.ENGLISH,"%.8g",r);
+              ans.setText("= "+rs);expr.setTag(rs);
+            }catch(Exception e){ans.setText("হিসাবটা ঠিকমতো লেখা হয়নি — বন্ধনী/চিহ্ন দেখে আবার চেষ্টা করো");}}
+          else if("📋".equals(k)){Object tg=expr.getTag();
+            if(tg!=null){try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+              cm.setPrimaryClip(android.content.ClipData.newPlainText("calc",tg.toString()));toast("উত্তর কপি হয়েছে ✓");}catch(Exception e){}}
+            else toast("আগে = চেপে উত্তর বের করো");}
+          else expr.setText(t+k);
+          expr.setSelection(expr.getText().length());});}}
+    setContentView(sv);
+  }
+  void startMock(){
+    List<JSONObject> pool=new ArrayList<>();
+    for(JSONObject o:list())if("সব বিষয়".equals(mockSubject)||mockSubject.equals(o.optString("subject")))pool.add(o);
+    if(pool.isEmpty()){toast("এই বিষয়ে নোট নেই — আগে নোট বানাও");return;}
+    Collections.shuffle(pool);
+    List<JSONObject> qs=pool.subList(0,Math.min(7,pool.size()));
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    root.addView(tv("📝 মক পরীক্ষা চলছে",22,NAVY,true));
+    root.addView(tv(mockSubject+"  •  "+mockMinutes+" মিনিট  •  "+qs.size()+"টা প্রশ্ন — নোট না দেখে খাতায় লিখো",13,MUT,false),lp(-1,-2,6));
+    TextView timer=tv("",34,0xFFDC2626,true);timer.setGravity(Gravity.CENTER);
+    timer.setBackground(cardBg(cardC(),16));pad(timer,16,14,16,14);root.addView(timer,lp(-1,-2,14));
+    List<CheckBox> checks=new ArrayList<>();
+    int i=1;
+    for(JSONObject o:qs){
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      card.addView(tv("প্রশ্ন "+(i++)+"  •  "+o.optString("subject")+" › "+o.optString("topic"),12,PURPLE,true));
+      card.addView(tv("‘"+o.optString("title")+"’ — যা যা মনে আছে সব লিখো",16,NAVY,true),lp(-1,-2,6));
+      CheckBox cb=new CheckBox(this);cb.setText("লেখা শেষ ✓");cb.setTextColor(inkC());cb.setTextSize(14);
+      cb.setMinHeight(dp(44));card.addView(cb,lp(-1,-2,6));checks.add(cb);
+      root.addView(card,lp(-1,-2,10));}
+    Button finish=btn("🏁 পরীক্ষা শেষ করো",PURPLE,Color.WHITE);
+    root.addView(finish,lp(-1,dp(54),16));
+    Button quit=btn("মাঝপথে বের হও",Color.WHITE,NAVY);
+    root.addView(quit,lp(-1,dp(48),10));quit.setOnClickListener(v->showMockCalc());
+    setContentView(sv);
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    final long endAt=System.currentTimeMillis()+mockMinutes*60000L;
+    final int my=mockToken;final boolean[] done={false};
+    Handler h=new Handler(Looper.getMainLooper());
+    Runnable tick=new Runnable(){public void run(){
+      if(my!=mockToken||done[0])return;
+      long left=endAt-System.currentTimeMillis();
+      if(left<=0){timer.setText("⏰ সময় শেষ!");finish.performClick();return;}
+      long sec=left/1000;
+      timer.setText(String.format(Locale.ENGLISH,"%d:%02d:%02d",sec/3600,(sec%3600)/60,sec%60));
+      h.postDelayed(this,500);}};
+    h.post(tick);
+    finish.setOnClickListener(v->{if(done[0])return;done[0]=true;
+      getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+      int got=0;for(CheckBox cb:checks)if(cb.isChecked())got++;
+      try{android.os.Vibrator vb=(android.os.Vibrator)getSystemService(VIBRATOR_SERVICE);
+        if(vb!=null)vb.vibrate(400);}catch(Exception e){}
+      prefs().edit().putInt("mockCount",prefs().getInt("mockCount",0)+1)
+        .putInt("mockBest",Math.max(prefs().getInt("mockBest",0),got)).apply();
+      logActivity("mock");
+      new AlertDialog.Builder(this).setTitle("🏁 মক পরীক্ষা শেষ")
+        .setMessage(qs.size()+"টা প্রশ্নের মধ্যে "+got+"টা লেখা শেষ করেছ।\n\nএবার নোট খুলে মিলিয়ে দেখো কোনটা বাদ পড়ল — বাদ-পড়া টপিকগুলোতে revision reminder বসিয়ে দাও।")
+        .setPositiveButton("নোট মিলিয়ে দেখি", (d,w)->showHome())
+        .setNegativeButton("আবার মক দেব", (d,w)->showMockCalc()).show();});
+  }
+  // tiny expression evaluator: + - * / ^ ( ) sin cos tan log ln sqrt pi e (degrees)
+  double evalExpr(String s)throws Exception{
+    String t=s.replace("×","*").replace("÷","/").replace("−","-").replace(",","").trim().toLowerCase(Locale.ROOT);
+    if(t.isEmpty())throw new Exception("empty");
+    int[] pos={0};double v=parseAdd(t,pos);
+    skipWs(t,pos);if(pos[0]<t.length())throw new Exception("trailing");
+    if(Double.isNaN(v)||Double.isInfinite(v))throw new Exception("bad");
+    return v;}
+  void skipWs(String t,int[] p){while(p[0]<t.length()&&t.charAt(p[0])==' ')p[0]++;}
+  double parseAdd(String t,int[] p)throws Exception{double v=parseMul(t,p);
+    while(true){skipWs(t,p);if(p[0]<t.length()&&(t.charAt(p[0])=='+'||t.charAt(p[0])=='-')){
+      char op=t.charAt(p[0]++);double r=parseMul(t,p);v=op=='+'?v+r:v-r;}else return v;}}
+  double parseMul(String t,int[] p)throws Exception{double v=parsePow(t,p);
+    while(true){skipWs(t,p);if(p[0]<t.length()&&(t.charAt(p[0])=='*'||t.charAt(p[0])=='/')){
+      char op=t.charAt(p[0]++);double r=parsePow(t,p);v=op=='*'?v*r:v/r;}else return v;}}
+  double parsePow(String t,int[] p)throws Exception{double v=parseAtom(t,p);
+    skipWs(t,p);if(p[0]<t.length()&&t.charAt(p[0])=='^'){p[0]++;return Math.pow(v,parsePow(t,p));}return v;}
+  double parseAtom(String t,int[] p)throws Exception{skipWs(t,p);
+    if(p[0]>=t.length())throw new Exception("eof");
+    char c=t.charAt(p[0]);
+    if(c=='-'){p[0]++;return -parseAtom(t,p);}
+    if(c=='+'){p[0]++;return parseAtom(t,p);}
+    if(c=='('){p[0]++;double v=parseAdd(t,p);skipWs(t,p);
+      if(p[0]>=t.length()||t.charAt(p[0])!=')')throw new Exception("paren");p[0]++;return v;}
+    if(Character.isDigit(c)||c=='.'){int st=p[0];
+      while(p[0]<t.length()&&(Character.isDigit(t.charAt(p[0]))||t.charAt(p[0])=='.'))p[0]++;
+      return Double.parseDouble(t.substring(st,p[0]));}
+    for(String fn:new String[]{"sin","cos","tan","log","ln","sqrt"}){
+      if(t.startsWith(fn,p[0])){p[0]+=fn.length();double a=parseAtom(t,p);
+        if(fn.equals("sin"))return Math.sin(Math.toRadians(a));
+        if(fn.equals("cos"))return Math.cos(Math.toRadians(a));
+        if(fn.equals("tan"))return Math.tan(Math.toRadians(a));
+        if(fn.equals("log"))return Math.log10(a);
+        if(fn.equals("ln"))return Math.log(a);
+        return Math.sqrt(a);}}
+    if(t.startsWith("pi",p[0])){p[0]+=2;return Math.PI;}
+    if(c=='e'){p[0]++;return Math.E;}
+    throw new Exception("bad char");}
+
+  // ---------- v3.3.0 local: GPA calculator + periodic table ----------
+  String gpaMarks="", gpaFourth="", periodicQuery="";
+  double gradePoint(double m){return m>=80?5:m>=70?4:m>=60?3.5:m>=50?3:m>=40?2:m>=33?1:0;}
+  String gradeName(double m){return m>=80?"A+":m>=70?"A":m>=60?"A−":m>=50?"B":m>=40?"C":m>=33?"D":"F";}
+  static final String[][] ELEMENTS={
+   {"1","H","Hydrogen","হাইড্রোজেন","1.008"},{"2","He","Helium","হিলিয়াম","4.003"},{"3","Li","Lithium","লিথিয়াম","6.94"},
+   {"4","Be","Beryllium","বেরিলিয়াম","9.012"},{"5","B","Boron","বোরন","10.81"},{"6","C","Carbon","কার্বন","12.011"},
+   {"7","N","Nitrogen","নাইট্রোজেন","14.007"},{"8","O","Oxygen","অক্সিজেন","15.999"},{"9","F","Fluorine","ফ্লোরিন","18.998"},
+   {"10","Ne","Neon","নিয়ন","20.180"},{"11","Na","Sodium","সোডিয়াম","22.990"},{"12","Mg","Magnesium","ম্যাগনেসিয়াম","24.305"},
+   {"13","Al","Aluminium","অ্যালুমিনিয়াম","26.982"},{"14","Si","Silicon","সিলিকন","28.085"},{"15","P","Phosphorus","ফসফরাস","30.974"},
+   {"16","S","Sulfur","সালফার","32.06"},{"17","Cl","Chlorine","ক্লোরিন","35.45"},{"18","Ar","Argon","আর্গন","39.948"},
+   {"19","K","Potassium","পটাশিয়াম","39.098"},{"20","Ca","Calcium","ক্যালসিয়াম","40.078"},{"21","Sc","Scandium","স্ক্যান্ডিয়াম","44.956"},
+   {"22","Ti","Titanium","টাইটানিয়াম","47.867"},{"23","V","Vanadium","ভ্যানাডিয়াম","50.942"},{"24","Cr","Chromium","ক্রোমিয়াম","51.996"},
+   {"25","Mn","Manganese","ম্যাঙ্গানিজ","54.938"},{"26","Fe","Iron","আয়রন (লোহা)","55.845"},{"27","Co","Cobalt","কোবাল্ট","58.933"},
+   {"28","Ni","Nickel","নিকেল","58.693"},{"29","Cu","Copper","কপার (তামা)","63.546"},{"30","Zn","Zinc","জিঙ্ক (দস্তা)","65.38"},
+   {"31","Ga","Gallium","গ্যালিয়াম","69.723"},{"32","Ge","Germanium","জার্মেনিয়াম","72.630"},{"33","As","Arsenic","আর্সেনিক","74.922"},
+   {"34","Se","Selenium","সেলেনিয়াম","78.971"},{"35","Br","Bromine","ব্রোমিন","79.904"},{"36","Kr","Krypton","ক্রিপ্টন","83.798"},
+   {"47","Ag","Silver","সিলভার (রুপা)","107.87"},{"50","Sn","Tin","টিন","118.71"},{"53","I","Iodine","আয়োডিন","126.90"},
+   {"56","Ba","Barium","বেরিয়াম","137.33"},{"79","Au","Gold","গোল্ড (সোনা)","196.97"},{"80","Hg","Mercury","মার্কারি (পারদ)","200.59"},
+   {"82","Pb","Lead","লেড (সিসা)","207.2"},{"92","U","Uranium","ইউরেনিয়াম","238.03"}};
+  void showGpaPeriodic(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🎓 GPA হিসাব",22,NAVY,true));
+    root.addView(tv("SSC/HSC-র নিয়মে: ৮০+ A+ (5.00), ৭০+ A (4.00), ৬০+ A− (3.50), ৫০+ B (3.00), ৪০+ C (2.00), ৩৩+ D (1.00), ৩৩-এর কম F। ৪র্থ বিষয়ে 2.00-এর বেশি পয়েন্টটুকু বোনাস হিসেবে যোগ হয়, GPA সর্বোচ্চ 5.00।",13,MUT,false),lp(-1,-2,10));
+    EditText marks=new EditText(this);marks.setHint("মূল বিষয়গুলোর নম্বর কমা দিয়ে — যেমন: 85, 78, 92, 66, 74, 81");
+    marks.setText(gpaMarks);marks.setBackground(cardBg(cardC(),14));marks.setTextColor(inkC());
+    marks.setHintTextColor(mutC());marks.setTextSize(15);pad(marks,16,12,16,12);
+    root.addView(marks,lp(-1,-2,14));
+    EditText fourth=new EditText(this);fourth.setHint("৪র্থ বিষয়ের নম্বর (না থাকলে খালি রাখো) — যেমন: 88");
+    fourth.setText(gpaFourth);fourth.setBackground(cardBg(cardC(),14));fourth.setTextColor(inkC());
+    fourth.setHintTextColor(mutC());fourth.setTextSize(15);pad(fourth,16,12,16,12);
+    root.addView(fourth,lp(-1,-2,10));
+    TextView result=tv("",15,NAVY,true);root.addView(result,lp(-1,-2,12));
+    Button calc=btn("🧮 GPA হিসাব করো",PURPLE,Color.WHITE);
+    root.addView(calc,lp(-1,dp(52),12));
+    calc.setOnClickListener(v->{
+      gpaMarks=marks.getText().toString();gpaFourth=fourth.getText().toString();
+      try{
+        String[] parts=gpaMarks.replace('।',',').split("[,\\s]+");
+        double sum=0;int n=0;boolean fail=false;StringBuilder lines=new StringBuilder();
+        for(String t:parts){if(t.trim().isEmpty())continue;
+          double m=Double.parseDouble(t.trim());
+          if(m<0||m>100)throw new Exception("range");
+          n++;sum+=gradePoint(m);if(m<33)fail=true;
+          lines.append("• ").append((int)m).append(" → ").append(gradeName(m))
+               .append(" (").append(String.format(Locale.ROOT,"%.2f",gradePoint(m))).append(")\n");}
+        if(n==0){result.setText("আগে মূল বিষয়গুলোর নম্বর লেখো।");return;}
+        double bonus=0;String fLine="";
+        if(!gpaFourth.trim().isEmpty()){
+          double fm=Double.parseDouble(gpaFourth.trim());
+          if(fm<0||fm>100)throw new Exception("range");
+          bonus=Math.max(0,gradePoint(fm)-2);
+          fLine="৪র্থ বিষয়: "+(int)fm+" → "+gradeName(fm)+" (বোনাস +"+String.format(Locale.ROOT,"%.2f",bonus)+")\n";}
+        double gpa=Math.min(5.0,(sum+bonus)/n);
+        result.setText(lines.toString()+fLine+"\n"+(fail?"⚠️ মূল বিষয়ে F আছে — বোর্ডের নিয়মে ফলাফল অকৃতকার্য ধরা হয়, তবু হিসাবটা দেখানো হলো।\n":"")
+          +"🎓 তোমার GPA: "+String.format(Locale.ROOT,"%.2f",gpa)+"  ("+n+"টা মূল বিষয়)");
+      }catch(Exception e){result.setText("নম্বর ঠিকমতো লেখো — প্রতিটা ০ থেকে ১০০-এর মধ্যে, কমা দিয়ে আলাদা করে।");}
+    });
+    root.addView(tv("⚛️ পর্যায় সারণি (দরকারি মৌল)",20,NAVY,true),lp(-1,-2,24));
+    root.addView(tv("নাম, প্রতীক বা পারমাণবিক সংখ্যা দিয়ে খুঁজো। কার্ডে চাপ দিলে তথ্য কপি হবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍  যেমন: Fe, লোহা, 26, Oxygen");
+    search.setText(periodicQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    LinearLayout listBox=col();root.addView(listBox,lp(-1,-2,4));
+    Runnable render=()->{listBox.removeAllViews();int shown=0;
+      String q=periodicQuery.trim().toLowerCase(Locale.ROOT);
+      for(String[] e:ELEMENTS){
+        String hay=(e[0]+" "+e[1]+" "+e[2]+" "+e[3]).toLowerCase(Locale.ROOT);
+        if(!q.isEmpty()&&!hay.contains(q))continue;shown++;
+        LinearLayout card=row();card.setBackground(cardBg(cardC(),16));pad(card,16,12,16,12);
+        TextView sym=tv(e[1],22,PURPLE,true);sym.setMinWidth(dp(64));card.addView(sym);
+        LinearLayout info=col();card.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+        info.addView(tv(e[2]+"  •  "+e[3],15,NAVY,true));
+        info.addView(tv("পারমাণবিক সংখ্যা "+e[0]+"  •  পারমাণবিক ভর "+e[4],12,MUT,false),lp(-1,-2,3));
+        listBox.addView(card,lp(-1,-2,8));
+        card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cm.setPrimaryClip(ClipData.newPlainText("element",e[1]+" — "+e[2]+" ("+e[3]+"), পারমাণবিক সংখ্যা "+e[0]+", ভর "+e[4]));toast("মৌলের তথ্য কপি হয়েছে ✓");});}
+      if(shown==0)listBox.addView(tv("কিছু পাওয়া যায়নি — অন্য নামে খুঁজে দেখো।",14,MUT,false),lp(-1,-2,10));};
+    render.run();
+    search.addTextChangedListener(new TextWatcher(){
+      public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){periodicQuery=a.toString();render.run();}
+      public void afterTextChanged(Editable a){}});
+    setContentView(sv);
+  }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v2.4.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v3.5.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -1597,7 +2243,17 @@ public class MainActivity extends Activity {
         +"• ⚡ দ্রুত নোট: হোম থেকে শিরোনাম+লেখা দিলেই সেভ; নোট খুললে 🔗 সম্পর্কিত নোট (একই টপিক/বিষয়/tag) আর তৈরি/বদল/পড়ার তারিখ দেখায়\n"
         +"• 📥 .txt/.md লেখা ফাইল থেকে নোট আনা যায়; 📤 সব নোট এক লেখা ফাইলে পাঠানো যায়; 📊 হিসাব থেকে সাপ্তাহিক report পাঠানো যায়\n"
         +"• 🗄️ Archive: পুরোনো নোট আলাদা রাখা যায়, হোম পরিষ্কার থাকে; 📖 পড়ার মোড: কাগজের রঙে বড় লেখা, screen জেগে থাকে\n"
+        +"• 🧠 মুখস্থ পরীক্ষা: নোট খুলে নোট না দেখে মনে করে লিখলে মূল শব্দ মিলিয়ে score ও বাদ-পড়া শব্দ দেখায় (সেরা score মনে থাকে)\n"
+        +"• 📅 পড়ার ক্যালেন্ডার: শেষ ৩৫ দিনের পড়া রঙে দেখা যায়; 🔔 প্রতিদিন একই সময়ে পড়ার reminder চালু করা যায়\n"
+        +"• 🎨 রঙের label: নোটে লাল/কমলা/সবুজ/নীল/বেগুনি label দিয়ে হোমে রং অনুযায়ী filter করা যায় (কার্ডে চেপে ধরে বা নোট খুলে label দাও)\n"
         +"• নোট কার্ডে চেপে ধরে রাখলে (long-press) Pin/প্রিয়/বদলাও/কপি/Trash — দ্রুত কাজ করা যায়; নোট সেভ এখন সুরক্ষিত (হঠাৎ ফোন বন্ধ হলেও আগের কপি থেকে ফিরে আসে)\n\n"
+        +"• 📕 PDF থেকে নোট: PDF ফাইল বেছে নিলেই প্রতিটা পৃষ্ঠা নোটের পৃষ্ঠা হয়ে যায় (একবারে সর্বোচ্চ ৩০ পৃষ্ঠা); zoom/edit/লেখা-স্পষ্ট সব চলবে\n"
+        +"• 🧮 সূত্রের খাতা: HSC গণিত/পদার্থ/রসায়ন/ICT-র সূত্র এক জায়গায় — খোঁজা, কপি আর নোটে সেভ করা যায়; সঙ্গে একক রূপান্তর (km/m, kg/lb, °C/°F…)\n"
+        +"• 📝 মক পরীক্ষা: নিজের নোট থেকে প্রশ্ন, সময় ধরে (২৫/৬০/১২০/১৮০ মিনিট) খাতায় লেখার অনুশীলন, শেষে কয়টা শেষ হলো হিসাব থাকে; সঙ্গে 🧮 বৈজ্ঞানিক ক্যালকুলেটর (sin/cos/tan ডিগ্রিতে, log, sqrt, pi…)\n"
+        +"• 🗓️ ক্লাস রুটিন ও হোমওয়ার্ক: সপ্তাহের রুটিন দিন অনুযায়ী সাজানো (আজকের দিন আলাদা রঙে), হোমওয়ার্ক জমার তারিখসহ — মেয়াদ পেরোলে লাল দেখায়\n"
+        +"• 🔤 English শব্দভাণ্ডার: HSC-র দরকারি শব্দের বাংলা অর্থ, synonym/antonym ও উদাহরণ — খোঁজা, কপি, নোটে সেভ আর এলোমেলো শব্দে নিজেকে যাচাই করা যায়\n"
+        +"• 🎓 GPA হিসাব: মূল বিষয়ের নম্বর কমা দিয়ে লিখলেই SSC/HSC নিয়মে GPA (৪র্থ বিষয়ের বোনাসসহ); সঙ্গে ⚛️ পর্যায় সারণি — মৌল খুঁজে তথ্য কপি করা যায়\n"
+        +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
         +"• শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই\n"
         +"• ফ্রি cloud-এ জায়গা সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)\n"
@@ -1645,7 +2301,7 @@ public class MainActivity extends Activity {
       toast("লেখা বের হলে কপি করে ফিরে এসে ‘কপি করা লেখা নোটে বসাও’ চাপ দাও");
     }catch(Exception e){toast("পাঠানো গেল না");}
   }
-  // ---------- v2.5.0: daily goal, badges, subject progress ----------
+  // ---------- v2.6.0: daily goal, badges, subject progress ----------
   int dailyGoal(){return Math.max(1,prefs().getInt("dailyGoal",5));}
   int todayPoints(){try{JSONObject act=new JSONObject(prefs().getString("activity","{}"));
       JSONObject d=act.optJSONObject(dayKey(System.currentTimeMillis()));if(d==null)return 0;
@@ -2090,6 +2746,204 @@ public class MainActivity extends Activity {
     Button focus=btn("⏱️ Focus timer দিয়ে পড়া শুরু করো",PURPLE,Color.WHITE);
     root.addView(focus,lp(-1,dp(52),16));focus.setOnClickListener(v->showFocus());
     setContentView(sv);}
+
+  // ---------- v3.4.0 local: class routine + homework diary ----------
+  static final String[] DAYS_BN={"শনিবার","রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার"};
+  int routineDay=-1;
+  int todayIdx(){int d=Calendar.getInstance().get(Calendar.DAY_OF_WEEK); // Sun=1..Sat=7
+    return d==7?0:d; } // Sat=0,Sun=1,...,Fri=6
+  JSONArray prefArr(String k){try{return new JSONArray(prefs().getString(k,"[]"));}catch(Exception e){return new JSONArray();}}
+  void savePrefArr(String k,JSONArray a){prefs().edit().putString(k,a.toString()).apply();}
+  int homeworkPending(){int n=0;JSONArray a=prefArr("homeworkItems");
+    for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&!o.optBoolean("done"))n++;}return n;}
+  EditText inputField(String hint){EditText e=new EditText(this);e.setHint(hint);
+    e.setBackground(cardBg(cardC(),14));e.setTextColor(inkC());e.setHintTextColor(mutC());
+    e.setTextSize(15);pad(e,16,12,16,12);return e;}
+  void showRoutineHomework(){
+    if(routineDay<0)routineDay=todayIdx();
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🗓️ রুটিন ও হোমওয়ার্ক",22,NAVY,true));
+    // ---- homework ----
+    JSONArray hw=prefArr("homeworkItems");
+    List<JSONObject> hwList=new ArrayList<>();
+    for(int i=0;i<hw.length();i++){JSONObject o=hw.optJSONObject(i);if(o!=null)hwList.add(o);}
+    Collections.sort(hwList,(a,b)->{int c=Boolean.compare(a.optBoolean("done"),b.optBoolean("done"));
+      return c!=0?c:Long.compare(a.optLong("due"),b.optLong("due"));});
+    root.addView(tv("📌 হোমওয়ার্ক ("+homeworkPending()+"টা বাকি)",18,NAVY,true),lp(-1,-2,18));
+    long dayMs=86400000L; long todayStart=System.currentTimeMillis()/dayMs*dayMs;
+    if(hwList.isEmpty())root.addView(tv("হোমওয়ার্ক নেই। নিচে কাজ আর বিষয় লিখে জমার দিন বেছে যোগ করো।",13,MUT,false),lp(-1,-2,8));
+    for(JSONObject o:hwList){final JSONObject fo=o;
+      boolean done=o.optBoolean("done"); long due=o.optLong("due");
+      boolean over=!done&&due<todayStart; boolean dueToday=!done&&due>=todayStart&&due<todayStart+dayMs;
+      LinearLayout r=row();r.setBackground(cardBg(cardC(),14));pad(r,14,12,14,12);root.addView(r,lp(-1,-2,8));
+      TextView check=tv(done?"✅":"⬜",20,NAVY,false);r.addView(check);
+      LinearLayout tx=col();r.addView(tx,new LinearLayout.LayoutParams(0,-2,1));
+      TextView label=tv("  "+o.optString("text"),15,done?MUT:NAVY,!done);
+      if(done)label.setPaintFlags(label.getPaintFlags()|Paint.STRIKE_THRU_TEXT_FLAG);
+      tx.addView(label);
+      String dueTxt=done?"হয়ে গেছে":over?"⚠️ মেয়াদ পেরিয়েছে ("+new SimpleDateFormat("d MMM",Locale.ENGLISH).format(new Date(due))+")"
+        :dueToday?"⏰ আজই জমা দিতে হবে":"জমা: "+new SimpleDateFormat("d MMM yyyy",Locale.ENGLISH).format(new Date(due));
+      tx.addView(tv("  "+o.optString("subject")+"  •  "+dueTxt,12,over||dueToday?0xFFDC2626:MUT,over||dueToday));
+      TextView del=tv("🗑️",17,NAVY,false);del.setMinWidth(dp(44));del.setMinHeight(dp(44));del.setGravity(Gravity.CENTER);r.addView(del);
+      r.setOnClickListener(v->{try{fo.put("done",!fo.optBoolean("done"));savePrefArr("homeworkItems",hw);
+        if(fo.optBoolean("done"))logActivity("task");showRoutineHomework();}catch(Exception e){}});
+      del.setOnClickListener(v->{JSONArray n=new JSONArray();
+        for(int j=0;j<hw.length();j++){JSONObject x=hw.optJSONObject(j);if(x!=null&&x!=fo)n.put(x);}
+        savePrefArr("homeworkItems",n);showRoutineHomework();});}
+    EditText hwText=inputField("হোমওয়ার্ক — যেমন: গণিত অধ্যায় ৫-এর অঙ্ক ১–১০");
+    root.addView(hwText,lp(-1,-2,14));
+    EditText hwSubj=inputField("বিষয় — যেমন: উচ্চতর গণিত");
+    root.addView(hwSubj,lp(-1,-2,10));
+    LinearLayout dueRow=row();root.addView(dueRow,lp(-1,-2,10));
+    String[] dueNames={"আজ জমা","কাল জমা","৩ দিন পর","৭ দিন পর"};int[] dueDays={0,1,3,7};
+    for(int i=0;i<dueNames.length;i++){final int dd=dueDays[i];
+      Button b=btn(dueNames[i],i==1?PURPLE:Color.WHITE,i==1?Color.WHITE:NAVY);b.setTextSize(13);
+      dueRow.addView(b,new LinearLayout.LayoutParams(0,-2,1));
+      if(i<dueNames.length-1){View g=new View(this);dueRow.addView(g,new LinearLayout.LayoutParams(dp(8),1));}
+      b.setOnClickListener(v->{String t=hwText.getText().toString().trim();
+        if(t.isEmpty()){toast("হোমওয়ার্কটা লেখো");return;}
+        try{JSONObject o=new JSONObject();o.put("text",t);
+          String sj=hwSubj.getText().toString().trim();o.put("subject",sj.isEmpty()?"সাধারণ":sj);
+          Calendar c=Calendar.getInstance();c.add(Calendar.DAY_OF_YEAR,dd);
+          c.set(Calendar.HOUR_OF_DAY,9);c.set(Calendar.MINUTE,0);c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);
+          o.put("due",c.getTimeInMillis());o.put("done",false);hw.put(o);
+          savePrefArr("homeworkItems",hw);toast("হোমওয়ার্ক যোগ হয়েছে 📌");showRoutineHomework();
+        }catch(Exception e){}});}
+    // ---- routine ----
+    root.addView(tv("🗓️ ক্লাস রুটিন",18,NAVY,true),lp(-1,-2,26));
+    root.addView(tv("আজ "+DAYS_BN[todayIdx()]+" — আজকের ক্লাস আলাদা রঙে দেখাচ্ছে।",13,MUT,false),lp(-1,-2,8));
+    JSONArray rt=prefArr("routineItems");
+    for(int d=0;d<7;d++){
+      List<JSONObject> dayItems=new ArrayList<>();
+      for(int i=0;i<rt.length();i++){JSONObject o=rt.optJSONObject(i);if(o!=null&&o.optInt("day",-1)==d)dayItems.add(o);}
+      Collections.sort(dayItems,(a,b)->a.optString("time").compareTo(b.optString("time")));
+      LinearLayout card=col();
+      card.setBackground(d==todayIdx()?grad(PURPLE,BLUE,16):cardBg(cardC(),16));pad(card,16,12,16,12);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(DAYS_BN[d]+(d==todayIdx()?"  •  আজ":""),16,d==todayIdx()?Color.WHITE:NAVY,true));
+      if(dayItems.isEmpty())card.addView(tv("ক্লাস নেই",13,d==todayIdx()?0xFFDDD6FE:MUT,false),lp(-1,-2,4));
+      for(JSONObject o:dayItems){final JSONObject fo=o;
+        LinearLayout r=row();card.addView(r,lp(-1,-2,6));
+        r.addView(tv("🕐 "+o.optString("time")+"  ",14,d==todayIdx()?Color.WHITE:PURPLE,true));
+        r.addView(tv(o.optString("subject"),15,d==todayIdx()?Color.WHITE:NAVY,false),new LinearLayout.LayoutParams(0,-2,1));
+        TextView del=tv("🗑️",16,NAVY,false);del.setMinWidth(dp(44));del.setMinHeight(dp(44));del.setGravity(Gravity.CENTER);r.addView(del);
+        del.setOnClickListener(v->{JSONArray n=new JSONArray();
+          for(int j=0;j<rt.length();j++){JSONObject x=rt.optJSONObject(j);if(x!=null&&x!=fo)n.put(x);}
+          savePrefArr("routineItems",n);showRoutineHomework();});}}
+    root.addView(tv("＋ রুটিনে ক্লাস যোগ করো",16,NAVY,true),lp(-1,-2,22));
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,8,0,4);hs.addView(chips);root.addView(hs);
+    for(int d=0;d<7;d++){final int dd=d;
+      TextView c=tv(DAYS_BN[d],13,routineDay==d?Color.WHITE:NAVY,true);
+      c.setBackground(routineDay==d?grad(PURPLE,BLUE,20):cardBg(cardC(),20));pad(c,16,9,16,9);
+      c.setMinHeight(dp(44));c.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(c,cp);
+      c.setOnClickListener(v->{routineDay=dd;showRoutineHomework();});}
+    LinearLayout addRow=row();root.addView(addRow,lp(-1,-2,12));
+    EditText timeIn=inputField("সময় 10:00");addRow.addView(timeIn,new LinearLayout.LayoutParams(0,-2,1));
+    View ag=new View(this);addRow.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+    EditText subjIn=inputField("বিষয় / ক্লাস");addRow.addView(subjIn,new LinearLayout.LayoutParams(0,-2,2));
+    Button add=btn("＋ যোগ করো ("+DAYS_BN[routineDay]+")",PURPLE,Color.WHITE);
+    root.addView(add,lp(-1,dp(52),12));
+    add.setOnClickListener(v->{String tm=timeIn.getText().toString().trim(),sj=subjIn.getText().toString().trim();
+      if(sj.isEmpty()){toast("বিষয়/ক্লাসের নাম লেখো");return;}
+      try{JSONObject o=new JSONObject();o.put("day",routineDay);
+        o.put("time",tm.isEmpty()?"—":tm);o.put("subject",sj);rt.put(o);
+        savePrefArr("routineItems",rt);toast("রুটিনে যোগ হয়েছে 🗓️");showRoutineHomework();
+      }catch(Exception e){}});
+    setContentView(sv);
+  }
+
+  // ---------- v3.5.0: English vocabulary trainer ----------
+  static final String[][] VOCAB={
+   {"Abundant","প্রচুর","plentiful","scarce","Bangladesh has abundant rainfall."},
+   {"Accurate","সঠিক / নির্ভুল","exact","wrong","The answer is accurate."},
+   {"Achieve","অর্জন করা","attain","fail","You can achieve your goal."},
+   {"Benefit","উপকার / সুবিধা","advantage","harm","Reading has many benefits."},
+   {"Challenge","চ্যালেঞ্জ / কঠিন কাজ","difficulty","ease","Every challenge teaches us."},
+   {"Contribute","অবদান রাখা","give / help","take","Students contribute to society."},
+   {"Crucial","অত্যন্ত গুরুত্বপূর্ণ","vital","unimportant","Time is crucial in exams."},
+   {"Develop","উন্নত করা / গড়ে ওঠা","improve","decline","Develop a reading habit."},
+   {"Efficient","দক্ষ / কার্যকর","effective","wasteful","Use time efficiently."},
+   {"Essential","অপরিহার্য","necessary","optional","Water is essential for life."},
+   {"Expand","বিস্তৃত করা","extend","reduce","Expand your vocabulary daily."},
+   {"Familiar","পরিচিত","known","strange","This word is familiar to me."},
+   {"Generate","তৈরি করা","produce","destroy","Solar panels generate electricity."},
+   {"Gradual","ধীরে ধীরে","slow / steady","sudden","Gradual progress is real progress."},
+   {"Harmful","ক্ষতিকর","damaging","helpful","Smoking is harmful."},
+   {"Improve","উন্নতি করা","better","worsen","Practice improves writing."},
+   {"Increase","বৃদ্ধি পাওয়া","rise","decrease","Prices increase every year."},
+   {"Knowledge","জ্ঞান","learning","ignorance","Knowledge is power."},
+   {"Maintain","বজায় রাখা","keep","neglect","Maintain a regular routine."},
+   {"Necessary","প্রয়োজনীয়","needed","unnecessary","Sleep is necessary."},
+   {"Observe","লক্ষ্য করা","notice","ignore","Observe the question carefully."},
+   {"Obtain","পাওয়া / অর্জন করা","get","lose","Obtain good marks by practice."},
+   {"Opportunity","সুযোগ","chance","—","Grab every opportunity."},
+   {"Prevent","প্রতিরোধ করা","stop","allow","Exercise prevents disease."},
+   {"Primary","প্রধান / প্রাথমিক","main","secondary","Education is a primary need."},
+   {"Reduce","কমানো","lessen","increase","Reduce screen time."},
+   {"Regular","নিয়মিত","routine","irregular","Regular revision helps memory."},
+   {"Require","প্রয়োজন হওয়া","need","—","Success requires patience."},
+   {"Significant","গুরুত্বপূর্ণ","important","minor","A significant improvement."},
+   {"Similar","একই রকম","alike","different","These two words are similar."},
+   {"Solution","সমাধান","answer","problem","Find a solution calmly."},
+   {"Sufficient","যথেষ্ট","enough","insufficient","Sufficient sleep is needed."},
+   {"Support","সমর্থন / সাহায্য","help","oppose","Family support matters."},
+   {"Various","বিভিন্ন","different","same","Various subjects, one goal."},
+   {"Victory","জয়","win","defeat","Victory comes after effort."},
+   {"Wisdom","প্রজ্ঞা","knowledge","folly","Wisdom grows with reading."}};
+  String vocabQuery="";
+  void showVocab(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🔤 English শব্দভাণ্ডার",22,NAVY,true));
+    root.addView(tv("HSC-তে বারবার আসা "+VOCAB.length+"টা শব্দ — বাংলা অর্থ, synonym, antonym ও উদাহরণ। চাপ দিলে কপি, নোটে সেভও করা যায়।",13,MUT,false),lp(-1,-2,12));
+    Button random=btn("🎲 এলোমেলো শব্দ — নিজেকে যাচাই করো",PURPLE,Color.WHITE);
+    root.addView(random,lp(-1,dp(52),14));
+    random.setOnClickListener(v->{String[] w=VOCAB[new Random().nextInt(VOCAB.length)];
+      new AlertDialog.Builder(this).setTitle("🔤 "+w[0])
+        .setMessage("অর্থটা মনে করে বলো, তারপর দেখো।")
+        .setPositiveButton("অর্থ দেখো",(d,x)->new AlertDialog.Builder(this).setTitle(w[0]+" — "+w[1])
+          .setMessage("Synonym: "+w[2]+"\nAntonym: "+w[3]+"\n\nউদাহরণ: "+w[4])
+          .setPositiveButton("ঠিক আছে",null).show())
+        .setNegativeButton("পরে",null).show();});
+    EditText search=inputField("শব্দ বা অর্থ খোঁজো — যেমন: crucial / গুরুত্বপূর্ণ");
+    search.setText(vocabQuery);root.addView(search,lp(-1,-2,14));
+    LinearLayout listBox=col();root.addView(listBox);
+    Runnable render=()->{listBox.removeAllViews();String q=vocabQuery.trim().toLowerCase(Locale.ENGLISH);int shown=0;
+      for(String[] w:VOCAB){String hay=(w[0]+" "+w[1]+" "+w[2]+" "+w[3]).toLowerCase(Locale.ENGLISH);
+        if(!q.isEmpty()&&!hay.contains(q))continue;shown++;
+        LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,12,16,12);
+        listBox.addView(card,lp(-1,-2,10));
+        card.addView(tv(w[0]+"  —  "+w[1],17,NAVY,true));
+        card.addView(tv("Synonym: "+w[2]+"   •   Antonym: "+w[3],13,PURPLE,false),lp(-1,-2,5));
+        card.addView(tv(w[4],13,MUT,false),lp(-1,-2,4));
+        LinearLayout br=row();card.addView(br,lp(-1,-2,10));
+        Button copy=btn("📋 কপি",Color.WHITE,NAVY);copy.setTextSize(13);br.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+        View g=new View(this);br.addView(g,new LinearLayout.LayoutParams(dp(8),1));
+        Button saveB=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);saveB.setTextSize(13);br.addView(saveB,new LinearLayout.LayoutParams(0,-2,1));
+        String txt=w[0]+" — "+w[1]+"\nSynonym: "+w[2]+"\nAntonym: "+w[3]+"\nExample: "+w[4];
+        copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+          cm.setPrimaryClip(ClipData.newPlainText("vocab",txt));toast("কপি হয়েছে 📋");});
+        saveB.setOnClickListener(v->{try{JSONObject o=new JSONObject();o.put("id",System.currentTimeMillis());
+          o.put("book","English");o.put("subject","Vocabulary");o.put("topic","শব্দভাণ্ডার");
+          o.put("title",w[0]+" — "+w[1]);o.put("body",txt);o.put("tags","vocabulary,english");
+          o.put("ts",System.currentTimeMillis());o.put("createdAt",System.currentTimeMillis());
+          notes.put(o);save();toast("নোটে সেভ হয়েছে 🔤");}catch(Exception e){toast("সেভ হয়নি");}});}
+      if(shown==0)listBox.addView(tv("কোনো শব্দ মিলল না। অন্য শব্দ লিখে খোঁজো।",14,MUT,false),lp(-1,-2,16));};
+    search.addTextChangedListener(new TextWatcher(){
+      public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){vocabQuery=a.toString();render.run();}
+      public void afterTextChanged(Editable a){}});
+    render.run();setContentView(sv);
+  }
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
