@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
 <title>নোটখাতা — শেয়ার করা নোট</title>
 <meta name="description" content="নোটখাতা অ্যাপ থেকে শেয়ার করা পড়াশোনার নোট">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700;800&display=swap" rel="stylesheet">
@@ -11,10 +11,24 @@
 .crumb{color:#7c3aed;font-weight:700;font-size:14px}
 h2{margin:8px 0 4px;font-size:24px}
 .body{white-space:pre-wrap;line-height:1.8;font-size:16px;color:#334155;margin-top:14px}
-img{width:100%;border-radius:14px;margin-top:14px}
+img.note{width:100%;border-radius:14px;margin-top:14px;cursor:zoom-in}
+#fs{position:fixed;inset:0;background:#111827;z-index:50;display:none;overflow:hidden;touch-action:none}
+#fs.open{display:block}
+#fsImg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+#fsImg.enh{filter:grayscale(1) contrast(1.7) brightness(1.08)}
+#draw{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.bar{position:absolute;left:0;right:0;display:flex;gap:8px;padding:10px;z-index:2;flex-wrap:wrap}
+.bar.top{top:0;background:rgba(17,24,39,.85);color:#fff;align-items:center}
+.bar.bot{bottom:0;background:rgba(17,24,39,.9);overflow-x:auto;flex-wrap:nowrap}
+.bar button{background:#1f2937;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:700 14px 'Noto Sans Bengali';white-space:nowrap}
+.bar button.on{background:#7c3aed}
+.hint{color:#cbd5e1;font-size:12px}
 .foot{color:#e0e7ff;text-align:center;font-size:13px;margin-top:18px;line-height:1.7}
 .err{text-align:center;color:#64748b;padding:30px 10px}
-</style></head><body><div class="wrap">
+</style></head><body>
+<div id="fs"><div class="bar top"><button id="close">✕</button><b id="fsTitle">নোট</b><span class="hint">দুই আঙুলে zoom • টেনে সরাও • দুইবার চাপে বড়</span><span id="pct"></span></div>
+<img id="fsImg" alt="নোটের ছবি"><canvas id="draw"></canvas>
+<div class="bar bot"><button id="enh">✨ লেখা স্পষ্ট</button><button id="pen">🖊️ আঁকো</button><button id="col">🎨 রং</button><button id="undo">⌫ আঁকা মুছো</button><button id="zin">🔍＋</button><button id="zout">🔍－</button><button id="dl">⬇️ Download</button></div></div><div class="wrap">
 <div class="brand"><h1>📓 নোটখাতা</h1><p>বই › বিষয় › টপিক — সব নোট সাজানো</p></div>
 <div class="card" id="card"><div class="err">নোট আনা হচ্ছে…</div></div>
 <div class="foot">এই নোটটা নোটখাতা অ্যাপ থেকে শেয়ার করা হয়েছে।<br>অ্যাপে কোড দিয়েও নোটটা নিজের খাতায় আনা যাবে।</div>
@@ -33,8 +47,51 @@ async function topic(c){const b=await crypto.subtle.digest('SHA-256',new TextEnc
   document.title=d.title+' — নোটখাতা';
   card.innerHTML='<div class="crumb">📖 '+esc(d.book)+' › '+esc(d.subject)+' › '+esc(d.topic)+'</div>'
    +'<h2>'+esc(d.title)+'</h2>'
-   +(d.img?'<img src="'+d.img+'" alt="নোটের ছবি">':'')
+   +(d.img?'<img class="note" id="noteImg" src="'+d.img+'" alt="নোটের ছবি"><div style="text-align:center;color:#7c3aed;font-weight:700;margin-top:8px">🔍 ছবিতে চাপ দাও — বড় করে পড়া, zoom, লেখা স্পষ্ট, আঁকা যাবে</div>':'')
    +(d.body?'<div class="body">'+esc(d.body)+'</div>':'');
  }catch(e){card.innerHTML='<div class="err">😕 এই লিংকে নোট পাওয়া গেল না।<br>লিংকটা ঠিক আছে কিনা দেখো।</div>';}
 })();
+
+// fullscreen PDF-like viewer
+let scale=1,base=1,tx=0,ty=0,pointers=new Map(),lastDist=0,drawing=false,penOn=false,strokes=[],cur=null;
+const fs=document.getElementById('fs'),fi=document.getElementById('fsImg'),dc=document.getElementById('draw'),dctx=dc.getContext('2d');
+const cols=['#111827','#dc2626','#2563eb','#059669','#f59e0b','#7c3aed'];let ci=0;
+function apply(){const t=`translate(${tx}px,${ty}px) scale(${scale})`;fi.style.transform=t;dc.style.transform=t;
+ document.getElementById('pct').textContent=Math.round(scale/base*100)+'%';}
+function fit(){base=Math.min(innerWidth/fi.naturalWidth,innerHeight/fi.naturalHeight);scale=base;
+ tx=(innerWidth-fi.naturalWidth*scale)/2;ty=(innerHeight-fi.naturalHeight*scale)/2;apply();}
+function redraw(){dctx.clearRect(0,0,dc.width,dc.height);dctx.lineCap=dctx.lineJoin='round';
+ for(const st of strokes.concat(cur?[cur]:[])){dctx.strokeStyle=st.c;dctx.lineWidth=st.w;dctx.beginPath();
+  st.pts.forEach((p,i)=>i?dctx.lineTo(p[0],p[1]):dctx.moveTo(p[0],p[1]));dctx.stroke();}}
+document.addEventListener('click',e=>{if(e.target.id==='noteImg'){fi.src=e.target.src;
+ document.getElementById('fsTitle').textContent=document.title;fs.classList.add('open');
+ fi.onload=()=>{dc.width=fi.naturalWidth;dc.height=fi.naturalHeight;strokes=[];redraw();fit();};
+ if(fi.complete&&fi.naturalWidth)fi.onload();}});
+document.getElementById('close').onclick=()=>fs.classList.remove('open');
+document.getElementById('enh').onclick=e=>{fi.classList.toggle('enh');e.target.classList.toggle('on');};
+document.getElementById('pen').onclick=e=>{penOn=!penOn;e.target.classList.toggle('on',penOn);};
+document.getElementById('col').onclick=()=>{ci=(ci+1)%cols.length;penOn=true;document.getElementById('pen').classList.add('on');};
+document.getElementById('undo').onclick=()=>{strokes.pop();redraw();};
+function zoomAt(f,cx,cy){const ns=Math.max(base*.8,Math.min(base*14,scale*f));const k=ns/scale;
+ tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;scale=ns;apply();}
+document.getElementById('zin').onclick=()=>zoomAt(1.6,innerWidth/2,innerHeight/2);
+document.getElementById('zout').onclick=()=>zoomAt(.625,innerWidth/2,innerHeight/2);
+document.getElementById('dl').onclick=()=>{const c=document.createElement('canvas');c.width=fi.naturalWidth;c.height=fi.naturalHeight;
+ const x=c.getContext('2d');if(fi.classList.contains('enh'))x.filter='grayscale(1) contrast(1.7) brightness(1.08)';
+ x.drawImage(fi,0,0);x.filter='none';x.drawImage(dc,0,0);
+ const a=document.createElement('a');a.download='notekhata-note.jpg';a.href=c.toDataURL('image/jpeg',.9);a.click();};
+fs.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:.87,e.clientX,e.clientY);},{passive:false});
+let lastTap=0;
+fs.addEventListener('pointerdown',e=>{if(e.target.closest('.bar'))return;fs.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ const now=Date.now();if(now-lastTap<300&&pointers.size===1)zoomAt(scale>base*1.4?base/scale:3,e.clientX,e.clientY);lastTap=now;
+ if(penOn&&pointers.size===1){drawing=true;cur={c:cols[ci],w:Math.max(3,fi.naturalWidth/200),pts:[[(e.clientX-tx)/scale,(e.clientY-ty)/scale]]};}});
+fs.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;
+ const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(drawing&&cur){cur.pts.push([(e.clientX-tx)/scale,(e.clientY-ty)/scale]);redraw();return;}
+ if(pointers.size===2){const p=[...pointers.values()];const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
+  if(lastDist)zoomAt(d/lastDist,(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2);lastDist=d;}
+ else if(pointers.size===1){tx+=e.clientX-prev[0];ty+=e.clientY-prev[1];apply();}});
+const end=e=>{pointers.delete(e.pointerId);lastDist=0;if(drawing&&cur){strokes.push(cur);cur=null;drawing=false;redraw();}};
+fs.addEventListener('pointerup',end);fs.addEventListener('pointercancel',end);
 </script></body></html>

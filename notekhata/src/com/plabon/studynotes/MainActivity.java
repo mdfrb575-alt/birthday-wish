@@ -6,6 +6,7 @@ import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
+import android.media.ExifInterface;
 import android.text.*;
 import android.util.Base64;
 import android.view.*;
@@ -25,6 +26,7 @@ public class MainActivity extends Activity {
   Bitmap pendingBmp=null; boolean pendingDirty=false;
   EditText fBook,fSubject,fTopic,fTitle,fBody; ImageView fPreview;
   static final int REQ_GALLERY=11, REQ_CAMERA=12;
+  boolean viewerOpen=false, boardNew=false; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct;
 
   int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
   GradientDrawable grad(int a,int b,float r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp((int)r));return g;}
@@ -41,7 +43,7 @@ public class MainActivity extends Activity {
     if(data!=null && data.getQueryParameter("n")!=null){showHome();importCode(data.getQueryParameter("n"));}
     else showHome();
   }
-  @Override public void onBackPressed(){showHome();}
+  @Override public void onBackPressed(){if(viewerOpen){viewerOpen=false;if(viewerNote!=null)showDetail(viewerNote);else showHome();}else showHome();}
 
   // ---------- storage ----------
   File notesFile(){return new File(getFilesDir(),"notes.json");}
@@ -109,6 +111,9 @@ public class MainActivity extends Activity {
     View g3=new View(this);actions.addView(g3,new LinearLayout.LayoutParams(dp(10),1));
     Button drive=btn("☁️ Google Drive",Color.WHITE,NAVY);actions.addView(drive,new LinearLayout.LayoutParams(0,-2,1));
     drive.setOnClickListener(v->showDrive());
+    Button board=btn("🎨 আঁকার বোর্ড — আঙুল দিয়ে লেখো / আঁকো",Color.WHITE,PURPLE);
+    body.addView(board,lp(-1,dp(50),10));
+    board.setOnClickListener(v->showBoard(null));
 
     listBox=col();body.addView(listBox);
     renderList();
@@ -179,12 +184,24 @@ public class MainActivity extends Activity {
     root.addView(tv("📷 ছবি / স্ক্যান যোগ করো",13,PURPLE,true),lp(-1,-2,18));
     LinearLayout pr=row();root.addView(pr,lp(-1,-2,8));
     Button cam=btn("📸 ছবি তোলো",Color.WHITE,NAVY);pr.addView(cam,new LinearLayout.LayoutParams(0,-2,1));
-    cam.setOnClickListener(v->{Intent i=new Intent(MediaStore.ACTION_IMAGE_CAPTURE);try{startActivityForResult(i,REQ_CAMERA);}catch(Exception e){toast("ক্যামেরা খোলা গেল না");}});
+    cam.setOnClickListener(v->{Intent i=new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+      try{File cf=new File(getFilesDir(),"camera_tmp.jpg");if(cf.exists())cf.delete();cf.createNewFile();
+        Uri uri=Uri.parse("content://com.plabon.studynotes.share/camera_tmp.jpg");
+        i.putExtra(MediaStore.EXTRA_OUTPUT,uri);
+        i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivityForResult(i,REQ_CAMERA);}catch(Exception e){toast("ক্যামেরা খোলা গেল না");}});
     View gg=new View(this);pr.addView(gg,new LinearLayout.LayoutParams(dp(10),1));
     Button gal=btn("🖼️ গ্যালারি থেকে",Color.WHITE,NAVY);pr.addView(gal,new LinearLayout.LayoutParams(0,-2,1));
     gal.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("image/*");startActivityForResult(i,REQ_GALLERY);});
+    Button drawB=btn("🎨 আঁকার বোর্ডে লেখো",Color.WHITE,PURPLE);
+    root.addView(drawB,lp(-1,dp(48),10));
+    drawB.setOnClickListener(v->showBoard(editing));
     fPreview=new ImageView(this);fPreview.setAdjustViewBounds(true);fPreview.setBackground(cardBg(0xFFF1F5F9,14));
     root.addView(fPreview,lp(-1,-2,12));
+    fPreview.setOnClickListener(v->{Bitmap b=pendingBmp;
+      if(b==null&&editing!=null&&!editing.optString("img").isEmpty()){File ff=new File(getFilesDir(),editing.optString("img"));
+        if(ff.exists())b=BitmapFactory.decodeFile(ff.getAbsolutePath());}
+      if(b!=null)showPhotoViewer(editing,b);else toast("আগে ছবি যোগ করো");});
     if(o!=null&&!o.optString("img").isEmpty()){File f=new File(getFilesDir(),o.optString("img"));
       if(f.exists())fPreview.setImageBitmap(BitmapFactory.decodeFile(f.getAbsolutePath()));}
     Button saveB=btn("💾  নোট সেভ করো",PURPLE,Color.WHITE);saveB.setTextSize(16);
@@ -192,11 +209,13 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);
-    if(res!=RESULT_OK||data==null)return;
+    if(res!=RESULT_OK)return; if(data==null&&req!=REQ_CAMERA)return;
     try{Bitmap b=null;
-      if(req==REQ_CAMERA&&data.getExtras()!=null)b=(Bitmap)data.getExtras().get("data");
+      if(req==REQ_CAMERA){File cf=new File(getFilesDir(),"camera_tmp.jpg");
+        if(cf.exists()&&cf.length()>1000){b=decodeSampled(cf,2000);b=applyExif(cf,b);}
+        else if(data.getExtras()!=null)b=(Bitmap)data.getExtras().get("data");}
       else if(req==REQ_GALLERY&&data.getData()!=null)b=MediaStore.Images.Media.getBitmap(getContentResolver(),data.getData());
-      if(b!=null){pendingBmp=scale(b,1200);pendingDirty=true;if(fPreview!=null)fPreview.setImageBitmap(pendingBmp);toast("ছবি যোগ হয়েছে ✓");}
+      if(b!=null){pendingBmp=scale(b,1600);pendingDirty=true;if(fPreview!=null)fPreview.setImageBitmap(pendingBmp);toast("ছবি যোগ হয়েছে ✓");}
     }catch(Exception e){toast("ছবি নেওয়া গেল না");}
   }
   Bitmap scale(Bitmap b,int max){int w=b.getWidth(),h=b.getHeight();if(w<=max&&h<=max)return b;
@@ -212,7 +231,7 @@ public class MainActivity extends Activity {
       o.put("ts",System.currentTimeMillis());o.remove("sample");
       if(pendingDirty&&pendingBmp!=null){String name="img_"+o.optString("id")+".jpg";
         FileOutputStream out=new FileOutputStream(new File(getFilesDir(),name));
-        pendingBmp.compress(Bitmap.CompressFormat.JPEG,72,out);out.close();o.put("img",name);}
+        pendingBmp.compress(Bitmap.CompressFormat.JPEG,82,out);out.close();o.put("img",name);}
       save();toast("নোট সেভ হয়েছে ✓");showDetail(o);
     }catch(Exception e){toast("সেভ হয়নি");}
   }
@@ -228,7 +247,10 @@ public class MainActivity extends Activity {
     card.addView(tv(o.optString("title"),22,NAVY,true));
     if(!o.optString("img").isEmpty()){File f=new File(getFilesDir(),o.optString("img"));
       if(f.exists()){ImageView iv=new ImageView(this);iv.setAdjustViewBounds(true);
-        iv.setImageBitmap(BitmapFactory.decodeFile(f.getAbsolutePath()));card.addView(iv,lp(-1,-2,14));}}
+        Bitmap bmp=BitmapFactory.decodeFile(f.getAbsolutePath());iv.setImageBitmap(bmp);card.addView(iv,lp(-1,-2,14));
+        TextView hint=tv("🔍 ছবিতে চাপ দাও — বড় করে পড়া, zoom আর সম্পাদনা করা যাবে",12,PURPLE,true);
+        hint.setGravity(Gravity.CENTER);card.addView(hint,lp(-1,-2,8));
+        iv.setOnClickListener(v->{boardNew=false;showPhotoViewer(o,bmp);});}}
     if(!o.optString("body").isEmpty())card.addView(tv(o.optString("body"),16,0xFF334155,false),lp(-1,-2,14));
     Button share=btn("🔗  শেয়ার লিংক বানাও",PURPLE,Color.WHITE);share.setTextSize(16);
     root.addView(share,lp(-1,dp(54),18));share.setOnClickListener(v->shareLink(o,share));
@@ -251,6 +273,281 @@ public class MainActivity extends Activity {
     notes=n;save();
     if(!o.optString("img").isEmpty())new File(getFilesDir(),o.optString("img")).delete();
     toast("মুছে ফেলা হয়েছে");
+  }
+
+
+  // ---------- PDF-like photo viewer + editor ----------
+  Bitmap decodeSampled(File f,int max){
+    BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;
+    BitmapFactory.decodeFile(f.getAbsolutePath(),o);
+    int sample=1;while(Math.max(o.outWidth,o.outHeight)/sample>max*2)sample*=2;
+    BitmapFactory.Options o2=new BitmapFactory.Options();o2.inSampleSize=sample;
+    return BitmapFactory.decodeFile(f.getAbsolutePath(),o2);
+  }
+  Bitmap applyExif(File f,Bitmap b){try{
+    int ori=new ExifInterface(f.getAbsolutePath()).getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL);
+    Matrix m=new Matrix();
+    if(ori==ExifInterface.ORIENTATION_ROTATE_90)m.postRotate(90);
+    else if(ori==ExifInterface.ORIENTATION_ROTATE_180)m.postRotate(180);
+    else if(ori==ExifInterface.ORIENTATION_ROTATE_270)m.postRotate(270);
+    else return b;
+    return Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),m,true);
+  }catch(Exception e){return b;}}
+
+  class ZoomView extends View{
+    Matrix m=new Matrix(); float baseScale=1, curScale=1;
+    ScaleGestureDetector sgd; GestureDetector gd;
+    float lastX,lastY; boolean dragging=false;
+    boolean cropMode=false, drawMode=false;
+    java.util.List<Path> strokes=new ArrayList<>(); java.util.List<int[]> strokeStyle=new ArrayList<>();
+    Path curPath=null; int penColor=0xFF111827; float penWidth=6f; float cropX1,cropY1,cropX2,cropY2; boolean cropDrag=false;
+    ZoomView(Context c){super(c);setBackgroundColor(0xFF111827);
+      sgd=new ScaleGestureDetector(c,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
+        public boolean onScale(ScaleGestureDetector d){
+          float ns=Math.max(baseScale*0.8f,Math.min(baseScale*14f,curScale*d.getScaleFactor()));
+          float f=ns/curScale;curScale=ns;
+          m.postScale(f,f,d.getFocusX(),d.getFocusY());clamp();invalidate();updatePct();return true;}
+      });
+      gd=new GestureDetector(c,new GestureDetector.SimpleOnGestureListener(){
+        public boolean onDoubleTap(MotionEvent e){
+          float target=curScale>baseScale*1.4f?baseScale:baseScale*3f;
+          float f=target/curScale;curScale=target;
+          m.postScale(f,f,e.getX(),e.getY());clamp();invalidate();updatePct();return true;}
+      });
+    }
+    void setBitmap(){m.reset();curScale=baseScale=1;requestLayout();invalidate();}
+    protected void onSizeChanged(int w,int h,int ow,int oh){super.onSizeChanged(w,h,ow,oh);fit();}
+    void fit(){if(viewerBmp==null||getWidth()==0)return;
+      float sx=(float)getWidth()/viewerBmp.getWidth(), sy=(float)getHeight()/viewerBmp.getHeight();
+      baseScale=Math.min(sx,sy);curScale=baseScale;m.reset();m.postScale(baseScale,baseScale);
+      m.postTranslate((getWidth()-viewerBmp.getWidth()*baseScale)/2f,(getHeight()-viewerBmp.getHeight()*baseScale)/2f);
+      invalidate();updatePct();}
+    void clamp(){if(viewerBmp==null)return;
+      float[] v=new float[9];m.getValues(v);
+      float iw=viewerBmp.getWidth()*curScale, ih=viewerBmp.getHeight()*curScale;
+      float tx=v[Matrix.MTRANS_X], ty=v[Matrix.MTRANS_Y];
+      float ntx=iw<=getWidth()?(getWidth()-iw)/2f:Math.max(getWidth()-iw,Math.min(0,tx));
+      float nty=ih<=getHeight()?(getHeight()-ih)/2f:Math.max(getHeight()-ih,Math.min(0,ty));
+      m.postTranslate(ntx-tx,nty-ty);}
+    protected void onDraw(Canvas cv){super.onDraw(cv);
+      if(viewerBmp!=null){Paint p=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG);
+        // page shadow / PDF feel
+        float[] v=new float[9];m.getValues(v);
+        Paint sh=new Paint();sh.setColor(0x66000000);
+        cv.drawRect(v[2]+6,v[5]+8,v[2]+viewerBmp.getWidth()*curScale+6,v[5]+viewerBmp.getHeight()*curScale+8,sh);
+        cv.drawBitmap(viewerBmp,m,p);}
+      if(!strokes.isEmpty()||curPath!=null){cv.save();cv.concat(m);
+        for(int i=0;i<strokes.size();i++){Paint sp=new Paint(Paint.ANTI_ALIAS_FLAG);
+          sp.setColor(strokeStyle.get(i)[0]);sp.setStrokeWidth(strokeStyle.get(i)[1]/10f);
+          sp.setStyle(Paint.Style.STROKE);sp.setStrokeCap(Paint.Cap.ROUND);sp.setStrokeJoin(Paint.Join.ROUND);
+          cv.drawPath(strokes.get(i),sp);}
+        if(curPath!=null){Paint sp=new Paint(Paint.ANTI_ALIAS_FLAG);sp.setColor(penColor);
+          sp.setStrokeWidth(penWidth);sp.setStyle(Paint.Style.STROKE);
+          sp.setStrokeCap(Paint.Cap.ROUND);sp.setStrokeJoin(Paint.Join.ROUND);cv.drawPath(curPath,sp);}
+        cv.restore();}
+      if(cropMode&&cropDrag){Paint cp=new Paint();cp.setColor(0xFF7C3AED);cp.setStyle(Paint.Style.STROKE);cp.setStrokeWidth(4);
+        cv.drawRect(Math.min(cropX1,cropX2),Math.min(cropY1,cropY2),Math.max(cropX1,cropX2),Math.max(cropY1,cropY2),cp);
+        Paint fill=new Paint();fill.setColor(0x337C3AED);
+        cv.drawRect(Math.min(cropX1,cropX2),Math.min(cropY1,cropY2),Math.max(cropX1,cropX2),Math.max(cropY1,cropY2),fill);}
+    }
+    float[] toBitmap(float x,float y){Matrix inv=new Matrix();m.invert(inv);
+      float[] pts={x,y};inv.mapPoints(pts);return pts;}
+    public boolean onTouchEvent(MotionEvent e){
+      if(drawMode){
+        float[] pt=toBitmap(e.getX(),e.getY());
+        if(e.getAction()==MotionEvent.ACTION_DOWN){curPath=new Path();curPath.moveTo(pt[0],pt[1]);}
+        else if(e.getAction()==MotionEvent.ACTION_MOVE&&curPath!=null)curPath.lineTo(pt[0],pt[1]);
+        else if(e.getAction()==MotionEvent.ACTION_UP&&curPath!=null){
+          strokes.add(curPath);strokeStyle.add(new int[]{penColor,(int)(penWidth*10)});curPath=null;}
+        invalidate();return true;
+      }
+      if(cropMode){
+        if(e.getAction()==MotionEvent.ACTION_DOWN){cropX1=cropX2=e.getX();cropY1=cropY2=e.getY();cropDrag=true;}
+        else if(e.getAction()==MotionEvent.ACTION_MOVE){cropX2=e.getX();cropY2=e.getY();}
+        invalidate();return true;
+      }
+      sgd.onTouchEvent(e);gd.onTouchEvent(e);
+      if(e.getPointerCount()==1){
+        if(e.getAction()==MotionEvent.ACTION_DOWN){lastX=e.getX();lastY=e.getY();dragging=true;}
+        else if(e.getAction()==MotionEvent.ACTION_MOVE&&dragging&&!sgd.isInProgress()){
+          m.postTranslate(e.getX()-lastX,e.getY()-lastY);lastX=e.getX();lastY=e.getY();clamp();invalidate();}
+        else if(e.getAction()==MotionEvent.ACTION_UP)dragging=false;
+      }
+      return true;
+    }
+    RectF cropRectInBitmap(){
+      Matrix inv=new Matrix();if(!m.invert(inv))return null;
+      float[] pts={Math.min(cropX1,cropX2),Math.min(cropY1,cropY2),Math.max(cropX1,cropX2),Math.max(cropY1,cropY2)};
+      inv.mapPoints(pts);
+      return new RectF(Math.max(0,pts[0]),Math.max(0,pts[1]),
+        Math.min(viewerBmp.getWidth(),pts[2]),Math.min(viewerBmp.getHeight(),pts[3]));
+    }
+  }
+  void updatePct(){if(zoomPct!=null&&zoomView!=null&&zoomView.baseScale>0)
+    zoomPct.setText(Math.round(zoomView.curScale/zoomView.baseScale*100)+"%");}
+
+  void showPhotoViewer(JSONObject o,Bitmap bmp){
+    viewerOpen=true;viewerNote=o;viewerBmp=bmp;viewerOrig=bmp;
+    FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(0xFF111827);
+    zoomView=new ZoomView(this);
+    frame.addView(zoomView,new FrameLayout.LayoutParams(-1,-1));
+    // top bar
+    LinearLayout top=row();top.setBackgroundColor(0xCC111827);pad(top,14,10,14,10);
+    TextView close=tv("✕",22,Color.WHITE,true);top.addView(close);
+    close.setOnClickListener(v->onBackPressed());
+    TextView ttl=tv("  "+(o==null?"নোটের ছবি":o.optString("title")),16,Color.WHITE,true);
+    top.addView(ttl,new LinearLayout.LayoutParams(0,-2,1));
+    zoomPct=tv("100%",13,0xFFDDD6FE,true);top.addView(zoomPct);
+    FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-1,-2);tp.gravity=Gravity.TOP;
+    frame.addView(top,tp);
+    // bottom edit bar
+    LinearLayout bottom=col();bottom.setBackgroundColor(0xE6111827);pad(bottom,10,8,10,12);
+    TextView hint=tv("দুই আঙুলে zoom • টেনে সরাও • দুইবার চাপে বড়/ছোট",11,0xFFCBD5E1,false);
+    hint.setGravity(Gravity.CENTER);bottom.addView(hint);
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout tools=row();pad(tools,0,8,0,0);hs.addView(tools);bottom.addView(hs);
+    String[][] defs={{"✨ লেখা স্পষ্ট","enhance"},{"✂️ কাটো","crop"},{"↻ ঘোরাও","rotate"},
+      {"☀️ উজ্জ্বল+","bright"},{"◐ কনট্রাস্ট+","contrast"},
+      {"🖊️ আঁকো","draw"},{"🎨 রং","color"},{"〰️ মোটা/চিকন","width"},{"⌫ আঁকা মুছো","undo"},
+      {"🔍＋","zoomin"},{"🔍－","zoomout"},
+      {"↩️ আগের মতো","reset"},{"💾 সেভ করো","save"}};
+    for(String[] d:defs){Button b=btn(d[0],0xFF1F2937,Color.WHITE);b.setTextSize(13);
+      LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,dp(46));bp.rightMargin=dp(8);
+      tools.addView(b,bp);final String act=d[1];
+      b.setOnClickListener(v->viewerAction(act,b));}
+    FrameLayout.LayoutParams bp2=new FrameLayout.LayoutParams(-1,-2);bp2.gravity=Gravity.BOTTOM;
+    frame.addView(bottom,bp2);
+    setContentView(frame);
+    zoomView.post(()->zoomView.fit());
+  }
+  void refreshViewer(){if(zoomView!=null){zoomView.fit();zoomView.invalidate();}}
+  void viewerAction(String act,Button b){
+    if(act.equals("enhance")){b.setEnabled(false);b.setText("⏳ হচ্ছে…");
+      new Thread(()->{Bitmap r=enhanceWriting(viewerBmp);
+        runOnUiThread(()->{viewerBmp=r;b.setEnabled(true);b.setText("✨ লেখা স্পষ্ট");refreshViewer();
+          toast("লেখা স্পষ্ট হয়েছে — ভালো লাগলে সেভ করো");});}).start();}
+    else if(act.equals("rotate")){Matrix m=new Matrix();m.postRotate(90);
+      viewerBmp=Bitmap.createBitmap(viewerBmp,0,0,viewerBmp.getWidth(),viewerBmp.getHeight(),m,true);refreshViewer();}
+    else if(act.equals("bright")){viewerBmp=adjust(viewerBmp,1.0f,18);refreshViewer();}
+    else if(act.equals("contrast")){viewerBmp=adjust(viewerBmp,1.25f,-18);refreshViewer();}
+    else if(act.equals("reset")){viewerBmp=viewerOrig;zoomView.cropMode=false;refreshViewer();toast("আগের ছবি ফিরেছে");}
+    else if(act.equals("crop")){
+      if(!zoomView.cropMode){zoomView.cropMode=true;zoomView.cropDrag=false;b.setText("✂️ কাটা নিশ্চিত করো");
+        toast("ছবির ওপর আঙুল টেনে যে অংশ রাখবে সেটা বেছে নাও");}
+      else{RectF r=zoomView.cropRectInBitmap();zoomView.cropMode=false;b.setText("✂️ কাটো");
+        if(r!=null&&r.width()>40&&r.height()>40){
+          viewerBmp=Bitmap.createBitmap(viewerBmp,(int)r.left,(int)r.top,(int)r.width(),(int)r.height());
+          refreshViewer();toast("কাটা হয়েছে — সেভ করো");}
+        else toast("আরেকটু বড় অংশ বেছে নাও");}
+    }
+    else if(act.equals("draw")){zoomView.drawMode=!zoomView.drawMode;zoomView.cropMode=false;
+      b.setText(zoomView.drawMode?"🖊️ আঁকা শেষ":"🖊️ আঁকো");
+      toast(zoomView.drawMode?"আঙুল দিয়ে ছবির ওপর লেখো / আঁকো":"আঁকা শেষ — সেভ করো");}
+    else if(act.equals("color")){int[] cols={0xFF111827,0xFFDC2626,0xFF2563EB,0xFF059669,0xFFF59E0B,0xFF7C3AED};
+      int idx=0;for(int i=0;i<cols.length;i++)if(cols[i]==zoomView.penColor)idx=i;
+      zoomView.penColor=cols[(idx+1)%cols.length];zoomView.drawMode=true;toast("কলমের রং বদলেছে");}
+    else if(act.equals("width")){zoomView.penWidth=zoomView.penWidth>=14?3:zoomView.penWidth+4;
+      zoomView.drawMode=true;toast("কলম "+(zoomView.penWidth>=10?"মোটা":"চিকন"));}
+    else if(act.equals("undo")){if(!zoomView.strokes.isEmpty()){
+      zoomView.strokes.remove(zoomView.strokes.size()-1);
+      zoomView.strokeStyle.remove(zoomView.strokeStyle.size()-1);zoomView.invalidate();}}
+    else if(act.equals("zoomin")||act.equals("zoomout")){
+      float f=act.equals("zoomin")?1.6f:0.625f;
+      float ns=Math.max(zoomView.baseScale*0.8f,Math.min(zoomView.baseScale*14f,zoomView.curScale*f));
+      float ff=ns/zoomView.curScale;zoomView.curScale=ns;
+      zoomView.m.postScale(ff,ff,zoomView.getWidth()/2f,zoomView.getHeight()/2f);
+      zoomView.clamp();zoomView.invalidate();updatePct();}
+    else if(act.equals("save"))saveViewerImage();
+  }
+  Bitmap bakeStrokes(){
+    if(zoomView==null||zoomView.strokes.isEmpty())return viewerBmp;
+    Bitmap out=viewerBmp.copy(Bitmap.Config.ARGB_8888,true);
+    Canvas cv=new Canvas(out);
+    for(int i=0;i<zoomView.strokes.size();i++){Paint sp=new Paint(Paint.ANTI_ALIAS_FLAG);
+      sp.setColor(zoomView.strokeStyle.get(i)[0]);sp.setStrokeWidth(zoomView.strokeStyle.get(i)[1]/10f);
+      sp.setStyle(Paint.Style.STROKE);sp.setStrokeCap(Paint.Cap.ROUND);sp.setStrokeJoin(Paint.Join.ROUND);
+      cv.drawPath(zoomView.strokes.get(i),sp);}
+    zoomView.strokes.clear();zoomView.strokeStyle.clear();
+    return out;
+  }
+  void showBoard(JSONObject o){
+    Bitmap b=Bitmap.createBitmap(1200,1600,Bitmap.Config.ARGB_8888);
+    Canvas cv=new Canvas(b);cv.drawColor(Color.WHITE);
+    Paint line=new Paint();line.setColor(0xFFE0E7FF);line.setStrokeWidth(2);
+    for(int y=120;y<1600;y+=64)cv.drawLine(0,y,1200,y,line);
+    Paint margin=new Paint();margin.setColor(0xFFFCA5A5);margin.setStrokeWidth(3);
+    cv.drawLine(90,0,90,1600,margin);
+    boardNew=(o==null);
+    showPhotoViewer(o,b);
+    if(zoomView!=null)zoomView.drawMode=true;
+    toast("আঙুল দিয়ে বোর্ডে লেখো / আঁকো — শেষে সেভ করো");
+  }
+  void saveViewerImage(){
+    try{viewerBmp=bakeStrokes();
+      if(boardNew){
+        JSONObject o=new JSONObject();o.put("id",UUID.randomUUID().toString());
+        o.put("book","আমার বই");o.put("subject","আঁকার বোর্ড");o.put("topic","হাতে লেখা");
+        o.put("title","বোর্ড নোট "+new SimpleDateFormat("d MMM, h:mm a",Locale.ENGLISH).format(new Date()));
+        o.put("body","");o.put("ts",System.currentTimeMillis());
+        String name="img_"+o.optString("id")+".jpg";o.put("img",name);
+        FileOutputStream out=new FileOutputStream(new File(getFilesDir(),name));
+        viewerBmp.compress(Bitmap.CompressFormat.JPEG,88,out);out.close();
+        notes.put(o);save();boardNew=false;viewerNote=o;viewerOrig=viewerBmp;
+        toast("বোর্ড নোট সেভ হয়েছে ✓");return;
+      }
+      if(viewerNote!=null&&!viewerNote.optString("img").isEmpty()){
+        FileOutputStream out=new FileOutputStream(new File(getFilesDir(),viewerNote.optString("img")));
+        viewerBmp.compress(Bitmap.CompressFormat.JPEG,88,out);out.close();
+        viewerOrig=viewerBmp;toast("সেভ হয়েছে ✓");
+      }else{
+        pendingBmp=viewerBmp;pendingDirty=true;
+        if(fPreview!=null)fPreview.setImageBitmap(viewerBmp);
+        toast("ছবি ঠিক হয়েছে — নোট সেভ করলেই থেকে যাবে ✓");
+      }
+    }catch(Exception e){toast("সেভ হয়নি");}
+  }
+  Bitmap adjust(Bitmap src,float contrast,float bright){
+    Bitmap out=Bitmap.createBitmap(src.getWidth(),src.getHeight(),Bitmap.Config.ARGB_8888);
+    Canvas cv=new Canvas(out);Paint p=new Paint();
+    ColorMatrix cm=new ColorMatrix(new float[]{
+      contrast,0,0,0,bright, 0,contrast,0,0,bright, 0,0,contrast,0,bright, 0,0,0,1,0});
+    p.setColorFilter(new ColorMatrixColorFilter(cm));cv.drawBitmap(src,0,0,p);return out;
+  }
+  // scan-like enhance: local adaptive threshold + sharpen, writing becomes dark & clear
+  Bitmap enhanceWriting(Bitmap src){
+    int w=src.getWidth(),h=src.getHeight();
+    int[] px=new int[w*h];src.getPixels(px,0,w,0,0,w,h);
+    int[] gray=new int[w*h];
+    for(int i=0;i<px.length;i++){int c=px[i];
+      gray[i]=(int)(0.299*Color.red(c)+0.587*Color.green(c)+0.114*Color.blue(c));}
+    // integral image
+    long[] integ=new long[(w+1)*(h+1)];
+    for(int y=0;y<h;y++){long rowSum=0;
+      for(int x=0;x<w;x++){rowSum+=gray[y*w+x];
+        integ[(y+1)*(w+1)+x+1]=integ[y*(w+1)+x+1]+rowSum;}}
+    int rad=Math.max(12,Math.min(w,h)/40);
+    int[] outPx=new int[w*h];
+    for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+      int x1=Math.max(0,x-rad),x2=Math.min(w-1,x+rad),y1=Math.max(0,y-rad),y2=Math.min(h-1,y+rad);
+      long sum=integ[(y2+1)*(w+1)+x2+1]-integ[y1*(w+1)+x2+1]-integ[(y2+1)*(w+1)+x1]+integ[y1*(w+1)+x1];
+      double mean=(double)sum/((x2-x1+1)*(y2-y1+1));
+      int g=gray[y*w+x];
+      int v;
+      if(g<mean-12)v=Math.max(0,(int)((g-(mean-70))*2.2));       // ink -> dark
+      else v=255;                                                // paper -> white
+      if(v>255)v=255;
+      outPx[y*w+x]=Color.rgb(v,v,v);
+    }
+    // sharpen pass
+    int[] sharp=new int[w*h];System.arraycopy(outPx,0,sharp,0,outPx.length);
+    for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){
+      int i=y*w+x;int c=Color.red(outPx[i]);
+      int blur=(Color.red(outPx[i-1])+Color.red(outPx[i+1])+Color.red(outPx[i-w])+Color.red(outPx[i+w]))/4;
+      int v=Math.max(0,Math.min(255,c+(c-blur)));
+      sharp[i]=Color.rgb(v,v,v);
+    }
+    Bitmap out=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+    out.setPixels(sharp,0,w,0,0,w,h);return out;
   }
 
   // ---------- share link (Firebase RTDB, compressed) ----------
@@ -281,8 +578,8 @@ public class MainActivity extends Activity {
       d.put("book",o.optString("book"));d.put("subject",o.optString("subject"));d.put("topic",o.optString("topic"));
       d.put("title",o.optString("title"));d.put("body",o.optString("body"));
       if(!o.optString("img").isEmpty()){File f=new File(getFilesDir(),o.optString("img"));
-        if(f.exists()){Bitmap b=scale(BitmapFactory.decodeFile(f.getAbsolutePath()),900);
-          ByteArrayOutputStream bos=new ByteArrayOutputStream();b.compress(Bitmap.CompressFormat.JPEG,55,bos);
+        if(f.exists()){Bitmap b=scale(BitmapFactory.decodeFile(f.getAbsolutePath()),1400);
+          ByteArrayOutputStream bos=new ByteArrayOutputStream();b.compress(Bitmap.CompressFormat.JPEG,68,bos);
           d.put("img","data:image/jpeg;base64,"+Base64.encodeToString(bos.toByteArray(),Base64.NO_WRAP));}}
       String alphabet="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
       String code=null;Random rnd=new Random();

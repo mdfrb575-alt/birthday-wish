@@ -10,7 +10,9 @@ public class ShareProvider extends ContentProvider {
   public boolean onCreate(){return true;}
   private File fileFor(Uri uri){ return new File(getContext().getFilesDir(), uri.getLastPathSegment()); }
   public ParcelFileDescriptor openFile(Uri uri,String mode) throws FileNotFoundException {
-    return ParcelFileDescriptor.open(fileFor(uri), ParcelFileDescriptor.MODE_READ_ONLY);
+    int m=ParcelFileDescriptor.MODE_READ_ONLY;
+    if(mode!=null&&mode.contains("w"))m=ParcelFileDescriptor.MODE_READ_WRITE|ParcelFileDescriptor.MODE_CREATE|ParcelFileDescriptor.MODE_TRUNCATE;
+    return ParcelFileDescriptor.open(fileFor(uri), m);
   }
   public Cursor query(Uri uri,String[] proj,String s,String[] a,String o){
     File f=fileFor(uri); MatrixCursor c=new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE});
