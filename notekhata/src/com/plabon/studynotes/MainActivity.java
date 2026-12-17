@@ -340,6 +340,15 @@ public class MainActivity extends Activity {
     rs.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("*/*");
       try{startActivityForResult(i,13);}catch(Exception e){toast("ফাইল বেছে নেওয়া গেল না");}});
 
+    LinearLayout irow=row();body.addView(irow,lp(-1,-2,10));
+    Button impTxt=btn("📥 লেখা ফাইল আনো",Color.WHITE,NAVY);irow.addView(impTxt,new LinearLayout.LayoutParams(0,-2,1));
+    impTxt.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("text/*");
+      i.addCategory(Intent.CATEGORY_OPENABLE);
+      try{startActivityForResult(i,25);}catch(Exception e){toast("ফাইল বেছে নেওয়া গেল না");}});
+    View igap=new View(this);irow.addView(igap,new LinearLayout.LayoutParams(dp(10),1));
+    Button expTxt=btn("📤 সব নোট লেখায় পাঠাও",Color.WHITE,NAVY);irow.addView(expTxt,new LinearLayout.LayoutParams(0,-2,1));
+    expTxt.setOnClickListener(v->exportAllText());
+
     LinearLayout xrow=row();body.addView(xrow,lp(-1,-2,10));
     Button sortB=btn("↕️ সাজানো",Color.WHITE,NAVY);xrow.addView(sortB,new LinearLayout.LayoutParams(0,-2,1));
     sortB.setOnClickListener(v->showSort());
@@ -506,6 +515,7 @@ public class MainActivity extends Activity {
   @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);
     if(res!=RESULT_OK)return; if(data==null&&req!=REQ_CAMERA&&req!=23)return;
     if(req==13&&data!=null&&data.getData()!=null){importBackup(data.getData());return;}
+    if(req==25&&data!=null&&data.getData()!=null){importTextFile(data.getData());return;}
     try{Bitmap b=null;
       if(req==REQ_CAMERA){File cf=new File(getFilesDir(),"camera_tmp.jpg");
         if(cf.exists()&&cf.length()>1000){b=decodeSampled(cf,2000);b=applyExif(cf,b);}
@@ -1284,6 +1294,73 @@ public class MainActivity extends Activity {
   }
 
 
+  // ---------- text import / export (v2.2.0) ----------
+  void importTextFile(Uri uri){
+    new Thread(()->{try{
+      String txt=readAll(getContentResolver().openInputStream(uri));
+      if(txt==null||txt.trim().isEmpty())throw new Exception("empty");
+      boolean cut=false;
+      if(txt.length()>200000){txt=txt.substring(0,200000);cut=true;}
+      String title="আনা নোট";
+      for(String line:txt.split("\\n")){String t=line.trim().replaceAll("^#+\\s*","");
+        if(!t.isEmpty()){title=t.length()>80?t.substring(0,80):t;break;}}
+      JSONObject o=new JSONObject();
+      o.put("id",UUID.randomUUID().toString());o.put("img","");
+      o.put("book","আনা নোট");o.put("subject","ফাইল থেকে");o.put("topic","লেখা ফাইল");
+      o.put("title",title);o.put("body",txt.trim());o.put("tags","imported");
+      o.put("ts",System.currentTimeMillis());
+      notes.put(o);save();logActivity("create");
+      final boolean fc=cut;
+      runOnUiThread(()->{toast(fc?"নোট আনা হয়েছে ✓ (বড় ফাইল, প্রথম অংশ রাখা হয়েছে)":"নোট আনা হয়েছে ✓");showDetail(o);});
+    }catch(Exception e){runOnUiThread(()->toast("লেখা ফাইলটা পড়া গেল না — .txt বা .md ফাইল দাও"));}}).start();
+  }
+  void exportAllText(){
+    try{List<JSONObject> all=list();
+      if(all.isEmpty()){toast("পাঠানোর মতো নোট নেই");return;}
+      StringBuilder sb=new StringBuilder();
+      sb.append("# নোটখাতা — সব নোট\n");
+      sb.append(new SimpleDateFormat("d MMMM yyyy",Locale.ENGLISH).format(new Date()))
+        .append("  •  ").append(all.size()).append("টা নোট\n");
+      for(JSONObject o:all){
+        sb.append("\n---\n\n## ").append(o.optString("title")).append("\n");
+        sb.append(o.optString("book")).append(" › ").append(o.optString("subject"))
+          .append(" › ").append(o.optString("topic")).append("\n");
+        if(!tagsOf(o).isEmpty()){sb.append("Tag: ");
+          for(String t:tagsOf(o))sb.append("#").append(t).append(" ");sb.append("\n");}
+        if(pages(o).size()>0)sb.append("📄 ছবির পৃষ্ঠা: ").append(pages(o).size())
+          .append("টা (ছবি এই লেখা ফাইলে থাকে না — ছবিসহ Backup নাও)\n");
+        if(!o.optString("body").isEmpty())sb.append("\n").append(o.optString("body")).append("\n");
+        if(!o.optString("ocrText").isEmpty())sb.append("\n").append(o.optString("ocrText")).append("\n");
+      }
+      String name="notekhata-all-notes.txt";
+      FileOutputStream out=new FileOutputStream(new File(getFilesDir(),name));
+      out.write(sb.toString().getBytes("UTF-8"));out.close();
+      Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");
+      i.putExtra(Intent.EXTRA_STREAM,Uri.parse("content://com.plabon.studynotes.share/"+name));
+      i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      startActivity(Intent.createChooser(i,"সব নোট কোথায় পাঠাবে?"));
+    }catch(Exception e){toast("পাঠানো গেল না");}
+  }
+  void shareWeeklyReport(){
+    try{JSONObject act=new JSONObject(prefs().getString("activity","{}"));
+      int open=0,review=0,created=0,mastered=0;
+      for(int i=6;i>=0;i--){Calendar c=Calendar.getInstance();c.add(Calendar.DAY_OF_YEAR,-i);
+        JSONObject d=act.optJSONObject(dayKey(c.getTimeInMillis()));
+        if(d!=null){open+=d.optInt("open");review+=d.optInt("review");
+          created+=d.optInt("create");mastered+=d.optInt("mastered");}}
+      String txt="📓 নোটখাতা — আমার সাপ্তাহিক পড়ার report\n"
+        +"🔥 Streak: "+streakDays()+" দিন\n"
+        +"📝 মোট নোট: "+list().size()+"টা\n"
+        +"👀 এই সপ্তাহে নোট খুলেছি: "+open+" বার\n"
+        +"🔁 Revision শেষ: "+review+"টা\n"
+        +"✏️ নতুন নোট: "+created+"টা\n"
+        +"✅ শেখা হয়ে গেছে: "+mastered+"টা";
+      Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");
+      i.putExtra(Intent.EXTRA_TEXT,txt);
+      startActivity(Intent.createChooser(i,"Report কোথায় পাঠাবে?"));
+    }catch(Exception e){toast("Report পাঠানো গেল না");}
+  }
+
   void showSort(){String[] names={"নতুন আগে","পুরোনো আগে","শিরোনাম A–Z","বিষয় অনুযায়ী"};
     new AlertDialog.Builder(this).setTitle("↕️ নোট সাজাও")
       .setSingleChoiceItems(names,prefs().getInt("sort",0),(d,w)->{prefs().edit().putInt("sort",w).apply();d.dismiss();showHome();})
@@ -1399,7 +1476,7 @@ public class MainActivity extends Activity {
       .setPositiveButton("বুঝেছি",null).show();
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v2.1.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v2.2.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -1412,6 +1489,7 @@ public class MainActivity extends Activity {
         +"• ছবি দেখার সময় ‹ আগের / পরের › দিয়ে পৃষ্ঠা বদলানো যায় (edit নিজে সেভ হয়); বোর্ডে 🖍️ হাইলাইট, 📏 সোজা লাইন, 🔤 লেখা বসানো যায়\n"
         +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n"
         +"• 🧩 নোট বানানোর সময় তৈরি ছক (সূত্র/সংজ্ঞা/MCQ ভুল/অধ্যায় সারাংশ) বসানো যায়; 🔊 নোট শুনে পড়া যায় (ফোনে বাংলা voice থাকলে)\n"
+        +"• 📥 .txt/.md লেখা ফাইল থেকে নোট আনা যায়; 📤 সব নোট এক লেখা ফাইলে পাঠানো যায়; 📊 হিসাব থেকে সাপ্তাহিক report পাঠানো যায়\n"
         +"• 🗄️ Archive: পুরোনো নোট আলাদা রাখা যায়, হোম পরিষ্কার থাকে; 📖 পড়ার মোড: কাগজের রঙে বড় লেখা, screen জেগে থাকে\n"
         +"• নোট কার্ডে চেপে ধরে রাখলে (long-press) Pin/প্রিয়/বদলাও/কপি/Trash — দ্রুত কাজ করা যায়; নোট সেভ এখন সুরক্ষিত (হঠাৎ ফোন বন্ধ হলেও আগের কপি থেকে ফিরে আসে)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -1535,6 +1613,8 @@ public class MainActivity extends Activity {
       r.addView(tv("  "+en.getValue(),13,MUT,true));
     }
     if(bySubject.isEmpty())root.addView(tv("এখনো নোট নেই।",14,MUT,false),lp(-1,-2,12));
+    Button repB=btn("📤 সাপ্তাহিক report পাঠাও",PURPLE,Color.WHITE);
+    root.addView(repB,lp(-1,dp(52),20));repB.setOnClickListener(v->shareWeeklyReport());
     setContentView(sv);
   }
 

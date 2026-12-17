@@ -36,13 +36,15 @@
 
 - **Template + শুনে পড়া (v2.1.0):** 🧩 নোট বানানোর সময় তৈরি ছক বসানো — সূত্র, সংজ্ঞা, MCQ ভুলের খাতা, অধ্যায় সারাংশ, অঙ্কের ধাপ, English vocabulary (tag নিজে যোগ হয়, পুরোনো লেখা মুছে যায় না); 🔊 নোট/পড়ার মোড থেকে লেখা শুনে পড়া (বাংলা voice, লম্বা নোট ভাগ করে পড়ে, আবার চাপ দিলে থামে; ফোনে বাংলা voice না থাকলে অ্যাপ জানিয়ে দেয়)
 
+- **লেখা ফাইল আনা/পাঠানো + সাপ্তাহিক report (v2.2.0):** 📥 .txt/.md ফাইল বেছে নিলেই নোট হয়ে যায় (প্রথম লাইন/heading = শিরোনাম, বড় ফাইলে প্রথম ২ লক্ষ অক্ষর); 📤 সব নোট এক লেখা ফাইলে (বই›বিষয়›টপিক, tag, লেখা, OCR — ছবি থাকে না, ছবিসহ Backup আলাদা) পাঠানো যায়; 📊 পড়ার হিসাব থেকে সাপ্তাহিক report (streak, নোট খোলা, revision, নতুন নোট, শেখা) share করা যায়
+
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
 - ফ্রি cloud storage সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-2.1.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-2.2.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34
