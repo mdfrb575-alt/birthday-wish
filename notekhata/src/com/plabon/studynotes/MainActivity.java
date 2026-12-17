@@ -464,6 +464,10 @@ public class MainActivity extends Activity {
     body.addView(gkB,lp(-1,dp(50),10));gkB.setOnClickListener(v->showGeneralKnowledge());
     Button geoB=btn("🗺️ ভূগোল ও পরিবেশ — পৃথিবী, জলবায়ু, বাংলাদেশ, দুর্যোগ এক জায়গায়",Color.WHITE,0xFF0E7490);
     body.addView(geoB,lp(-1,dp(50),10));geoB.setOnClickListener(v->showGeography());
+    Button ecoB=btn("💹 অর্থনীতি — বাজার, ব্যাংক, মুদ্রাস্ফীতি, বাজেট এক জায়গায়",Color.WHITE,0xFF166534);
+    body.addView(ecoB,lp(-1,dp(50),10));ecoB.setOnClickListener(v->showEconomics());
+    Button civB=btn("🏛️ পৌরনীতি ও সুশাসন — রাষ্ট্র, সংবিধান, গণতন্ত্র, অধিকার এক জায়গায়",Color.WHITE,0xFF7C2D12);
+    body.addView(civB,lp(-1,dp(50),10));civB.setOnClickListener(v->showCivics());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2252,7 +2256,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.9.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v5.1.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2294,6 +2298,8 @@ public class MainActivity extends Activity {
         +"• 📚 বাংলা সাহিত্য: গদ্য, কবিতা, লালসালু উপন্যাস ও সিরাজউদ্দৌলা নাটকের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🌍 সাধারণ জ্ঞান: বাংলাদেশের ইতিহাস, সংবিধান, ভূগোল, অর্থনীতি আর বিশ্বের দেশ, সংস্থা ও বিজ্ঞান-প্রযুক্তির quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায় (সাম্প্রতিক তথ্য বদলাতে পারে, হালনাগাদ সূত্রে মিলিয়ে নাও)\n"
         +"• 🗺️ ভূগোল ও পরিবেশ: পৃথিবীর গঠন, জলবায়ু, নদী, বাংলাদেশের ভূপ্রকৃতি, দুর্যোগ ও GIS-এর quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 💹 অর্থনীতি: চাহিদা-জোগান, বাজার, GDP, মুদ্রাস্ফীতি, ব্যাংক, বাজেট ও আন্তর্জাতিক বাণিজ্যের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🏛️ পৌরনীতি ও সুশাসন: রাষ্ট্র, নাগরিক, সংবিধান, সরকার, নির্বাচন, স্থানীয় সরকার ও মৌলিক অধিকারের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -4373,6 +4379,212 @@ public class MainActivity extends Activity {
     root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — মানচিত্র, চিত্র ও হালনাগাদ তথ্যের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
+
+
+  // ---------- v5.0.0: অর্থনীতি quick revision ----------
+  static final String[][] ECONOMICS={
+    {"মৌলিক ধারণা","অর্থনীতি ও দুষ্প্রাপ্যতা","মানুষের অভাব অসীম, কিন্তু সম্পদ সীমিত — এই দুষ্প্রাপ্যতা থেকেই পছন্দ ও বিকল্প ব্যয়ের প্রশ্ন আসে। অর্থনীতি সীমিত সম্পদ দিয়ে সর্বোচ্চ কল্যাণ পাওয়ার উপায় খোঁজে। ব্যষ্টিক অর্থনীতি ব্যক্তি/প্রতিষ্ঠান নিয়ে, সামষ্টিক অর্থনীতি পুরো দেশের আয়, কর্মসংস্থান ও মূল্যস্তর নিয়ে আলোচনা করে।"},
+    {"মৌলিক ধারণা","সুযোগ ব্যয়","কোনো সিদ্ধান্ত নিলে যে সেরা বিকল্পটি ছেড়ে দিতে হয়, তার মূল্যই সুযোগ ব্যয়। যেমন পড়াশোনার সময় কাজ না করলে হারানো মজুরি পড়ার সুযোগ ব্যয়ের অংশ। প্রতিটি সিদ্ধান্তে প্রকৃত ব্যয়ের সঙ্গে সুযোগ ব্যয়ও ভাবতে হয়।"},
+    {"মৌলিক ধারণা","চাহিদা ও চাহিদার সূত্র","অন্য সব স্থির থাকলে দাম বাড়লে চাহিদার পরিমাণ কমে, দাম কমলে বাড়ে — এটাই চাহিদার সূত্র, তাই চাহিদা রেখা নিম্নগামী। আয়, রুচি, বিকল্প পণ্যের দাম বদলালে পুরো চাহিদা রেখা সরে যায়।"},
+    {"মৌলিক ধারণা","জোগান ও ভারসাম্য দাম","দাম বাড়লে উৎপাদক বেশি জোগান দিতে চায়, তাই জোগান রেখা ঊর্ধ্বগামী। যেখানে চাহিদা ও জোগান সমান, সেটাই ভারসাম্য দাম ও পরিমাণ। দাম ভারসাম্যের বেশি হলে উদ্বৃত্ত, কম হলে ঘাটতি তৈরি হয়।"},
+    {"মৌলিক ধারণা","স্থিতিস্থাপকতা","দামের শতাংশ পরিবর্তনে চাহিদা কত শতাংশ বদলায়, তাই চাহিদার দাম-স্থিতিস্থাপকতা। প্রয়োজনীয় পণ্যে (লবণ, ওষুধ) এটি কম, বিলাসপণ্য ও বিকল্প বেশি থাকলে বেশি। স্থিতিস্থাপক চাহিদায় দাম কমালে মোট আয় বাড়তে পারে।"},
+    {"বাজার ও প্রতিষ্ঠান","বাজারের ধরন","পূর্ণ প্রতিযোগিতায় অনেক ক্রেতা-বিক্রেতা, একই পণ্য, দাম বাজারেই ঠিক হয়। একচেটিয়া বাজারে একজন বিক্রেতা। অলিগোপলিতে অল্প কয়েকটি বড় প্রতিষ্ঠান, একচেটিয়া প্রতিযোগিতায় অনেক প্রতিষ্ঠান কিন্তু পণ্যে পার্থক্য থাকে।"},
+    {"বাজার ও প্রতিষ্ঠান","উৎপাদন ব্যয় ও মুনাফা","স্থির ব্যয় উৎপাদন না হলেও থাকে (ভাড়া), পরিবর্তনশীল ব্যয় উৎপাদনের সঙ্গে বদলায় (কাঁচামাল)। মোট আয় থেকে সব ব্যয় বাদ দিলে মুনাফা; অর্থনৈতিক মুনাফায় সুযোগ ব্যয়ও বাদ যায়। প্রান্তিক ব্যয় = প্রান্তিক আয় হলে মুনাফা সর্বোচ্চের শর্ত পূরণ হয়।"},
+    {"বাজার ও প্রতিষ্ঠান","বাজার ব্যর্থতা","বাহ্যিকতা (দূষণ), গণপণ্য (সড়কবাতি), একচেটিয়া ক্ষমতা ও তথ্যের অসমতায় বাজার নিজে থেকে দক্ষ ফল দিতে পারে না। তখন সরকার কর, ভর্তুকি, নিয়ন্ত্রণ বা নিজে সেবা দিয়ে হস্তক্ষেপ করে।"},
+    {"জাতীয় আয়","GDP ও GNP","GDP হলো নির্দিষ্ট সময়ে দেশের ভেতরে উৎপাদিত সব চূড়ান্ত পণ্য ও সেবার বাজারমূল্য। GNP-তে দেশের নাগরিকদের বিদেশের আয় যোগ, বিদেশিদের এ দেশের আয় বাদ যায়। মাথাপিছু আয় = জাতীয় আয় ÷ জনসংখ্যা।"},
+    {"জাতীয় আয়","নামমাত্র ও প্রকৃত GDP","নামমাত্র GDP চলতি দামে হিসাব হয়, তাই মূল্যস্ফীতিতেও বাড়ে। প্রকৃত GDP ভিত্তি বছরের দামে হিসাব হয় বলে আসল উৎপাদন বৃদ্ধি বোঝা যায়। GDP ডিফ্লেটর = নামমাত্র ÷ প্রকৃত × ১০০।"},
+    {"জাতীয় আয়","বেকারত্ব","কাজ করতে সক্ষম ও ইচ্ছুক হয়েও কাজ না পেলে বেকার। ধরন: ঘর্ষণজনিত (কাজ বদলের মাঝে), কাঠামোগত (দক্ষতা মেলে না), চক্রজনিত (মন্দায়), মৌসুমি ও ছদ্ম বেকারত্ব (কৃষিতে প্রয়োজনের বেশি লোক)।"},
+    {"মুদ্রা ও ব্যাংক","মুদ্রাস্ফীতি","সাধারণ মূল্যস্তর ক্রমাগত বাড়লে মুদ্রাস্ফীতি; টাকার ক্রয়ক্ষমতা কমে। কারণ: চাহিদা বেশি (demand-pull), ব্যয় বেড়ে যাওয়া (cost-push), অতিরিক্ত মুদ্রা সরবরাহ। ভোক্তা মূল্য সূচক (CPI) দিয়ে মাপা হয়। সঞ্চয়কারী ক্ষতিগ্রস্ত, ঋণগ্রহীতা লাভবান হতে পারে।"},
+    {"মুদ্রা ও ব্যাংক","কেন্দ্রীয় ব্যাংক ও মুদ্রানীতি","বাংলাদেশ ব্যাংক দেশের কেন্দ্রীয় ব্যাংক: মুদ্রা ছাপে, ব্যাংক নিয়ন্ত্রণ করে, মুদ্রাস্ফীতি নিয়ন্ত্রণে নীতি সুদহার (repo rate) বাড়ায়-কমায়। সুদহার বাড়ালে ঋণ ব্যয়বহুল হয়ে চাহিদা ও মূল্যস্ফীতি কমে; কমালে অর্থনীতি চাঙা হয়।"},
+    {"মুদ্রা ও ব্যাংক","বাণিজ্যিক ব্যাংক ও ঋণ সৃষ্টি","বাণিজ্যিক ব্যাংক আমানত নেয় ও ঋণ দেয়। আমানতের একটি অংশ রিজার্ভ রেখে বাকি ঋণ দিলে ব্যাংক ব্যবস্থায় মোট আমানত ও মুদ্রা সরবরাহ বাড়ে — একেই ঋণ সৃষ্টি বলে। সুদের ব্যবধান ব্যাংকের আয়ের প্রধান উৎস।"},
+    {"মুদ্রা ও ব্যাংক","সুদ ও বিনিয়োগ","সুদ হলো টাকা ব্যবহারের দাম। সুদহার বেশি হলে সঞ্চয় আকর্ষণীয় হয় কিন্তু ঋণ নিয়ে বিনিয়োগ কমে; সুদহার কম হলে উল্টোটা। প্রকৃত সুদহার ≈ নামমাত্র সুদহার − মুদ্রাস্ফীতির হার।"},
+    {"সরকারি অর্থ","বাজেট ও রাজস্ব নীতি","সরকারের এক বছরের আয়-ব্যয়ের পরিকল্পনাই বাজেট। আয়ের প্রধান উৎস কর (আয়কর, ভ্যাট, শুল্ক)। ব্যয় আয়ের বেশি হলে বাজেট ঘাটতি, যা ঋণ নিয়ে পূরণ হয়। কর কমানো/ব্যয় বাড়ানো সম্প্রসারণমূলক, উল্টোটা সংকোচনমূলক রাজস্ব নীতি।"},
+    {"সরকারি অর্থ","করের ধরন","প্রত্যক্ষ কর সরাসরি আয়/সম্পদে (আয়কর), পরোক্ষ কর পণ্য-সেবা কেনার সময় (ভ্যাট)। প্রগতিশীল করে আয় বাড়লে হার বাড়ে, সমানুপাতিক করে হার একই থাকে। কর ফাঁকি অবৈধ, কর এড়ানো আইনের ফাঁক ব্যবহার করা।"},
+    {"বাংলাদেশের অর্থনীতি","প্রধান খাত ও রপ্তানি","বাংলাদেশের অর্থনীতির প্রধান খাত কৃষি, শিল্প ও সেবা; সেবা খাতের অবদান সবচেয়ে বড়। তৈরি পোশাক প্রধান রপ্তানি পণ্য। প্রবাসী আয় (রেমিট্যান্স) বৈদেশিক মুদ্রার বড় উৎস এবং গ্রামীণ অর্থনীতিতে বড় ভূমিকা রাখে।"},
+    {"বাংলাদেশের অর্থনীতি","দারিদ্র্য ও মানব উন্নয়ন","শুধু আয় নয়, শিক্ষা, স্বাস্থ্য ও জীবনমান মিলিয়ে মানব উন্নয়ন সূচক (HDI) তৈরি। দারিদ্র্য কমাতে শিক্ষা, স্বাস্থ্যসেবা, ক্ষুদ্রঋণ, সামাজিক নিরাপত্তা (ভাতা) ও কর্মসংস্থান জরুরি। ক্ষুদ্রঋণে গ্রামীণ ব্যাংকের ভূমিকা বিশ্বখ্যাত।"},
+    {"বাংলাদেশের অর্থনীতি","কৃষি ও খাদ্য নিরাপত্তা","ধান প্রধান ফসল; সেচ, উন্নত বীজ ও সারে উৎপাদন বেড়েছে। খাদ্য নিরাপত্তা মানে সবার জন্য পর্যাপ্ত, পুষ্টিকর খাবারের সহজলভ্যতা ও কেনার সামর্থ্য। জলবায়ু পরিবর্তন, লবণাক্ততা ও জমি কমা কৃষির বড় চ্যালেঞ্জ।"},
+    {"আন্তর্জাতিক বাণিজ্য","তুলনামূলক সুবিধা","যে দেশ তুলনামূলক কম সুযোগ ব্যয়ে পণ্য বানাতে পারে, সেই পণ্যে বিশেষায়িত হয়ে বাণিজ্য করলে দুই দেশই লাভবান হয় — এটাই তুলনামূলক সুবিধার তত্ত্ব (রিকার্ডো)। তাই বাণিজ্যে দুই পক্ষেরই জয় সম্ভব।"},
+    {"আন্তর্জাতিক বাণিজ্য","বাণিজ্য ভারসাম্য ও লেনদেন ভারসাম্য","রপ্তানি − আমদানি = বাণিজ্য ভারসাম্য; রপ্তানি বেশি হলে উদ্বৃত্ত, আমদানি বেশি হলে ঘাটতি। লেনদেন ভারসাম্যে পণ্যের সঙ্গে সেবা, রেমিট্যান্স ও মূলধন প্রবাহও থাকে। চলতি হিসাবের ঘাটতি দীর্ঘদিন থাকলে বৈদেশিক মুদ্রার রিজার্ভে চাপ পড়ে।"},
+    {"আন্তর্জাতিক বাণিজ্য","বিনিময় হার","এক মুদ্রার বিপরীতে অন্য মুদ্রার দামই বিনিময় হার। টাকার মান কমলে (অবমূল্যায়ন) রপ্তানি সস্তা হয়ে বাড়তে পারে, কিন্তু আমদানি ব্যয়বহুল হয়। ভাসমান হারে বাজারই দাম ঠিক করে, কেন্দ্রীয় ব্যাংক মাঝে মাঝে হস্তক্ষেপ করে।"},
+    {"আন্তর্জাতিক বাণিজ্য","বিশ্বায়ন ও সংস্থা","বিশ্বায়নে পণ্য, মূলধন, প্রযুক্তি ও মানুষের চলাচল বাড়ে — সুযোগের সঙ্গে প্রতিযোগিতা ও ঝুঁকিও বাড়ে। WTO বাণিজ্যের নিয়ম দেখে, IMF আর্থিক স্থিতিশীলতায় ঋণ দেয়, বিশ্বব্যাংক উন্নয়ন প্রকল্পে ঋণ ও সহায়তা দেয়।"}
+  };
+  String ecoCat="সব", ecoQuery=""; boolean ecoAnswer=false; int ecoQuiz=-1;
+  void showEconomics(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  💹 অর্থনীতি",22,NAVY,true));
+    root.addView(tv("চাহিদা-জোগান, বাজার, ব্যাংক, বাজেট ও বাণিজ্যের মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 চাহিদা, GDP, মুদ্রাস্ফীতি, বাজেট, রেমিট্যান্স… খুঁজুন");
+    search.setText(ecoQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){ecoQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showEconomics());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:ECONOMICS)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(ecoCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(ecoCat)?grad(0xFF166534,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{ecoCat=c;showEconomics();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF166534,0xFF14532D,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(ecoQuiz>=0){String[] g=ECONOMICS[ecoQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(ecoAnswer)q.addView(tv(g[2],14,0xFFDCFCE7,false),lp(-1,-2,8));
+      Button ans=btn(ecoAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF166534);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{ecoAnswer=!ecoAnswer;showEconomics();});}
+    Button rnd=btn(ecoQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF166534);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{ecoQuiz=new Random().nextInt(ECONOMICS.length);ecoAnswer=false;showEconomics();});
+    int shown=0;
+    for(String[] g:ECONOMICS){
+      if(!ecoCat.equals("সব")&&!g[0].equals(ecoCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:ecoQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF166534,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","অর্থনীতি");
+        n.put("subject","অর্থনীতি");n.put("topic",g[0]);n.put("title","💹 "+g[1]);
+        n.put("body",g[2]);n.put("tags","অর্থনীতি,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF166534);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("economics",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("economics",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — হালনাগাদ পরিসংখ্যান ও বিস্তারিতের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+
+  // ---------- v5.1.0: পৌরনীতি ও সুশাসন quick revision ----------
+  static final String[][] CIVICS={
+    {"রাষ্ট্র ও নাগরিক","রাষ্ট্রের উপাদান","রাষ্ট্রের চারটি মৌলিক উপাদান জনসমষ্টি, নির্দিষ্ট ভূখণ্ড, সরকার ও সার্বভৌমত্ব। সার্বভৌমত্ব মানে রাষ্ট্রের ভেতরে সর্বোচ্চ ক্ষমতা এবং বাইরের শক্তির অধীন না থাকা। সরকার রাষ্ট্রের ইচ্ছা বাস্তবায়নের মাধ্যম, তাই সরকার বদলালেও রাষ্ট্র টিকে থাকে।"},
+    {"রাষ্ট্র ও নাগরিক","নাগরিক ও অধিবাসী","নাগরিক রাষ্ট্রের রাজনৈতিক অধিকার ভোগ করে এবং রাষ্ট্রের প্রতি আনুগত্য ও দায়িত্ব পালন করে। অধিবাসী কোনো দেশে বসবাস করলেও সব রাজনৈতিক অধিকার নাও পেতে পারে। জন্মসূত্র, বংশসূত্র বা আইনি প্রক্রিয়ায় নাগরিকত্ব পাওয়া যায়।"},
+    {"রাষ্ট্র ও নাগরিক","নাগরিকের অধিকার ও কর্তব্য","ভোট দেওয়া, মতপ্রকাশ, শিক্ষা, নিরাপত্তা ও আইনের আশ্রয় পাওয়া নাগরিকের গুরুত্বপূর্ণ অধিকার। আইন মানা, কর দেওয়া, ভোট দেওয়া, সম্পদ রক্ষা ও অন্যের অধিকারকে সম্মান করা কর্তব্য। অধিকার ও কর্তব্য একে অপরের পরিপূরক।"},
+    {"রাষ্ট্র ও নাগরিক","আইন ও নৈতিকতা","আইন রাষ্ট্র কর্তৃক প্রণীত ও বলবৎযোগ্য নিয়ম; ভাঙলে শাস্তি হতে পারে। নৈতিকতা সমাজের উচিত-অনুচিত বোধ থেকে আসে এবং বিবেক দ্বারা পরিচালিত হয়। সব নৈতিক নিয়ম আইন নয়, আবার সব আইনের ভিত্তিও নৈতিক হতে পারে।"},
+    {"রাষ্ট্র ও নাগরিক","স্বাধীনতা ও সাম্য","স্বাধীনতা মানে আইনের সীমার মধ্যে নিজের মত ও কাজের সুযোগ; অন্যের অধিকার ক্ষুণ্ন করা স্বাধীনতা নয়। সাম্য মানে আইনের চোখে সমান মর্যাদা ও সুযোগ। স্বাধীনতা ও সাম্য একসঙ্গে থাকলেই গণতন্ত্র অর্থবহ হয়।"},
+    {"সংবিধান ও সরকার","সংবিধান","সংবিধান রাষ্ট্র পরিচালনার সর্বোচ্চ আইন। এতে সরকারের গঠন, ক্ষমতার বণ্টন, নাগরিকের মৌলিক অধিকার ও রাষ্ট্র পরিচালনার মূলনীতি থাকে। কোনো আইন সংবিধানের সঙ্গে সাংঘর্ষিক হলে তা বাতিল হতে পারে।"},
+    {"সংবিধান ও সরকার","বাংলাদেশের সংবিধানের মূলনীতি","বাংলাদেশের রাষ্ট্র পরিচালনার মূলনীতি জাতীয়তাবাদ, সমাজতন্ত্র, গণতন্ত্র ও ধর্মনিরপেক্ষতা। সংবিধান জনগণের সার্বভৌমত্ব, মৌলিক মানবাধিকার, আইনের শাসন ও বিচার বিভাগের স্বাধীনতার কথা বলে। রাষ্ট্রভাষা বাংলা এবং জাতীয় সংগীত ও পতাকার বিধানও এতে আছে।"},
+    {"সংবিধান ও সরকার","ক্ষমতার পৃথকীকরণ","আইন প্রণয়ন, শাসন পরিচালনা ও বিচার—এই তিন ক্ষমতা আলাদা বিভাগে থাকলে ক্ষমতার অপব্যবহার কমে। আইন বিভাগ আইন করে, নির্বাহী বিভাগ তা বাস্তবায়ন করে এবং বিচার বিভাগ আইনের ব্যাখ্যা ও বিরোধ নিষ্পত্তি করে। পারস্পরিক নিয়ন্ত্রণ ও ভারসাম্যও জরুরি।"},
+    {"সংবিধান ও সরকার","সংসদীয় সরকার","সংসদীয় ব্যবস্থায় নির্বাহী বিভাগ আইনসভার কাছে দায়বদ্ধ থাকে। প্রধানমন্ত্রী ও মন্ত্রিসভা সংসদের আস্থা হারালে ক্ষমতায় থাকতে পারে না। রাষ্ট্রপতি রাষ্ট্রপ্রধান, কিন্তু প্রকৃত শাসনক্ষমতা প্রধানমন্ত্রীর নেতৃত্বাধীন মন্ত্রিসভার হাতে থাকে।"},
+    {"সংবিধান ও সরকার","জাতীয় সংসদ","বাংলাদেশের জাতীয় সংসদ এককক্ষবিশিষ্ট আইনসভা। সংসদ আইন প্রণয়ন, বাজেট অনুমোদন, সরকারের জবাবদিহি নিশ্চিত করা ও জনগণের প্রতিনিধিত্বের কাজ করে। সংসদ সদস্যরা সাধারণত প্রত্যক্ষ ভোটে নির্বাচিত হন, সংরক্ষিত নারী আসনের বিধানও আছে।"},
+    {"গণতন্ত্র ও নির্বাচন","গণতন্ত্র","গণতন্ত্রে জনগণই ক্ষমতার উৎস এবং প্রতিনিধি নির্বাচনের মাধ্যমে শাসনে অংশ নেয়। অবাধ নির্বাচন, মতপ্রকাশের স্বাধীনতা, বিরোধী মতের প্রতি সহনশীলতা ও আইনের শাসন গণতন্ত্রের ভিত্তি। সংখ্যাগরিষ্ঠের সিদ্ধান্তের পাশাপাশি সংখ্যালঘুর অধিকার রক্ষাও জরুরি।"},
+    {"গণতন্ত্র ও নির্বাচন","নির্বাচন ও ভোটাধিকার","নির্বাচন জনগণের মত প্রকাশ ও প্রতিনিধি বেছে নেওয়ার প্রধান মাধ্যম। প্রাপ্তবয়স্ক নাগরিকের ভোটাধিকার গণতন্ত্রকে সর্বজনীন করে। অবাধ, সুষ্ঠু ও নিরপেক্ষ নির্বাচনের জন্য স্বাধীন নির্বাচন কমিশন, সঠিক ভোটার তালিকা ও ভোটের গোপনীয়তা দরকার।"},
+    {"গণতন্ত্র ও নির্বাচন","রাজনৈতিক দল","রাজনৈতিক দল একই রাজনৈতিক মতাদর্শের মানুষের সংগঠন, যা ক্ষমতায় গিয়ে কর্মসূচি বাস্তবায়ন করতে চায়। দল জনমত গঠন, প্রার্থী মনোনয়ন, সরকার গঠন ও বিরোধী দল হিসেবে জবাবদিহি নিশ্চিত করে। দলের ভেতরেও গণতান্ত্রিক চর্চা থাকা উচিত।"},
+    {"গণতন্ত্র ও নির্বাচন","জনমত ও গণমাধ্যম","জনমত হলো কোনো বিষয়ে জনগণের সম্মিলিত মত। সংবাদপত্র, টেলিভিশন ও সামাজিক মাধ্যম জনমত গঠন ও সরকারের কাজের সমালোচনায় ভূমিকা রাখে। গণমাধ্যমের স্বাধীনতার সঙ্গে সত্যনিষ্ঠা ও দায়িত্বশীলতাও জরুরি।"},
+    {"গণতন্ত্র ও নির্বাচন","সুশাসন","সুশাসন মানে স্বচ্ছ, জবাবদিহিমূলক, অংশগ্রহণমূলক ও আইনভিত্তিক শাসন। দুর্নীতি কমানো, সেবা সহজ করা, তথ্য পাওয়ার অধিকার ও নাগরিকের মতামতকে গুরুত্ব দেওয়া সুশাসনের লক্ষণ। দক্ষ প্রশাসন ও সচেতন নাগরিক দুটোই দরকার।"},
+    {"স্থানীয় সরকার ও প্রশাসন","স্থানীয় সরকার","স্থানীয় সরকার স্থানীয় জনগণের নির্বাচিত প্রতিনিধিদের মাধ্যমে এলাকার সেবা ও উন্নয়ন পরিচালনা করে। ইউনিয়ন পরিষদ, উপজেলা পরিষদ, জেলা পরিষদ, পৌরসভা ও সিটি করপোরেশন এর উদাহরণ। ক্ষমতা বিকেন্দ্রীকরণে স্থানীয় সমস্যা দ্রুত সমাধান সহজ হয়।"},
+    {"স্থানীয় সরকার ও প্রশাসন","ইউনিয়ন পরিষদ","ইউনিয়ন পরিষদ গ্রামীণ স্থানীয় সরকারের সবচেয়ে কাছের স্তর। চেয়ারম্যান ও সদস্যরা নির্বাচিত হন। জন্ম-মৃত্যু নিবন্ধন, রাস্তা ও পানি, সামাজিক নিরাপত্তা কর্মসূচি এবং স্থানীয় বিরোধ মীমাংসায় এর ভূমিকা আছে।"},
+    {"স্থানীয় সরকার ও প্রশাসন","প্রশাসন ও আমলাতন্ত্র","প্রশাসন সরকারের নীতি বাস্তবায়ন করে; সরকারি কর্মকর্তা-কর্মচারীরা এই কাজ করেন। আমলাতন্ত্রে নিয়ম, ধাপ ও বিশেষজ্ঞতার গুরুত্ব বেশি। দক্ষতা বাড়লেও লালফিতার দৌরাত্ম্য ও জবাবদিহির অভাব সমস্যা তৈরি করতে পারে।"},
+    {"স্থানীয় সরকার ও প্রশাসন","ই-গভর্ন্যান্স","তথ্যপ্রযুক্তি ব্যবহার করে সরকারি সেবা দেওয়াই ই-গভর্ন্যান্স। অনলাইনে আবেদন, তথ্য ও সেবা পেলে সময়, খরচ ও হয়রানি কমে এবং স্বচ্ছতা বাড়ে। তবে ডিজিটাল বিভাজন দূর করা ও তথ্যের নিরাপত্তা নিশ্চিত করা জরুরি।"},
+    {"অধিকার ও সুশাসন","মৌলিক অধিকার","জীবন ও ব্যক্তিস্বাধীনতা, আইনের আশ্রয়, চলাফেরা, সমাবেশ, সংগঠন, মতপ্রকাশ, পেশা ও ধর্ম পালনের স্বাধীনতা মৌলিক অধিকারের অন্তর্ভুক্ত। এসব অধিকার সংবিধান দ্বারা সুরক্ষিত। জনশৃঙ্খলা ও অন্যের অধিকারের স্বার্থে আইন দ্বারা যুক্তিসংগত সীমা থাকতে পারে।"},
+    {"অধিকার ও সুশাসন","মানবাধিকার","মানবাধিকার মানুষ হিসেবে জন্মগত মর্যাদা ও অধিকার—জীবন, স্বাধীনতা, শিক্ষা, স্বাস্থ্য, মতপ্রকাশ ও বৈষম্যহীনতা এর অংশ। জাতিসংঘের মানবাধিকারের সার্বজনীন ঘোষণা ১৯৪৮ সালে গৃহীত হয়। রাষ্ট্র ও সমাজ উভয়ের দায়িত্ব মানবাধিকার রক্ষা করা।"},
+    {"অধিকার ও সুশাসন","আইনের শাসন","আইনের শাসন মানে সবাই আইনের অধীন এবং আইনের চোখে সমান। ক্ষমতাবান ব্যক্তিও আইনের ঊর্ধ্বে নয়। স্বাধীন বিচার বিভাগ, ন্যায্য বিচার ও আইন প্রয়োগে বৈষম্যহীনতা আইনের শাসনের শর্ত।"},
+    {"অধিকার ও সুশাসন","দুর্নীতি ও প্রতিরোধ","ব্যক্তিগত লাভের জন্য ক্ষমতার অপব্যবহারই দুর্নীতি। এটি সেবা, ন্যায়বিচার ও উন্নয়নকে ক্ষতিগ্রস্ত করে। স্বচ্ছতা, জবাবদিহি, তথ্য অধিকার, কার্যকর আইন প্রয়োগ ও নাগরিক সচেতনতা দুর্নীতি কমাতে সাহায্য করে।"},
+    {"অধিকার ও সুশাসন","তথ্য অধিকার ও জবাবদিহি","নাগরিকের সরকারি তথ্য জানার অধিকার প্রশাসনকে স্বচ্ছ ও জবাবদিহিমূলক করে। তথ্য পেলে সিদ্ধান্ত ও ব্যয় যাচাই করা যায়। তবে জাতীয় নিরাপত্তা ও ব্যক্তিগত গোপনীয়তার মতো ক্ষেত্রে আইনি সীমা থাকতে পারে।"}
+  };
+  String civCat="সব", civQuery=""; boolean civAnswer=false; int civQuiz=-1;
+  void showCivics(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🏛️ পৌরনীতি ও সুশাসন",22,NAVY,true));
+    root.addView(tv("রাষ্ট্র, সংবিধান, গণতন্ত্র, স্থানীয় সরকার ও অধিকারের মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 সংবিধান, গণতন্ত্র, ভোট, অধিকার, সুশাসন… খুঁজুন");
+    search.setText(civQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){civQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showCivics());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:CIVICS)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(civCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(civCat)?grad(0xFF7C2D12,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{civCat=c;showCivics();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF7C2D12,0xFF431407,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(civQuiz>=0){String[] g=CIVICS[civQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(civAnswer)q.addView(tv(g[2],14,0xFFFFEDD5,false),lp(-1,-2,8));
+      Button ans=btn(civAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF7C2D12);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{civAnswer=!civAnswer;showCivics();});}
+    Button rnd=btn(civQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF7C2D12);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{civQuiz=new Random().nextInt(CIVICS.length);civAnswer=false;showCivics();});
+    int shown=0;
+    for(String[] g:CIVICS){
+      if(!civCat.equals("সব")&&!g[0].equals(civCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:civQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF7C2D12,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","পৌরনীতি ও সুশাসন");
+        n.put("subject","পৌরনীতি ও সুশাসন");n.put("topic",g[0]);n.put("title","🏛️ "+g[1]);
+        n.put("body",g[2]);n.put("tags","পৌরনীতি ও সুশাসন,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF7C2D12);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("economics",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("economics",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — সংবিধানের হালনাগাদ বিধান ও বিস্তারিতের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+
 
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
