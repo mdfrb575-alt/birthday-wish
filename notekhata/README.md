@@ -63,13 +63,17 @@
 
 - **ICT সংখ্যা পদ্ধতি ও লজিক গেট (v3.6.0):** 💻 binary/octal/decimal/hexadecimal রূপান্তর (ভুল base-এর সংখ্যা ধরিয়ে দেয়), 0–255-এর 8-bit binary ও 1's/2's complement, ফল কপি ও নোটে সেভ; 🔌 A/B বদলে AND/OR/NOT/NAND/NOR/XOR/XNOR গেটের ফল ও universal gate-এর নোট
 
+- **HSC অধ্যায় checklist (v3.7.0):** 📚 পদার্থ/রসায়ন/গণিত/জীববিজ্ঞান/ICT/বাংলা/English-এর অধ্যায়ের তালিকা — শেষ হলে টিক, বিষয় অনুযায়ী ও মোট অগ্রগতি শতাংশে, টিকে আজকের লক্ষ্যে পয়েন্ট; টিক ফোনে মনে থাকে (বোর্ড অনুযায়ী তালিকায় ছোট বদল হতে পারে, অ্যাপেই সতর্কতা আছে)
+
+- **ভুলের খাতা (v3.8.0):** 🧯 পরীক্ষা/অনুশীলনের ভুল বিষয় › টপিক অনুযায়ী লিখে রাখা — কোথায় ভুল, সঠিক পদ্ধতি আর কারণ (ধারণা/সূত্র/হিসাব/অসাবধানতা/সময়/প্রশ্ন); বাকি ও ঠিক-হয়ে-গেছে filter, কারণ ও বিষয় অনুযায়ী হিসাব, হোমে বাকি ভুলের সংখ্যা, চাইলে ভুল থেকে সরাসরি নোট বানানো
+
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
 - ফ্রি cloud storage সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-3.6.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-3.8.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34

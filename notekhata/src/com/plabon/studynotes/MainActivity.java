@@ -438,6 +438,10 @@ public class MainActivity extends Activity {
     body.addView(vocabB,lp(-1,dp(50),10));vocabB.setOnClickListener(v->showVocab());
     Button ictB=btn("💻 ICT সংখ্যা পদ্ধতি ও লজিক গেট — binary/hex রূপান্তর, truth table",Color.WHITE,0xFF0F766E);
     body.addView(ictB,lp(-1,dp(50),10));ictB.setOnClickListener(v->showIct());
+    Button sylB=btn("📚 HSC অধ্যায় checklist — কোন অধ্যায় শেষ, কতটুকু বাকি",Color.WHITE,0xFF7C3AED);
+    body.addView(sylB,lp(-1,dp(50),10));sylB.setOnClickListener(v->showSyllabus());
+    Button mistakeB=btn("🧯 ভুলের খাতা — ভুল ধরে ঠিক করা"+(mistakeOpenCount()>0?"  •  "+mistakeOpenCount()+"টা বাকি":""),Color.WHITE,0xFFDC2626);
+    body.addView(mistakeB,lp(-1,dp(50),10));mistakeB.setOnClickListener(v->showMistakes());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2226,7 +2230,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v3.6.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v3.8.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2255,6 +2259,8 @@ public class MainActivity extends Activity {
         +"• 🗓️ ক্লাস রুটিন ও হোমওয়ার্ক: সপ্তাহের রুটিন দিন অনুযায়ী সাজানো (আজকের দিন আলাদা রঙে), হোমওয়ার্ক জমার তারিখসহ — মেয়াদ পেরোলে লাল দেখায়\n"
         +"• 🔤 English শব্দভাণ্ডার: HSC-র দরকারি শব্দের বাংলা অর্থ, synonym/antonym ও উদাহরণ — খোঁজা, কপি, নোটে সেভ আর এলোমেলো শব্দে নিজেকে যাচাই করা যায়\n"
         +"• 🎓 GPA হিসাব: মূল বিষয়ের নম্বর কমা দিয়ে লিখলেই SSC/HSC নিয়মে GPA (৪র্থ বিষয়ের বোনাসসহ); সঙ্গে ⚛️ পর্যায় সারণি — মৌল খুঁজে তথ্য কপি করা যায়\n"
+        +"• 📚 HSC অধ্যায় checklist: বিষয় অনুযায়ী অধ্যায় শেষ হলে টিক দাও — মোট অগ্রগতি শতাংশে দেখায়, টিক ফোনে মনে থাকে\n"
+        +"• 🧯 ভুলের খাতা: পরীক্ষা/অনুশীলনে কোথায়, কেন ভুল হলো আর সঠিক পদ্ধতি লিখে রাখো — বাকি/ঠিক-হয়ে-গেছে আলাদা দেখা, কারণ অনুযায়ী হিসাব, চাইলে নোটে সেভ করা যায়\n"
         +"• 💻 ICT টুল: binary/octal/decimal/hexadecimal রূপান্তর, 8-bit 2's complement আর AND/OR/NOT/NAND/NOR/XOR/XNOR গেটের truth table — ফল কপি ও নোটে সেভ করা যায়\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -3025,6 +3031,198 @@ public class MainActivity extends Activity {
   }
   String ictKeep="";
   void showIctKeep(String t){ictKeep=t;showIct();}
+
+
+  String sylSubject="পদার্থবিজ্ঞান";
+  static final String[][] SYLLABUS={
+    {"পদার্থবিজ্ঞান","ভৌত জগৎ ও পরিমাপ|ভেক্টর|গতিবিদ্যা|নিউটনীয় বলবিদ্যা|কাজ, শক্তি ও ক্ষমতা|মহাকর্ষ ও অভিকর্ষ|পদার্থের গাঠনিক ধর্ম|পর্যায়বৃত্ত গতি|তরঙ্গ|আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব|তাপগতিবিদ্যা|স্থির তড়িৎ|চল তড়িৎ|তড়িৎ প্রবাহের চৌম্বক ক্রিয়া|তড়িৎচৌম্বকীয় আবেশ|জ্যামিতিক আলোকবিজ্ঞান|ভৌত আলোকবিজ্ঞান|আধুনিক পদার্থবিজ্ঞান|পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান|সেমিকন্ডাক্টর ও ইলেকট্রনিক্স|জ্যোতির্বিজ্ঞান"},
+    {"রসায়ন","ল্যাবরেটরির নিরাপদ ব্যবহার|গুণগত রসায়ন|মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন|রাসায়নিক পরিবর্তন|কর্মমুখী রসায়ন|জৈব রসায়ন|পরিমাণগত রসায়ন|তড়িৎ রসায়ন|অর্থনৈতিক রসায়ন|পরিবেশ রসায়ন"},
+    {"উচ্চতর গণিত","ম্যাট্রিক্স ও নির্ণায়ক|ভেক্টর|সরলরেখা|বৃত্ত|বিন্যাস ও সমাবেশ|ত্রিকোণমিতিক অনুপাত|সংযুক্ত কোণের ত্রিকোণমিতিক অনুপাত|ফাংশন ও ফাংশনের লেখচিত্র|অন্তরীকরণ|যোগজীকরণ|জটিল সংখ্যা|বহুপদী ও বহুপদী সমীকরণ|কণিক|বিপরীত ত্রিকোণমিতিক ফাংশন|স্থিতিবিদ্যা|সমতলে বস্তুকণার গতি|সম্ভাবনা"},
+    {"জীববিজ্ঞান","কোষ ও এর গঠন|কোষ বিভাজন|কোষ রসায়ন|অণুজীব|শৈবাল ও ছত্রাক|ব্রায়োফাইটা ও টেরিডোফাইটা|নগ্নবীজী ও আবৃতবীজী উদ্ভিদ|টিস্যু ও টিস্যুতন্ত্র|উদ্ভিদ শারীরস্থান|উদ্ভিদ প্রজনন|জীবপ্রযুক্তি|জীবের পরিবেশ, বিস্তার ও সংরক্ষণ|মানব শারীরস্থান: সমন্বয় ও নিয়ন্ত্রণ|মানবদেহের প্রতিরক্ষা|জিনতত্ত্ব ও বিবর্তন"},
+    {"ICT","তথ্য ও যোগাযোগ প্রযুক্তি: বিশ্ব ও বাংলাদেশ প্রেক্ষিত|কমিউনিকেশন সিস্টেমস ও নেটওয়ার্কিং|সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস|ওয়েব ডিজাইন ও HTML|প্রোগ্রামিং ভাষা|ডেটাবেজ ম্যানেজমেন্ট সিস্টেম"},
+    {"বাংলা","অপরিচিতা|বিলাসী|আমার পথ|মানব-কল্যাণ|মাসি-পিসি|বায়ান্নর দিনগুলো|রেইনকোট|মহাজাগতিক কিউরেটর|নেকলেস|সোনার তরী|বিদ্রোহী|প্রতিদান|তাহারেই পড়ে মনে|আঠারো বছর বয়স|ফেব্রুয়ারি ১৯৬৯|আমি কিংবদন্তির কথা বলছি|নূরলদীনের কথা মনে পড়ে যায়|লোক-লোকান্তর|সিরাজউদ্দৌলা|লালসালু|ব্যাকরণ ও নির্মিতি"},
+    {"English","Reading comprehension|Vocabulary (synonym/antonym)|Grammar: right form of verbs|Preposition|Completing sentences|Narration|Modifiers|Connectors|Punctuation & capitalization|Paragraph writing|Completing story|Graph/chart description|Formal letter/email|Dialogue writing|Summary writing"}
+  };
+  java.util.Set<String> sylDone(){
+    java.util.Set<String> set=new java.util.HashSet<>();
+    String raw=prefs().getString("syllabusDone","");
+    if(raw!=null&&!raw.isEmpty())for(String k:raw.split(";"))if(!k.isEmpty())set.add(k);
+    return set;
+  }
+  void showSyllabus(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📚 অধ্যায় checklist",22,NAVY,true));
+    java.util.Set<String> done=sylDone();
+    int total=0,finished=0;
+    for(String[] sub:SYLLABUS){String[] ch=sub[1].split("\\|");total+=ch.length;
+      for(String c:ch)if(done.contains(sub[0]+"|"+c))finished++;}
+    int pct=total==0?0:finished*100/total;
+    LinearLayout sum=col();sum.setBackground(grad(PURPLE,BLUE,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,14));
+    sum.addView(tv("মোট অগ্রগতি: "+finished+"/"+total+" অধ্যায়  •  "+pct+"%",18,Color.WHITE,true));
+    sum.addView(tv(pct>=100?"🎉 সব অধ্যায় শেষ! এখন revision আর মক পরীক্ষা দাও।":pct>=50?"ভালো এগোচ্ছো — বাকি অধ্যায়গুলো একে একে শেষ করো।":"অধ্যায় পড়া শেষ হলেই টিক দাও, অগ্রগতি নিজে নিজে হিসাব হবে।",13,0xFFDDD6FE,false));
+    // subject chips
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,14,0,4);hs.addView(chips);root.addView(hs);
+    for(String[] sub:SYLLABUS){final String name=sub[0];
+      String[] ch=sub[1].split("\\|");int d=0;for(String c:ch)if(done.contains(name+"|"+c))d++;
+      TextView c=tv(name+" "+d+"/"+ch.length,13,name.equals(sylSubject)?Color.WHITE:NAVY,true);
+      c.setBackground(name.equals(sylSubject)?grad(PURPLE,BLUE,20):cardBg(cardC(),20));pad(c,16,9,16,9);
+      c.setMinHeight(dp(44));c.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(c,cp);
+      c.setOnClickListener(v->{sylSubject=name;showSyllabus();});}
+    String[] cur=null;for(String[] sub:SYLLABUS)if(sub[0].equals(sylSubject))cur=sub;
+    if(cur!=null){String[] ch=cur[1].split("\\|");
+      for(int i=0;i<ch.length;i++){final String key=cur[0]+"|"+ch[i];final boolean isDone=done.contains(key);
+        LinearLayout rc=row();rc.setBackground(cardBg(cardC(),14));pad(rc,14,12,14,12);
+        rc.addView(tv(isDone?"✅":"⬜",20,NAVY,false));
+        TextView t=tv("  "+(i+1)+". "+ch[i],15,isDone?MUT:NAVY,!isDone);
+        if(isDone)t.setPaintFlags(t.getPaintFlags()|android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+        rc.addView(t,new LinearLayout.LayoutParams(0,-2,1));
+        rc.setOnClickListener(v->{java.util.Set<String> d2=sylDone();
+          if(d2.contains(key))d2.remove(key);else{d2.add(key);logActivity("task");}
+          prefs().edit().putString("syllabusDone",String.join(";",d2)).apply();showSyllabus();});
+        root.addView(rc,lp(-1,-2,8));}}
+    root.addView(tv("সৎ কথা: অধ্যায়ের তালিকা HSC সিলেবাসের সাধারণ কাঠামো অনুযায়ী — বোর্ড/বছর অনুযায়ী ছোটখাটো বদল হতে পারে, কলেজের সিলেবাসের সঙ্গে মিলিয়ে নাও। টিক দিলে আজকের লক্ষ্যে ১ পয়েন্ট যোগ হয়।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+  // ---------- v3.8.0: mistake notebook ----------
+  String mistakeFilter="বাকি", mistakeReason="ধারণা বুঝিনি";
+  static final String[] MISTAKE_REASONS={"ধারণা বুঝিনি","সূত্র ভুল","হিসাবের ভুল","অসাবধানতা","সময় কম ছিল","প্রশ্ন বুঝিনি"};
+  int mistakeOpenCount(){int n=0;JSONArray a=prefArr("mistakeItems");
+    for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);
+      if(o!=null&&!o.optBoolean("resolved"))n++;}return n;}
+  void showMistakes(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🧯 ভুলের খাতা",22,NAVY,true));
+    JSONArray arr=prefArr("mistakeItems");
+    List<JSONObject> all=new ArrayList<>();
+    for(int i=0;i<arr.length();i++){JSONObject o=arr.optJSONObject(i);if(o!=null)all.add(o);}
+    Collections.sort(all,(a,b)->{int c=Boolean.compare(a.optBoolean("resolved"),b.optBoolean("resolved"));
+      return c!=0?c:Long.compare(b.optLong("ts"),a.optLong("ts"));});
+    int open=0;Map<String,Integer> byReason=new LinkedHashMap<>(),bySubject=new LinkedHashMap<>();
+    for(JSONObject o:all){if(!o.optBoolean("resolved"))open++;
+      byReason.put(o.optString("reason","অন্যান্য"),byReason.getOrDefault(o.optString("reason","অন্যান্য"),0)+1);
+      String sub=o.optString("subject","সাধারণ");
+      bySubject.put(sub,bySubject.getOrDefault(sub,0)+1);}
+    LinearLayout sum=col();sum.setBackground(grad(0xFFDC2626,AMBER,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,14));
+    sum.addView(tv(open==0?"🎉 বাকি ভুল নেই!":"বাকি ভুল: "+open+"টা",18,Color.WHITE,true));
+    sum.addView(tv("মোট "+all.size()+"টা  •  ঠিক হয়ে গেছে "+(all.size()-open)+"টা — একই ভুল আবার না করাই আসল জয়।",13,0xFFFFE4E6,false));
+    if(!all.isEmpty()){
+      StringBuilder why=new StringBuilder();
+      for(Map.Entry<String,Integer> e:byReason.entrySet()){
+        if(why.length()>0)why.append("  •  ");why.append(e.getKey()).append(": ").append(e.getValue());}
+      StringBuilder subs=new StringBuilder();
+      for(Map.Entry<String,Integer> e:bySubject.entrySet()){
+        if(subs.length()>0)subs.append("  •  ");subs.append(e.getKey()).append(": ").append(e.getValue());}
+      LinearLayout insight=col();insight.setBackground(cardBg(cardC(),14));pad(insight,14,12,14,12);
+      root.addView(insight,lp(-1,-2,10));
+      insight.addView(tv("🔎 কেন ভুল হচ্ছে: "+why,13,NAVY,true));
+      insight.addView(tv("🎓 কোন বিষয়ে বেশি: "+subs,13,MUT,false),lp(-1,-2,5));
+    }
+    root.addView(tv("＋ নতুন ভুল লিখে রাখো",18,NAVY,true),lp(-1,-2,18));
+    EditText subject=inputField("বিষয় — যেমন: পদার্থবিজ্ঞান");root.addView(subject,lp(-1,-2,10));
+    EditText topic=inputField("টপিক — যেমন: ভেক্টর");root.addView(topic,lp(-1,-2,10));
+    EditText mistake=inputField("কোথায় ভুল করেছিলে?");mistake.setMinLines(2);mistake.setGravity(Gravity.TOP);
+    root.addView(mistake,lp(-1,-2,10));
+    EditText correct=inputField("সঠিক পদ্ধতি / মনে রাখার কৌশল");correct.setMinLines(2);correct.setGravity(Gravity.TOP);
+    root.addView(correct,lp(-1,-2,10));
+    root.addView(tv("ভুলের কারণ বেছে নাও:",13,MUT,true),lp(-1,-2,12));
+    HorizontalScrollView rhs=new HorizontalScrollView(this);rhs.setHorizontalScrollBarEnabled(false);
+    LinearLayout rchips=row();pad(rchips,0,8,0,4);rhs.addView(rchips);root.addView(rhs);
+    List<TextView> reasonChips=new ArrayList<>();
+    for(String r:MISTAKE_REASONS){TextView c=tv(r,13,r.equals(mistakeReason)?Color.WHITE:NAVY,true);
+      c.setBackground(r.equals(mistakeReason)?grad(0xFFDC2626,AMBER,20):cardBg(cardC(),20));
+      pad(c,14,9,14,9);c.setMinHeight(dp(44));c.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);rchips.addView(c,cp);
+      reasonChips.add(c);
+      c.setOnClickListener(v->{mistakeReason=r;
+        for(TextView x:reasonChips){boolean on=r.equals(x.getText().toString());
+          x.setTextColor(on?Color.WHITE:inkC());
+          x.setBackground(on?grad(0xFFDC2626,AMBER,20):cardBg(cardC(),20));}});}
+    Button add=btn("💾 ভুলের খাতায় সেভ করো",PURPLE,Color.WHITE);
+    root.addView(add,lp(-1,dp(52),12));
+    add.setOnClickListener(v->{
+      String sub=subject.getText().toString().trim(),top=topic.getText().toString().trim();
+      String mis=mistake.getText().toString().trim(),cor=correct.getText().toString().trim();
+      if(mis.isEmpty()){toast("আগে ভুলটা লেখো");return;}
+      try{JSONObject o=new JSONObject();o.put("id",UUID.randomUUID().toString());
+        o.put("subject",sub.isEmpty()?"সাধারণ":sub);o.put("topic",top.isEmpty()?"সাধারণ":top);
+        o.put("mistake",mis);o.put("correct",cor);o.put("reason",mistakeReason);
+        o.put("resolved",false);o.put("ts",System.currentTimeMillis());
+        JSONArray a=prefArr("mistakeItems");a.put(o);savePrefArr("mistakeItems",a);
+        mistakeFilter="বাকি";toast("ভুলের খাতায় সেভ হয়েছে 🧯");showMistakes();
+      }catch(Exception e){toast("সেভ হয়নি");}});
+    // filters
+    LinearLayout fr=row();root.addView(fr,lp(-1,-2,20));
+    String[] filters={"বাকি","ঠিক হয়ে গেছে","সব"};
+    for(int i=0;i<filters.length;i++){final String f=filters[i];
+      Button b=btn(f,f.equals(mistakeFilter)?PURPLE:Color.WHITE,f.equals(mistakeFilter)?Color.WHITE:NAVY);
+      b.setTextSize(13);fr.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));
+      if(i<filters.length-1){View g=new View(this);fr.addView(g,new LinearLayout.LayoutParams(dp(8),1));}
+      b.setOnClickListener(v->{mistakeFilter=f;showMistakes();});}
+    int shown=0;
+    for(JSONObject o:all){
+      boolean resolved=o.optBoolean("resolved");
+      if("বাকি".equals(mistakeFilter)&&resolved)continue;
+      if("ঠিক হয়ে গেছে".equals(mistakeFilter)&&!resolved)continue;
+      shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv((resolved?"✅ ":"🧯 ")+o.optString("subject")+" › "+o.optString("topic"),16,NAVY,true));
+      card.addView(tv("কারণ: "+o.optString("reason")+"  •  "+new SimpleDateFormat("d MMM yyyy",Locale.ENGLISH).format(new Date(o.optLong("ts"))),12,MUT,false),lp(-1,-2,4));
+      card.addView(tv("❌ ভুল: "+o.optString("mistake"),14,0xFFDC2626,false),lp(-1,-2,8));
+      if(!o.optString("correct").isEmpty())
+        card.addView(tv("✅ সঠিক: "+o.optString("correct"),14,0xFF059669,false),lp(-1,-2,6));
+      LinearLayout actions=row();card.addView(actions,lp(-1,-2,12));
+      Button toggle=btn(resolved?"↩️ আবার বাকি রাখো":"✅ ঠিক হয়ে গেছে",resolved?Color.WHITE:PURPLE,resolved?NAVY:Color.WHITE);
+      toggle.setTextSize(13);actions.addView(toggle,new LinearLayout.LayoutParams(0,dp(48),1));
+      toggle.setOnClickListener(v->{try{
+        JSONArray a=prefArr("mistakeItems");
+        for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);
+          if(x!=null&&o.optString("id").equals(x.optString("id"))){
+            x.put("resolved",!resolved);if(!resolved)logActivity("task");break;}}
+        savePrefArr("mistakeItems",a);showMistakes();
+      }catch(Exception e){toast("বদলানো গেল না");}});
+      View ag=new View(this);actions.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+      Button toNote=btn("📝 নোটে সেভ",Color.WHITE,PURPLE);toNote.setTextSize(13);
+      actions.addView(toNote,new LinearLayout.LayoutParams(0,dp(48),1));
+      toNote.setOnClickListener(v->{try{JSONObject n=new JSONObject();long now=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","ভুলের খাতা");
+        n.put("subject",o.optString("subject"));n.put("topic",o.optString("topic"));
+        n.put("title","ভুল: "+o.optString("topic"));
+        n.put("body","❌ আমার ভুল:\n"+o.optString("mistake")
+          +"\n\n✅ সঠিক পদ্ধতি:\n"+o.optString("correct")
+          +"\n\n🔎 কারণ: "+o.optString("reason"));
+        n.put("tags","ভুলের খাতা");n.put("img","");n.put("ts",now);n.put("createdAt",now);
+        notes.put(n);logActivity("create");save();toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("নোটে সেভ হয়নি");}});
+      Button del=btn("🗑️ এই ভুলটা মুছো",Color.WHITE,0xFFDC2626);del.setTextSize(13);
+      card.addView(del,lp(-1,dp(46),8));
+      del.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("ভুলটা মুছবে?")
+        .setMessage("মুছে ফেললে এই ভুলের লেখা আর ফিরে আসবে না।")
+        .setPositiveButton("মুছো",(d,w)->{
+          JSONArray a=prefArr("mistakeItems"),keep=new JSONArray();
+          for(int i=0;i<a.length();i++){JSONObject x=a.optJSONObject(i);
+            if(x!=null&&!o.optString("id").equals(x.optString("id")))keep.put(x);}
+          savePrefArr("mistakeItems",keep);toast("মুছে গেছে");showMistakes();})
+        .setNegativeButton("থাক",null).show());
+    }
+    if(shown==0)root.addView(tv(all.isEmpty()
+      ?"এখনো কোনো ভুল লেখা হয়নি। মক পরীক্ষা বা অনুশীলনে ভুল হলেই এখানে লিখে রাখো — পরেরবার একই ভুল হবে না।"
+      :"এই তালিকায় এখন কিছু নেই।",14,MUT,false),lp(-1,-2,16));
+    setContentView(sv);
+  }
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
