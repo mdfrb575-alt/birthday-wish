@@ -221,9 +221,65 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(
 .cake-btn img{transition:transform .35s ease}.cake-btn:hover img{transform:scale(1.04)}
 .sec{content-visibility:auto;contain-intrinsic-size:auto 320px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== Enigma light premium redesign ===== */
+:root{--ink:#111;--paper:#f6f5f1;--lemon:#f3efb8;--accent:#e8c832}
+body{color:var(--ink);background:var(--paper)}
+body.theme-gold{--accent:#d9a400;--accent2:#f3efb8;background:linear-gradient(180deg,#faf8ef,#f4f1e4)}
+body.theme-pink{--accent:#e7548c;--accent2:#ffe3ee;background:linear-gradient(180deg,#fff7fa,#fdeef4)}
+body.theme-blue{--accent:#2f7fd0;--accent2:#dcefff;background:linear-gradient(180deg,#f5fafe,#e9f4fd)}
+body.theme-green{--accent:#2e9e5b;--accent2:#dcf5e4;background:linear-gradient(180deg,#f6fcf7,#eaf7ee)}
+body.theme-sunset{--accent:#f07840;--accent2:#ffe4d1;background:linear-gradient(180deg,#fff9f3,#ffeee2)}
+body.theme-blackgold{--accent:#b8912a;--accent2:#f3efb8;background:linear-gradient(180deg,#faf8f0,#f1ecd9)}
+body::before,body::after{display:none}
+.bg-word{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:clamp(72px,22vw,190px);line-height:.92;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:2px rgba(17,17,17,.07);pointer-events:none;user-select:none;text-transform:uppercase}
+.bg-blob{position:fixed;z-index:0;width:72vw;height:72vw;max-width:560px;max-height:560px;left:50%;top:6vh;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#f0eee6 55%,#e3e0d2);box-shadow:inset -30px -40px 80px rgba(0,0,0,.06),0 40px 90px rgba(0,0,0,.08);pointer-events:none}
+.star{background:#d9c95a}
+.wrap{max-width:720px}
+.badge{background:#111;color:#fff;border:none;letter-spacing:.14em;font-size:11px;padding:9px 20px;box-shadow:0 12px 28px rgba(0,0,0,.18)}
+h1{color:#111;filter:none;font-size:clamp(42px,11vw,68px);letter-spacing:-.03em;line-height:1.05}
+.h1-text{background:none;-webkit-background-clip:initial;background-clip:initial;color:#111;animation:none}
+.sub{color:#444;opacity:1}
+.card,.sec{background:#fff;border:1px solid rgba(17,17,17,.07);border-radius:34px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 30px 70px rgba(30,28,18,.10)}
+.card::before,.sec::before{display:none}
+label{color:#111}
+input,textarea{background:#f7f6f2;border:1px solid rgba(17,17,17,.10);color:#111;border-radius:18px;box-shadow:none}
+input::placeholder,textarea::placeholder{color:#9a978c}
+input:focus,textarea:focus{border-color:#111;box-shadow:0 0 0 4px var(--lemon);transform:none}
+.hint-sm{color:#777;opacity:1}
+.cake-btn{background:#faf9f5;border:2px solid rgba(17,17,17,.08);color:#111;box-shadow:0 14px 32px rgba(30,28,18,.08)}
+.cake-btn.active{border-color:#111;background:var(--lemon);box-shadow:0 18px 38px rgba(30,28,18,.14)}
+.cake-preview{border:none;box-shadow:0 24px 50px rgba(30,28,18,.16)}
+.theme-btn{color:#111}
+.theme-btn .tl{background:#fff}
+.theme-btn.active{border-color:#111;box-shadow:0 16px 32px rgba(30,28,18,.16)}
+.live{background:var(--lemon)!important;border:none;box-shadow:none;color:#111}
+.live .lh{color:#111;background:none;-webkit-background-clip:initial;background-clip:initial;letter-spacing:-.02em}
+.live img{border:none;box-shadow:0 18px 40px rgba(30,28,18,.20)}
+.btn{background:#111;color:#fff;border-radius:999px;padding:17px 22px;box-shadow:0 16px 34px rgba(17,17,17,.22)}
+.btn::after{display:none}
+.btn.wa{background:#1fae55}
+.btn.ghost{background:#fff;color:#111;border:1.5px solid rgba(17,17,17,.16);box-shadow:none}
+#linkBox{background:#f7f6f2;border:1.5px dashed rgba(17,17,17,.25);color:#111}
+.hero{padding-top:18px}
+.hb{color:#111;filter:none;letter-spacing:-.03em}
+.hb span{background:none;-webkit-background-clip:initial;background-clip:initial;color:#111}
+.name{color:#111;text-shadow:none;letter-spacing:-.02em}
+.age{background:var(--lemon);border:none;color:#111;backdrop-filter:none;box-shadow:0 10px 24px rgba(30,28,18,.12)}
+.photo{border:5px solid #fff;box-shadow:0 22px 48px rgba(30,28,18,.22)}
+#cake3d{background:radial-gradient(ellipse 82% 66% at 50% 42%,#fffdf2,var(--lemon) 72%,#e9e3ae);border:none;border-radius:38px;box-shadow:0 34px 76px rgba(30,28,18,.16),inset 0 1px 0 #fff}
+.hint{background:#111;color:#fff;border:none;backdrop-filter:none;opacity:1}
+.sec h2{color:#111;letter-spacing:-.02em}
+.msg,.from{color:#333}
+.envelope,.gift{background:var(--lemon);border:none;box-shadow:0 24px 50px rgba(30,28,18,.16)}
+.gallery img{border:4px solid #fff;box-shadow:0 16px 36px rgba(30,28,18,.16)}
+#musicToggle{background:#111;color:#fff;border:none;box-shadow:0 16px 34px rgba(17,17,17,.28)}
+#toast{background:#111}
+@media(max-width:820px){.card,.sec{backdrop-filter:none}}
 </style>
 </head>
 <body class="theme-gold">
+<div class="bg-blob"></div><div class="bg-word">Happy<br>Birthday</div>
 <div id="stars"></div>
 <canvas id="confetti"></canvas>
 <div class="wrap">
