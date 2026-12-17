@@ -28,10 +28,11 @@ img.note{width:100%;border-radius:14px;margin-top:14px;cursor:zoom-in}
 .pageLabel{color:#7c3aed;font-weight:800;margin-top:18px}
 body.dark .card{background:#1e293b;color:#f1f5f9}body.dark .body{color:#cbd5e1}
 #darkBtn{position:fixed;top:14px;right:14px;z-index:60;background:rgba(17,24,39,.85);color:#fff;border:0;border-radius:999px;padding:10px 14px;font-size:16px}
+@media print{#darkBtn,#printBtn,#fs{display:none!important}body{background:#fff}.wrap{max-width:100%}}
 </style></head><body>
 <div id="fs"><div class="bar top"><button id="close">✕</button><b id="fsTitle">নোট</b><span class="hint">দুই আঙুলে zoom • টেনে সরাও • দুইবার চাপে বড়</span><span id="pg"></span><span id="pct"></span></div>
 <img id="fsImg" alt="নোটের ছবি"><canvas id="draw"></canvas>
-<div class="bar bot"><button id="prev">‹ আগের</button><button id="next">পরের ›</button><button id="fit">↔️ Fit</button><button id="enh">✨ লেখা স্পষ্ট</button><button id="pen">🖊️ আঁকো</button><button id="col">🎨 রং</button><button id="undo">⌫ আঁকা মুছো</button><button id="zin">🔍＋</button><button id="zout">🔍－</button><button id="dl">⬇️ Download</button></div></div><button id="darkBtn" title="Dark mode">🌙</button><div class="wrap">
+<div class="bar bot"><button id="prev">‹ আগের</button><button id="next">পরের ›</button><button id="fit">↔️ Fit</button><button id="enh">✨ লেখা স্পষ্ট</button><button id="pen">🖊️ আঁকো</button><button id="col">🎨 রং</button><button id="undo">⌫ আঁকা মুছো</button><button id="zin">🔍＋</button><button id="zout">🔍－</button><button id="dl">⬇️ Download</button></div></div><button id="darkBtn" title="Dark mode">🌙</button><button id="printBtn" title="Print / PDF" style="position:fixed;top:14px;right:76px;z-index:60;background:rgba(17,24,39,.85);color:#fff;border:0;border-radius:999px;padding:10px 14px;font-size:16px">🖨️</button><div class="wrap">
 <div class="brand"><h1>📓 নোটখাতা</h1><p>বই › বিষয় › টপিক — সব নোট সাজানো</p></div>
 <div class="card" id="card"><div class="err">নোট আনা হচ্ছে…</div></div>
 <div class="foot">এই নোটটা নোটখাতা অ্যাপ থেকে শেয়ার করা হয়েছে।<br>অ্যাপে কোড দিয়েও নোটটা নিজের খাতায় আনা যাবে।</div>
@@ -57,6 +58,7 @@ async function topic(c){const b=await crypto.subtle.digest('SHA-256',new TextEnc
  }catch(e){card.innerHTML='<div class="err">😕 এই লিংকে নোট পাওয়া গেল না।<br>লিংকটা ঠিক আছে কিনা দেখো।</div>';}
 })();
 
+document.getElementById('printBtn').onclick=()=>window.print();
 const darkBtn=document.getElementById('darkBtn');
 if(localStorage.getItem('notekhata-dark')==='1'){document.body.classList.add('dark');darkBtn.textContent='☀️';}
 darkBtn.onclick=()=>{const on=document.body.classList.toggle('dark');darkBtn.textContent=on?'☀️':'🌙';

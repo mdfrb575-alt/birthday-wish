@@ -30,13 +30,15 @@
 
 - **হারানো-রোধ + খোঁজ (v1.8.0):** নোট বদলানোর সময় সেভ না করে বের হতে চাইলে সতর্কবার্তা (সেভ/বের হও/থাকো); এডিটর থেকে বোর্ডে আঁকলে বা ছবি বড় করে দেখলে ফিরে এলে লেখা ও পৃষ্ঠা ঠিক থাকে (নতুন নোটের বোর্ড আলাদা নোট হয় না); হোমে নোটের সংখ্যা + এক চাপে সব filter মুছো; একাধিক শব্দ দিয়ে খোঁজা যায়; কপি নোটে পুরোনো হিসাব (views/reminder) থাকে না; বোতাম/chip বড় touch target + accessibility label
 
+- **Archive + পড়ার মোড (v2.0.0):** 🗄️ পুরোনো নোট Archive-এ আলাদা রাখা (হোম পরিষ্কার, long-press থেকেও), Archive থেকে খোলা/ফেরানো; 📖 পড়ার মোড — কাগজের/রাতের রং, A−/A＋ লেখার আকার, পড়ার সময় screen জেগে থাকে; নোটে শব্দ সংখ্যা + পড়ার সময়, এক চাপে লেখা কপি; শেয়ার viewer-এ 🖨️ print/PDF
+
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
 - ফ্রি cloud storage সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.8.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-2.0.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34
