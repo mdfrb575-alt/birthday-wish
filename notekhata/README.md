@@ -61,13 +61,15 @@
 
 - **English শব্দভাণ্ডার (v3.5.0):** 🔤 HSC-তে বারবার আসা ৩৬টা শব্দ — বাংলা অর্থ, synonym/antonym, উদাহরণ বাক্য; শব্দ/অর্থ দিয়ে খোঁজা, কপি, নোটে সেভ, 🎲 এলোমেলো শব্দে অর্থ মনে করে নিজেকে যাচাই
 
+- **ICT সংখ্যা পদ্ধতি ও লজিক গেট (v3.6.0):** 💻 binary/octal/decimal/hexadecimal রূপান্তর (ভুল base-এর সংখ্যা ধরিয়ে দেয়), 0–255-এর 8-bit binary ও 1's/2's complement, ফল কপি ও নোটে সেভ; 🔌 A/B বদলে AND/OR/NOT/NAND/NOR/XOR/XNOR গেটের ফল ও universal gate-এর নোট
+
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
 - ফ্রি cloud storage সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-3.5.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-3.6.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34

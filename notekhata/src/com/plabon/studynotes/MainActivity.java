@@ -436,6 +436,8 @@ public class MainActivity extends Activity {
     body.addView(routineB,lp(-1,dp(50),10));routineB.setOnClickListener(v->showRoutineHomework());
     Button vocabB=btn("🔤 English শব্দভাণ্ডার — HSC দরকারি শব্দ, অর্থ ও উদাহরণ",Color.WHITE,0xFF2563EB);
     body.addView(vocabB,lp(-1,dp(50),10));vocabB.setOnClickListener(v->showVocab());
+    Button ictB=btn("💻 ICT সংখ্যা পদ্ধতি ও লজিক গেট — binary/hex রূপান্তর, truth table",Color.WHITE,0xFF0F766E);
+    body.addView(ictB,lp(-1,dp(50),10));ictB.setOnClickListener(v->showIct());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2224,7 +2226,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v3.5.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v3.6.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2253,6 +2255,7 @@ public class MainActivity extends Activity {
         +"• 🗓️ ক্লাস রুটিন ও হোমওয়ার্ক: সপ্তাহের রুটিন দিন অনুযায়ী সাজানো (আজকের দিন আলাদা রঙে), হোমওয়ার্ক জমার তারিখসহ — মেয়াদ পেরোলে লাল দেখায়\n"
         +"• 🔤 English শব্দভাণ্ডার: HSC-র দরকারি শব্দের বাংলা অর্থ, synonym/antonym ও উদাহরণ — খোঁজা, কপি, নোটে সেভ আর এলোমেলো শব্দে নিজেকে যাচাই করা যায়\n"
         +"• 🎓 GPA হিসাব: মূল বিষয়ের নম্বর কমা দিয়ে লিখলেই SSC/HSC নিয়মে GPA (৪র্থ বিষয়ের বোনাসসহ); সঙ্গে ⚛️ পর্যায় সারণি — মৌল খুঁজে তথ্য কপি করা যায়\n"
+        +"• 💻 ICT টুল: binary/octal/decimal/hexadecimal রূপান্তর, 8-bit 2's complement আর AND/OR/NOT/NAND/NOR/XOR/XNOR গেটের truth table — ফল কপি ও নোটে সেভ করা যায়\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
         +"• শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই\n"
@@ -2944,6 +2947,84 @@ public class MainActivity extends Activity {
       public void afterTextChanged(Editable a){}});
     render.run();setContentView(sv);
   }
+
+  int ictBase=10; boolean ictA=true,ictB=false;
+  void showIct(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  💻 ICT সংখ্যা পদ্ধতি",22,NAVY,true));
+    root.addView(tv("HSC ICT অধ্যায় ৩ — সংখ্যা লিখে তার ভিত্তি (base) বেছে নাও, বাকি তিন পদ্ধতিতে রূপান্তর দেখাবে।",13,MUT,false),lp(-1,-2,12));
+    EditText in=inputField("সংখ্যা লিখো — যেমন: 25 / 11001 / 1A");root.addView(in,lp(-1,-2,14));
+    LinearLayout br=row();root.addView(br,lp(-1,-2,10));
+    int[] bases={2,8,10,16};String[] bn={"Binary (2)","Octal (8)","Decimal (10)","Hex (16)"};
+    for(int i=0;i<4;i++){final int b=bases[i];
+      Button c=btn(bn[i],ictBase==b?PURPLE:Color.WHITE,ictBase==b?Color.WHITE:NAVY);c.setTextSize(12);
+      br.addView(c,new LinearLayout.LayoutParams(0,dp(48),1));
+      if(i<3){View g=new View(this);br.addView(g,new LinearLayout.LayoutParams(dp(6),1));}
+      c.setOnClickListener(v->{ictBase=b;showIctKeep(in.getText().toString());});}
+    TextView out=tv("",16,NAVY,false);out.setBackground(cardBg(cardC(),16));pad(out,16,14,16,14);
+    root.addView(out,lp(-1,-2,12));
+    final String[] last={""};
+    Runnable calc=()->{String t=in.getText().toString().trim().toUpperCase(Locale.ENGLISH);
+      if(t.isEmpty()){out.setText("সংখ্যা লিখলেই রূপান্তর দেখাবে।");last[0]="";return;}
+      try{long v=Long.parseLong(t,ictBase);
+        StringBuilder sb=new StringBuilder();
+        sb.append("Binary (2):  ").append(Long.toString(v,2)).append("\n");
+        sb.append("Octal (8):  ").append(Long.toString(v,8)).append("\n");
+        sb.append("Decimal (10):  ").append(v).append("\n");
+        sb.append("Hexadecimal (16):  ").append(Long.toString(v,16).toUpperCase(Locale.ENGLISH));
+        if(v>=0&&v<=255){String bin=String.format("%8s",Long.toString(v,2)).replace(' ','0');
+          StringBuilder inv=new StringBuilder();for(char ch:bin.toCharArray())inv.append(ch=='0'?'1':'0');
+          sb.append("\n\n8-bit binary:  ").append(bin);
+          sb.append("\n1's complement:  ").append(inv);
+          sb.append("\n2's complement (−").append(v).append("):  ")
+            .append(String.format("%8s",Long.toString((256-v)%256,2)).replace(' ','0'));}
+        out.setText(sb.toString());last[0]=sb.toString();
+      }catch(Exception e){out.setText("⚠️ এই সংখ্যাটা base "+ictBase+"-এ হয় না।\nBinary-তে শুধু 0/1, Octal-এ 0–7, Decimal-এ 0–9, Hex-এ 0–9 ও A–F থাকে।");last[0]="";}};
+    in.addTextChangedListener(new TextWatcher(){
+      public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){calc.run();}
+      public void afterTextChanged(Editable a){}});
+    if(ictKeep!=null&&!ictKeep.isEmpty()){in.setText(ictKeep);in.setSelection(ictKeep.length());}
+    calc.run();
+    LinearLayout ar=row();root.addView(ar,lp(-1,-2,12));
+    Button copy=btn("📋 ফল কপি",Color.WHITE,NAVY);ar.addView(copy,new LinearLayout.LayoutParams(0,dp(50),1));
+    View g2=new View(this);ar.addView(g2,new LinearLayout.LayoutParams(dp(8),1));
+    Button saveB=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);ar.addView(saveB,new LinearLayout.LayoutParams(0,dp(50),1));
+    copy.setOnClickListener(v->{if(last[0].isEmpty()){toast("আগে ঠিক সংখ্যা লিখো");return;}
+      android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+      cm.setPrimaryClip(ClipData.newPlainText("ict",last[0]));toast("কপি হয়েছে 📋");});
+    saveB.setOnClickListener(v->{if(last[0].isEmpty()){toast("আগে ঠিক সংখ্যা লিখো");return;}
+      try{JSONObject o=new JSONObject();o.put("id",System.currentTimeMillis());
+        o.put("book","ICT");o.put("subject","সংখ্যা পদ্ধতি");o.put("topic","রূপান্তর");
+        o.put("title","রূপান্তর: "+in.getText().toString().trim()+" (base "+ictBase+")");
+        o.put("body",last[0]);o.put("tags","ict,সংখ্যা পদ্ধতি");
+        o.put("ts",System.currentTimeMillis());o.put("createdAt",System.currentTimeMillis());
+        notes.put(o);save();toast("নোটে সেভ হয়েছে 💻");}catch(Exception e){toast("সেভ হয়নি");}});
+    root.addView(tv("🔌 লজিক গেট — A আর B বদলে ফল দেখো",18,NAVY,true),lp(-1,-2,22));
+    LinearLayout gr=row();root.addView(gr,lp(-1,-2,10));
+    Button aB=btn("A = "+(ictA?1:0),ictA?PURPLE:Color.WHITE,ictA?Color.WHITE:NAVY);
+    gr.addView(aB,new LinearLayout.LayoutParams(0,dp(54),1));
+    View g3=new View(this);gr.addView(g3,new LinearLayout.LayoutParams(dp(8),1));
+    Button bB=btn("B = "+(ictB?1:0),ictB?PURPLE:Color.WHITE,ictB?Color.WHITE:NAVY);
+    gr.addView(bB,new LinearLayout.LayoutParams(0,dp(54),1));
+    aB.setOnClickListener(v->{ictA=!ictA;ictKeep=in.getText().toString();showIct();});
+    bB.setOnClickListener(v->{ictB=!ictB;ictKeep=in.getText().toString();showIct();});
+    boolean and=ictA&&ictB,or=ictA||ictB,xor=ictA^ictB;
+    String gates="AND (A·B) = "+(and?1:0)+"\nOR (A+B) = "+(or?1:0)
+      +"\nNOT A (Ā) = "+(!ictA?1:0)+"    NOT B (B̄) = "+(!ictB?1:0)
+      +"\nNAND = "+(!and?1:0)+"\nNOR = "+(!or?1:0)
+      +"\nXOR (A⊕B) = "+(xor?1:0)+"\nXNOR = "+(!xor?1:0);
+    TextView gt=tv(gates,16,NAVY,false);gt.setBackground(cardBg(cardC(),16));pad(gt,16,14,16,14);
+    root.addView(gt,lp(-1,-2,12));
+    root.addView(tv("মনে রাখো: NAND আর NOR হলো universal gate — শুধু এদের দিয়েই সব গেট বানানো যায়। XOR-এ দুটো input আলাদা হলেই ফল 1।",13,MUT,false),lp(-1,-2,12));
+    setContentView(sv);
+  }
+  String ictKeep="";
+  void showIctKeep(String t){ictKeep=t;showIct();}
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
