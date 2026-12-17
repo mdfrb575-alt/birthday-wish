@@ -488,6 +488,10 @@ public class MainActivity extends Activity {
     body.addView(islB,lp(-1,dp(50),10));islB.setOnClickListener(v->showIslam());
     Button swB=btn("🤝 সমাজকর্ম — পদ্ধতি, সমস্যা, কল্যাণ, নিরাপত্তা এক জায়গায়",Color.WHITE,0xFF0F766E);
     body.addView(swB,lp(-1,dp(50),10));swB.setOnClickListener(v->showSocialWork());
+    Button agB=btn("🌾 কৃষি শিক্ষা — মাটি, ফসল, সেচ, খামার এক জায়গায়",Color.WHITE,0xFF15803D);
+    body.addView(agB,lp(-1,dp(50),10));agB.setOnClickListener(v->showAgriculture());
+    Button hsB=btn("🏠 গার্হস্থ্য বিজ্ঞান — খাদ্য, পুষ্টি, শিশু, গৃহ এক জায়গায়",Color.WHITE,0xFFBE185D);
+    body.addView(hsB,lp(-1,dp(50),10));hsB.setOnClickListener(v->showHomeScience());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2276,7 +2280,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.1.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.3.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2330,6 +2334,8 @@ public class MainActivity extends Activity {
         +"• 👥 সমাজবিজ্ঞান: সমাজ ও সংস্কৃতি, সামাজিকীকরণ, পরিবার, স্তরবিন্যাস, বিচ্যুতি ও সামাজিক পরিবর্তনের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🕌 ইসলাম শিক্ষা: ঈমান ও ইসলামের ভিত্তি, কুরআন-হাদিস, নামাজ-রোজা-জাকাত-হজ, আখলাক ও নবী-রাসূলদের জীবনীর quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🤝 সমাজকর্ম: ব্যক্তি-দল-সমষ্টি পদ্ধতি, দারিদ্র্য-বেকারত্ব-মাদক-বাল্যবিবাহ, শিশু-নারী কল্যাণ, সামাজিক নিরাপত্তা ও ক্ষুদ্রঋণের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🌾 কৃষি শিক্ষা: মাটি ও সার, ধান-গম-ভুট্টাসহ ফসল, সেচ, বালাই ব্যবস্থাপনা, পশু-মাছের খামার ও কৃষি অর্থনীতির quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🏠 গার্হস্থ্য বিজ্ঞান: খাদ্য ও পুষ্টি, শিশু বিকাশ, বস্ত্র-পোশাক, গৃহ ব্যবস্থাপনা ও পারিবারিক স্বাস্থ্যের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -5634,6 +5640,209 @@ public class MainActivity extends Activity {
     root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — বিস্তারিত ও উদাহরণের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
+
+
+  // ---------- v6.3.0: কৃষি শিক্ষা quick revision ----------
+  static final String[][] AGRICULTURE={
+    {"কৃষির ভিত্তি", "কৃষি কাকে বলে", "কৃষি হলো জমি চাষ করে ফসল উৎপাদন এবং পশুপালন, মৎস্য ও বনজ সম্পদ ব্যবস্থাপনার মাধ্যমে খাদ্য ও কাঁচামাল জোগানের কাজ। বাংলাদেশের অর্থনীতি ও কর্মসংস্থানে কৃষির ভূমিকা বড়; খাদ্যনিরাপত্তা এর ওপর নির্ভর করে।"},
+    {"কৃষির ভিত্তি", "ফসলের শ্রেণিবিভাগ", "ব্যবহার অনুযায়ী ফসল খাদ্যশস্য (ধান, গম), ডাল, তেলবীজ, সবজি, ফল, আঁশজাতীয় (পাট, তুলা) ও অর্থকরী ফসলে ভাগ করা হয়। মৌসুম অনুযায়ী রবি (শীতকালীন), খরিফ-১ ও খরিফ-২ (বর্ষাকালীন) ফসল হয়।"},
+    {"কৃষির ভিত্তি", "বীজ ও বীজতলা", "ভালো বীজের গুণ হলো উচ্চ অঙ্কুরোদগম, বিশুদ্ধতা ও রোগমুক্ত থাকা। বীজতলায় চারা তৈরি করে মূল জমিতে রোপণ করলে চারা বাছাই ও যত্ন সহজ হয়। বীজ শোধন করলে বীজবাহিত রোগ কমে।"},
+    {"কৃষির ভিত্তি", "জমি তৈরি ও বপন", "লাঙল-মই দিয়ে জমি ঝুরঝুরে করে আগাছা পরিষ্কার করাই জমি তৈরি। সারিতে বপন বা রোপণ করলে সার, সেচ ও আগাছা দমন সহজ হয় এবং গাছ সমান আলো-বাতাস পায়। সঠিক দূরত্বে গাছ থাকলে ফলন বাড়ে।"},
+    {"মাটি ও সার", "মাটির উপাদান ও pH", "মাটিতে খনিজ কণা, জৈব পদার্থ, পানি ও বাতাস থাকে। pH ৭ হলে মাটি নিরপেক্ষ, কম হলে অম্লীয়, বেশি হলে ক্ষারীয়। বেশিরভাগ ফসল সামান্য অম্লীয় থেকে নিরপেক্ষ মাটিতে ভালো হয়; অম্লীয় মাটিতে চুন দেওয়া হয়।"},
+    {"মাটি ও সার", "জৈব সার ও কম্পোস্ট", "গোবর, আবর্জনা ও উদ্ভিদের অবশেষ পচিয়ে তৈরি সার জৈব সার। এটি মাটির গঠন ও পানি ধারণক্ষমতা বাড়ায় এবং ধীরে ধীরে পুষ্টি দেয়। কম্পোস্ট তৈরিতে আর্দ্রতা ও বাতাস চলাচল ঠিক রাখতে হয়।"},
+    {"মাটি ও সার", "রাসায়নিক সার: N, P, K", "ইউরিয়া নাইট্রোজেন (পাতা ও বৃদ্ধি), টিএসপি ফসফরাস (শিকড় ও ফুল-ফল) এবং এমওপি পটাশ (রোগ প্রতিরোধ ও দানা ভরাট) জোগায়। মাটি পরীক্ষা করে মাত্রা ঠিক করলে খরচ ও পরিবেশ দূষণ দুটোই কমে।"},
+    {"মাটি ও সার", "সুষম সার ও মাটি ক্ষয়", "গাছের প্রয়োজন অনুযায়ী সব পুষ্টি উপাদান সঠিক অনুপাতে দেওয়াই সুষম সার প্রয়োগ। পানি ও বাতাসে উপরের উর্বর মাটি ধুয়ে যাওয়া মাটি ক্ষয়; আচ্ছাদন ফসল, ধাপ চাষ ও গাছ লাগিয়ে ক্ষয় রোধ করা যায়।"},
+    {"ফসল উৎপাদন", "ধান চাষ", "বাংলাদেশের প্রধান খাদ্যশস্য ধান — আউশ, আমন ও বোরো মৌসুমে হয়। বোরোতে সেচ লাগে বেশি, আমন বৃষ্টিনির্ভর। সঠিক বয়সের চারা, সারিতে রোপণ, সময়মতো সার ও পানি ব্যবস্থাপনায় ফলন বাড়ে।"},
+    {"ফসল উৎপাদন", "গম ও ভুট্টা", "গম রবি মৌসুমের ফসল, ঠান্ডা আবহাওয়া ও সেচ পেলে ভালো হয়। ভুট্টা খাদ্য ও পশুখাদ্য দুটোতেই ব্যবহৃত হয় এবং ধানের চেয়ে কম পানিতে হয়। দুটোতেই আগাছা দমন ও সঠিক সার মাত্রা জরুরি।"},
+    {"ফসল উৎপাদন", "সবজি ও ফল চাষ", "সবজি দ্রুত ফলন দেয় ও পুষ্টির ভালো উৎস; বসতবাড়ির আঙিনায়ও চাষ করা যায়। ফল গাছে কলম করলে মাতৃগাছের গুণ বজায় থাকে ও তাড়াতাড়ি ফল আসে। ছাঁটাই ও সঠিক দূরত্বে রোপণ ফলনে সাহায্য করে।"},
+    {"ফসল উৎপাদন", "বালাই ও সমন্বিত ব্যবস্থাপনা (IPM)", "পোকা, রোগ ও আগাছা মিলে বালাই। IPM-এ প্রথমে প্রতিরোধী জাত, ফাঁদ, উপকারী পোকা ও যান্ত্রিক উপায় ব্যবহার করে শেষ উপায় হিসেবে সঠিক মাত্রায় কীটনাশক দেওয়া হয় — এতে খরচ ও দূষণ কমে।"},
+    {"পানি ও সেচ", "সেচের পদ্ধতি", "জমিতে কৃত্রিমভাবে পানি দেওয়াই সেচ। প্লাবন সেচে পানি বেশি লাগে; ফোঁটা সেচ (ড্রিপ) ও ছিটানো সেচে (স্প্রিংকলার) পানি সাশ্রয় হয়। ফসলের ধাপ অনুযায়ী পানি দিলে অপচয় কমে।"},
+    {"পানি ও সেচ", "নিষ্কাশন ও জলাবদ্ধতা", "অতিরিক্ত পানি জমি থেকে বের করে দেওয়া নিষ্কাশন। জলাবদ্ধতায় শিকড়ে বাতাস পৌঁছায় না, গাছ হলুদ হয়ে ফলন কমে। নালা ও বাঁধ ঠিক রাখলে বর্ষায় ক্ষতি কম হয়।"},
+    {"পানি ও সেচ", "খরা ও লবণাক্ততা", "খরায় মাটির আর্দ্রতা ধরে রাখতে আচ্ছাদন (মালচিং) ও খরা-সহনশীল জাত কাজে লাগে। উপকূলে লবণাক্ত মাটিতে লবণ-সহনশীল ধানের জাত ও মিঠা পানির সেচ ব্যবহার হয়। বৃষ্টির পানি সংরক্ষণ দুই সমস্যাতেই সাহায্য করে।"},
+    {"পানি ও সেচ", "আবহাওয়া ও কৃষি", "বৃষ্টি, তাপমাত্রা ও আর্দ্রতা ফসলের বৃদ্ধি ও রোগের প্রকোপ ঠিক করে। আবহাওয়ার পূর্বাভাস দেখে বপন, সার ও কীটনাশক প্রয়োগের সময় ঠিক করলে ক্ষতি কমে। ঘূর্ণিঝড়-বন্যার সতর্কতায় ফসল আগাম কাটা যায়।"},
+    {"পশু, মাছ ও খামার", "গবাদি পশু পালন", "গরু-ছাগল পালনে সুষম খাদ্য (সবুজ ঘাস, খড়, দানাদার), পরিষ্কার বাসস্থান ও নিয়মিত টিকা জরুরি। কৃত্রিম প্রজননে উন্নত জাতের বাছুর পাওয়া যায়। অসুস্থ পশু আলাদা রেখে পশুচিকিৎসকের পরামর্শ নিতে হয়।"},
+    {"পশু, মাছ ও খামার", "হাঁস-মুরগি পালন", "মুরগি পালনে তাপ, আলো, বায়ু চলাচল ও টিকার সময়সূচি গুরুত্বপূর্ণ। ডিমের জন্য লেয়ার ও মাংসের জন্য ব্রয়লার জাত পালন করা হয়। খামারে জীবাণুমুক্ত পরিবেশ রোগ ছড়ানো রোধ করে।"},
+    {"পশু, মাছ ও খামার", "মৎস্য চাষ", "পুকুরে রুই, কাতলা, মৃগেল একসঙ্গে চাষ করলে পানির বিভিন্ন স্তরের খাবার ব্যবহৃত হয়। পুকুরে চুন ও সার দিয়ে প্রাকৃতিক খাদ্য বাড়ানো হয়। পানির অক্সিজেন কমলে মাছ ভেসে ওঠে — তখন পানি বদল বা বাতাস দিতে হয়।"},
+    {"পশু, মাছ ও খামার", "সমন্বিত খামার", "একই জমিতে ফসল, পশু, মাছ ও হাঁস-মুরগি মিলিয়ে চাষ করাই সমন্বিত খামার। এক অংশের বর্জ্য অন্য অংশের উপকরণ হয় — যেমন গোবর সার, পুকুরের পানি সেচে। এতে আয় বাড়ে ও ঝুঁকি কমে।"},
+    {"কৃষি অর্থনীতি ও বাংলাদেশ", "কৃষি ঋণ ও ভর্তুকি", "বীজ, সার ও যন্ত্র কেনার জন্য কৃষক ব্যাংক ও এনজিও থেকে কৃষি ঋণ পান। সার ও সেচে সরকারি ভর্তুকি উৎপাদন খরচ কমায়। ঋণ সঠিক কাজে ব্যবহার ও সময়মতো পরিশোধ করা জরুরি।"},
+    {"কৃষি অর্থনীতি ও বাংলাদেশ", "ফসল সংরক্ষণ ও বিপণন", "কাটার পর শুকিয়ে আর্দ্রতা কমালে ধান-ডাল গুদামে ভালো থাকে। হিমাগারে আলু ও সবজি সংরক্ষণ করা যায়। সমবায়ের মাধ্যমে বিক্রি করলে মধ্যস্বত্বভোগীর হাতে লাভ কম যায়, কৃষক ন্যায্য দাম পান।"},
+    {"কৃষি অর্থনীতি ও বাংলাদেশ", "কৃষি সম্প্রসারণ ও গবেষণা", "কৃষি সম্প্রসারণ কর্মীরা নতুন জাত ও প্রযুক্তি কৃষকের কাছে পৌঁছে দেন। ধান গবেষণা ইনস্টিটিউট (BRRI) ও কৃষি গবেষণা ইনস্টিটিউট (BARI) উন্নত জাত উদ্ভাবন করে। মাঠ দিবস ও প্রদর্শনী প্লটে কৃষক সরাসরি শেখেন।"},
+    {"কৃষি অর্থনীতি ও বাংলাদেশ", "জলবায়ু-সহনশীল কৃষি", "বন্যা, খরা ও লবণাক্ততা সহনশীল জাত, ভাসমান বেডে সবজি চাষ ও আগাম ফসল কাটা জলবায়ু অভিযোজনের উপায়। ফসলের বৈচিত্র্য বাড়ালে এক ফসল নষ্ট হলেও আয় পুরোপুরি বন্ধ হয় না।"}
+  };
+  String agCat="সব", agQuery=""; boolean agAnswer=false; int agQuiz=-1;
+  void showAgriculture(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🌾 কৃষি শিক্ষা",22,NAVY,true));
+    root.addView(tv("মাটি ও সার, ফসল উৎপাদন, সেচ, পশু-মাছের খামার ও কৃষি অর্থনীতির মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 ধান, সার, সেচ, বালাই, মৎস্য… খুঁজুন");
+    search.setText(agQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){agQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showAgriculture());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:AGRICULTURE)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(agCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(agCat)?grad(0xFF15803D,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{agCat=c;showAgriculture();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF15803D,0xFF052E16,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(agQuiz>=0){String[] g=AGRICULTURE[agQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(agAnswer)q.addView(tv(g[2],14,0xFFFEF3C7,false),lp(-1,-2,8));
+      Button ans=btn(agAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF15803D);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{agAnswer=!agAnswer;showAgriculture();});}
+    Button rnd=btn(agQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF15803D);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{agQuiz=new Random().nextInt(AGRICULTURE.length);agAnswer=false;showAgriculture();});
+    int shown=0;
+    for(String[] g:AGRICULTURE){
+      if(!agCat.equals("সব")&&!g[0].equals(agCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:agQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF15803D,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","কৃষি শিক্ষা");
+        n.put("subject","কৃষি শিক্ষা");n.put("topic",g[0]);n.put("title","🌾 "+g[1]);
+        n.put("body",g[2]);n.put("tags","কৃষি শিক্ষা,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF15803D);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("agriculture",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("agriculture",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — বিস্তারিত ও উদাহরণের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+  // ---------- v6.3.0: গার্হস্থ্য বিজ্ঞান quick revision ----------
+  static final String[][] HOMESCIENCE={
+    {"গার্হস্থ্য বিজ্ঞানের ভিত্তি", "গার্হস্থ্য বিজ্ঞান কাকে বলে", "গার্হস্থ্য বিজ্ঞান হলো পরিবার ও গৃহজীবনকে সুস্থ, সুশৃঙ্খল ও সুখী করার জন্য খাদ্য, পোশাক, বাসস্থান, শিশু যত্ন ও সম্পদ ব্যবস্থাপনার বিজ্ঞানসম্মত জ্ঞান। এর লক্ষ্য পরিবারের প্রতিটি সদস্যের জীবনমান উন্নত করা।"},
+    {"গার্হস্থ্য বিজ্ঞানের ভিত্তি", "গার্হস্থ্য বিজ্ঞানের শাখা", "খাদ্য ও পুষ্টি, শিশু বিকাশ ও পারিবারিক সম্পর্ক, বস্ত্র ও পোশাক, গৃহ ব্যবস্থাপনা এবং গৃহ অর্থনীতি এর প্রধান শাখা। প্রতিটি শাখা দৈনন্দিন জীবনের আলাদা প্রয়োজন মেটাতে সাহায্য করে।"},
+    {"গার্হস্থ্য বিজ্ঞানের ভিত্তি", "পরিবারের কাজ", "পরিবার সদস্যদের খাদ্য, আশ্রয়, নিরাপত্তা, স্নেহ ও সামাজিকীকরণের ব্যবস্থা করে। শিশুর প্রথম শিক্ষা পরিবারেই হয়; মূল্যবোধ, আচরণ ও দায়িত্ববোধ এখান থেকে গড়ে ওঠে।"},
+    {"গার্হস্থ্য বিজ্ঞানের ভিত্তি", "মানবসম্পদ ও বস্তুসম্পদ", "মানবসম্পদ হলো জ্ঞান, দক্ষতা, সময় ও শক্তি; বস্তুসম্পদ হলো অর্থ, জমি, ঘর ও যন্ত্রপাতি। দুই ধরনের সম্পদ পরিকল্পনা করে ব্যবহার করলেই পরিবারের লক্ষ্য সহজে পূরণ হয়।"},
+    {"খাদ্য ও পুষ্টি", "সুষম খাদ্য", "যে খাদ্যে শরীরের প্রয়োজনীয় সব পুষ্টি উপাদান সঠিক অনুপাতে থাকে তাকে সুষম খাদ্য বলে। ভাত-রুটি, ডাল-মাছ-মাংস-ডিম, শাকসবজি, ফল ও দুধ মিলিয়ে প্রতিদিনের খাবার সাজালে সুষম হয়।"},
+    {"খাদ্য ও পুষ্টি", "শর্করা, প্রোটিন ও স্নেহ", "শর্করা শক্তি দেয় (ভাত, রুটি, আলু); প্রোটিন দেহ গঠন ও ক্ষয়পূরণ করে (মাছ, মাংস, ডিম, ডাল, দুধ); স্নেহ শক্তি সঞ্চয় ও শরীর উষ্ণ রাখে (তেল, ঘি, বাদাম)। কোনোটিই অতিরিক্ত খাওয়া ঠিক নয়।"},
+    {"খাদ্য ও পুষ্টি", "ভিটামিন ও খনিজ লবণ", "ভিটামিন A চোখ, C রোগ প্রতিরোধ, D হাড়ের জন্য দরকারি। আয়রন রক্ত তৈরিতে, ক্যালসিয়াম হাড়-দাঁতে, আয়োডিন থাইরয়েডের কাজে লাগে। রঙিন শাকসবজি ও ফল এসবের ভালো উৎস।"},
+    {"খাদ্য ও পুষ্টি", "খাদ্য সংরক্ষণ ও নিরাপত্তা", "খাবার ঢেকে রাখা, রান্নার আগে হাত ধোয়া, কাঁচা ও রান্না করা খাবার আলাদা রাখা খাদ্য নিরাপত্তার মূল নিয়ম। ফ্রিজে রাখা, শুকানো, আচার ও লবণ দেওয়া সংরক্ষণের প্রচলিত উপায়; বাসি খাবার ভালো করে গরম করে খেতে হয়।"},
+    {"শিশু বিকাশ ও পরিবার", "শিশুর বৃদ্ধি ও বিকাশ", "বৃদ্ধি হলো আকার-ওজনের পরিমাণগত বাড়তি, বিকাশ হলো দক্ষতা ও আচরণের গুণগত পরিবর্তন। শারীরিক, মানসিক, সামাজিক ও ভাষাগত — সব দিক একসঙ্গে এগিয়ে যায়; খেলা শিশুর বিকাশের প্রধান মাধ্যম।"},
+    {"শিশু বিকাশ ও পরিবার", "মায়ের দুধ ও পরিপূরক খাবার", "জন্মের প্রথম ৬ মাস শুধু মায়ের দুধই শিশুর জন্য যথেষ্ট ও সবচেয়ে নিরাপদ। ৬ মাস পর থেকে মায়ের দুধের পাশাপাশি নরম পরিপূরক খাবার (খিচুড়ি, ডিম, ফল) ধীরে ধীরে শুরু করতে হয়।"},
+    {"শিশু বিকাশ ও পরিবার", "টিকা ও শিশু স্বাস্থ্য", "যক্ষ্মা, পোলিও, হামসহ প্রতিরোধযোগ্য রোগের টিকা নির্দিষ্ট সময়ে দিলে শিশু সুরক্ষিত থাকে। টিকার কার্ড যত্নে রাখা ও তারিখ মনে রাখা অভিভাবকের দায়িত্ব; অসুস্থ হলে চিকিৎসকের পরামর্শ নিতে হয়।"},
+    {"শিশু বিকাশ ও পরিবার", "কৈশোরের পরিবর্তন", "কৈশোরে শারীরিক বৃদ্ধি দ্রুত হয়, হরমোনের পরিবর্তনে মেজাজ ও আচরণে বদল আসে। এই সময়ে পুষ্টিকর খাবার, পর্যাপ্ত ঘুম, খেলাধুলা ও পরিবারের বোঝাপড়া কিশোর-কিশোরীর সুস্থ বিকাশে সাহায্য করে।"},
+    {"বস্ত্র ও পোশাক", "প্রাকৃতিক ও কৃত্রিম তন্তু", "তুলা, পাট, রেশম ও পশম প্রাকৃতিক তন্তু; পলিয়েস্টার, নাইলন কৃত্রিম তন্তু। তুলার কাপড় ঘাম শোষণ করে গরমে আরামদায়ক, কৃত্রিম তন্তুর কাপড় টেকসই ও কম কুঁচকায় কিন্তু গরমে অস্বস্তিকর হতে পারে।"},
+    {"বস্ত্র ও পোশাক", "বুনন ও কাপড়ের যত্ন", "তাঁতে সুতা আড়াআড়ি বুনে কাপড় তৈরি হয়; বুননের ধরনে কাপড়ের মজবুতি ও চেহারা বদলায়। রঙিন কাপড় আলাদা ধোয়া, রোদে উল্টে শুকানো ও ভাঁজ করে রাখলে কাপড় বেশিদিন ভালো থাকে।"},
+    {"বস্ত্র ও পোশাক", "পোশাক নির্বাচন", "ঋতু, বয়স, পেশা, শারীরিক গঠন ও অনুষ্ঠান অনুযায়ী পোশাক বাছাই করতে হয়। গরমে হালকা রঙের ঢিলেঢালা সুতি, শীতে গাঢ় ও মোটা কাপড় উপযোগী। আরাম ও শালীনতা দুটোই বিবেচনায় রাখা উচিত।"},
+    {"বস্ত্র ও পোশাক", "সেলাই ও মাপ", "সেলাইয়ের আগে শরীরের সঠিক মাপ নিয়ে কাগজে নকশা (প্যাটার্ন) কাটলে কাপড় নষ্ট কম হয়। সোজা সেলাই, বখেয়া ও হেম সেলাই মৌলিক ধরন; ছেঁড়া কাপড় রিপু করে ব্যবহার করলে সাশ্রয় হয়।"},
+    {"গৃহ ব্যবস্থাপনা", "গৃহ ব্যবস্থাপনার ধাপ", "পরিকল্পনা, সংগঠন, বাস্তবায়ন ও মূল্যায়ন — এই চার ধাপে গৃহ ব্যবস্থাপনা চলে। কাজের তালিকা করে সময় ভাগ করলে ঘরের কাজ সহজ হয় এবং বিশ্রাম ও পড়ার সময়ও পাওয়া যায়।"},
+    {"গৃহ ব্যবস্থাপনা", "পারিবারিক বাজেট", "আয় অনুযায়ী খরচের পরিকল্পনাই পারিবারিক বাজেট। খাদ্য, বাসস্থান, শিক্ষা, চিকিৎসা ও সঞ্চয়ে ভাগ করে খরচ করলে মাসের শেষে টান পড়ে না। আয়ের একটি অংশ নিয়মিত সঞ্চয় করা বুদ্ধিমানের কাজ।"},
+    {"গৃহ ব্যবস্থাপনা", "বাসস্থান ও পরিবেশ", "ভালো বাসস্থানে আলো-বাতাস চলাচল, নিরাপদ পানি ও পয়ঃনিষ্কাশনের ব্যবস্থা থাকা জরুরি। ঘর পরিষ্কার রাখা, আবর্জনা নির্দিষ্ট জায়গায় ফেলা ও গাছ লাগানো সুস্থ পরিবেশের অংশ।"},
+    {"গৃহ ব্যবস্থাপনা", "শ্রম ও সময় সাশ্রয়", "কাজের সঠিক পদ্ধতি ও যন্ত্রপাতির ব্যবহারে শ্রম ও সময় দুটোই বাঁচে — যেমন রান্নাঘরে জিনিসপত্র হাতের কাছে সাজানো। পরিবারের সবাই কাজ ভাগ করে নিলে একজনের ওপর চাপ কমে।"},
+    {"স্বাস্থ্য ও নিরাপত্তা", "ব্যক্তিগত পরিচ্ছন্নতা", "প্রতিদিন গোসল, দাঁত মাজা, খাবারের আগে ও টয়লেটের পরে সাবানে হাত ধোয়া রোগ প্রতিরোধের সহজ উপায়। পরিষ্কার পোশাক ও নখ কাটা রাখাও পরিচ্ছন্নতার অংশ।"},
+    {"স্বাস্থ্য ও নিরাপত্তা", "পুষ্টিহীনতা ও রক্তস্বল্পতা", "পর্যাপ্ত পুষ্টি না পেলে শিশুর বৃদ্ধি থেমে যায় ও রোগ প্রতিরোধ ক্ষমতা কমে। আয়রনের অভাবে রক্তস্বল্পতা হয় — কলিজা, ডিম, সবুজ শাক ও ডাল আয়রনের ভালো উৎস, সঙ্গে ভিটামিন C থাকলে শোষণ বাড়ে।"},
+    {"স্বাস্থ্য ও নিরাপত্তা", "প্রাথমিক চিকিৎসা", "কাটা-ছেঁড়ায় পরিষ্কার কাপড়ে চাপ দিয়ে রক্ত বন্ধ করা, পোড়ায় ঠান্ডা পানি ঢালা, জ্বরে ভেজা কাপড়ে গা মোছা প্রাথমিক চিকিৎসার অংশ। গুরুতর অবস্থায় দ্রুত হাসপাতালে নিতে হয়, নিজে ওষুধ দেওয়া ঠিক নয়।"},
+    {"স্বাস্থ্য ও নিরাপত্তা", "গৃহ নিরাপত্তা", "রান্নাঘরে আগুন ও গ্যাস সাবধানে ব্যবহার, ওষুধ ও বিষাক্ত জিনিস শিশুদের নাগালের বাইরে রাখা, ভেজা হাতে বৈদ্যুতিক সুইচ না ধরা গৃহ নিরাপত্তার মূল নিয়ম। ধারালো জিনিস নিরাপদ জায়গায় রাখতে হয়।"}
+  };
+  String hsCat="সব", hsQuery=""; boolean hsAnswer=false; int hsQuiz=-1;
+  void showHomeScience(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🏠 গার্হস্থ্য বিজ্ঞান",22,NAVY,true));
+    root.addView(tv("খাদ্য ও পুষ্টি, শিশু বিকাশ, বস্ত্র-পোশাক, গৃহ ব্যবস্থাপনা ও পারিবারিক স্বাস্থ্যের মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 পুষ্টি, শিশু, পোশাক, বাজেট, স্বাস্থ্য… খুঁজুন");
+    search.setText(hsQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){hsQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showHomeScience());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:HOMESCIENCE)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(hsCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(hsCat)?grad(0xFFBE185D,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{hsCat=c;showHomeScience();});}
+    LinearLayout q=col();q.setBackground(grad(0xFFBE185D,0xFF500724,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(hsQuiz>=0){String[] g=HOMESCIENCE[hsQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(hsAnswer)q.addView(tv(g[2],14,0xFFFEF3C7,false),lp(-1,-2,8));
+      Button ans=btn(hsAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFFBE185D);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{hsAnswer=!hsAnswer;showHomeScience();});}
+    Button rnd=btn(hsQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFFBE185D);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{hsQuiz=new Random().nextInt(HOMESCIENCE.length);hsAnswer=false;showHomeScience();});
+    int shown=0;
+    for(String[] g:HOMESCIENCE){
+      if(!hsCat.equals("সব")&&!g[0].equals(hsCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:hsQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFFBE185D,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","গার্হস্থ্য বিজ্ঞান");
+        n.put("subject","গার্হস্থ্য বিজ্ঞান");n.put("topic",g[0]);n.put("title","🏠 "+g[1]);
+        n.put("body",g[2]);n.put("tags","গার্হস্থ্য বিজ্ঞান,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFFBE185D);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("homescience",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("homescience",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — বিস্তারিত ও উদাহরণের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
 
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
