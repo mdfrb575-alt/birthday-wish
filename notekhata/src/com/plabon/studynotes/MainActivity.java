@@ -6,6 +6,7 @@ import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
+import android.speech.tts.TextToSpeech;
 import android.graphics.pdf.PdfDocument;
 import android.media.ExifInterface;
 import android.text.*;
@@ -27,6 +28,7 @@ public class MainActivity extends Activity {
   Bitmap pendingBmp=null; boolean pendingDirty=false; java.util.List<Bitmap> pendingBmps=new ArrayList<>(); TextView fPageInfo; String viewerPageFile=null; boolean boardAddPage=false;
   EditText fBook,fSubject,fTopic,fTitle,fBody,fTags; ImageView fPreview;
   static final int REQ_GALLERY=11, REQ_CAMERA=12;
+  TextToSpeech tts=null; boolean ttsReady=false, speaking=false;
   boolean atHome=false; long lastBack=0; boolean viewerOpen=false, boardNew=false, editorOpen=false, returnToEditor=false; String editorSnapshot="", savedEditorSnapshot=""; String[] savedEditorValues=null; java.util.List<Bitmap> savedPending=null; Bitmap boardSavedBmp=null; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct, viewerPageLabel; int viewerPageIdx=-1;
 
   int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
@@ -50,7 +52,8 @@ public class MainActivity extends Activity {
     if(data!=null && data.getQueryParameter("n")!=null){showHome();importCode(data.getQueryParameter("n"));}
     else showHome();
   }
-  @Override public void setContentView(View v){super.setContentView(v);atHome=false;}
+  @Override public void setContentView(View v){stopSpeech();super.setContentView(v);atHome=false;}
+  @Override protected void onDestroy(){stopSpeech();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
   @Override public void onBackPressed(){
     if(atHome){long now=System.currentTimeMillis();
       if(now-lastBack<2000)finish();else{lastBack=now;toast("বের হতে আবার back চাপ দাও");}return;}
@@ -462,6 +465,8 @@ public class MainActivity extends Activity {
     fTopic=field(root,"🏷️ টপিক / অধ্যায়","যেমন: ভেক্টর",o==null?"":o.optString("topic"),false);
     fTags=field(root,"🏷️ Tag (কমা দিয়ে আলাদা করো)","যেমন: পরীক্ষা, সূত্র, গুরুত্বপূর্ণ",o==null?"":o.optString("tags"),false);
     fTitle=field(root,"✏️ নোটের শিরোনাম","যেমন: ভেক্টরের মূল সূত্র",o==null?"":o.optString("title"),false);
+    Button tplB=btn("🧩 তৈরি ছক (template) বসাও — সূত্র / সংজ্ঞা / MCQ ভুল",Color.WHITE,PURPLE);
+    root.addView(tplB,lp(-1,dp(48),14));tplB.setOnClickListener(v->showTemplates());
     fBody=field(root,"📝 নোট লেখো (টাইপ করে)","এখানে তোমার নোট লেখো…",o==null?"":o.optString("body"),true);
     root.addView(tv("📷 ছবি / স্ক্যান যোগ করো (একাধিক পৃষ্ঠা যোগ করা যায়)",13,PURPLE,true),lp(-1,-2,18));
     fPageInfo=tv("",12,MUT,false);root.addView(fPageInfo,lp(-1,-2,6));updatePageInfo();
@@ -626,6 +631,8 @@ public class MainActivity extends Activity {
     copyB.setOnClickListener(v->{String t=o.optString("title")+"\n"+o.optString("book")+" › "+o.optString("subject")+" › "+o.optString("topic")+"\n\n"+o.optString("body")+(o.optString("ocrText").isEmpty()?"":"\n\n"+o.optString("ocrText"));
       android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
       cm.setPrimaryClip(ClipData.newPlainText("note",t));toast("নোটের লেখা কপি হয়েছে ✓");});
+    Button listenB=btn("🔊 নোটটা শুনে পড়ো",Color.WHITE,0xFF059669);
+    root.addView(listenB,lp(-1,dp(50),12));listenB.setOnClickListener(v->toggleSpeech(o,listenB));
     Button share=btn("🔗  শেয়ার লিংক বানাও",PURPLE,Color.WHITE);share.setTextSize(16);
     root.addView(share,lp(-1,dp(54),18));share.setOnClickListener(v->shareLink(o,share));
     root.addView(tv("লিংক পাঠালে অন্যরা এই নোটটাই দেখতে পাবে। ছবি compress করে পাঠানো হয়, তাই ফ্রি storage-এ অনেক নোট ধরে।",12,MUT,false),lp(-1,-2,8));
@@ -672,6 +679,52 @@ public class MainActivity extends Activity {
       .setPositiveButton("Trash-এ পাঠাও",(d,w)->{try{o.put("trash",true);save();toast("Trash-এ গেছে");showHome();}catch(Exception e){}}).setNegativeButton("না",null).show());
     setContentView(sv);
   }
+
+  // ---------- templates + read aloud (v2.1.0) ----------
+  void showTemplates(){
+    String[] names={"📐 সূত্রের নোট","📖 সংজ্ঞা ও ব্যাখ্যা","❌ MCQ ভুলের খাতা","🧾 অধ্যায় সারাংশ","🧮 অঙ্কের ধাপ","🌍 English vocabulary"};
+    String[] bodies={
+      "📌 সূত্র:\n\n🔹 প্রতীকগুলোর মানে:\n• \n• \n\n✅ কখন ব্যবহার করব:\n\n⚠️ সাধারণ ভুল:\n\n✍️ একটা উদাহরণ:\n",
+      "📌 সংজ্ঞা:\n\n💡 সহজ ভাষায় মানে:\n\n🔹 মূল পয়েন্ট:\n• \n• \n• \n\n✍️ উদাহরণ:\n\n❓ পরীক্ষায় কীভাবে আসতে পারে:\n",
+      "❌ প্রশ্ন:\n\nআমার উত্তর:\nসঠিক উত্তর:\n\n🤔 কেন ভুল হলো:\n\n✅ মনে রাখার নিয়ম:\n\n🔁 আবার দেখব (তারিখ):\n",
+      "🧾 অধ্যায়ের মূল কথা:\n\n🔹 গুরুত্বপূর্ণ টপিক:\n• \n• \n• \n\n📐 সূত্র / তারিখ / নাম:\n• \n\n⚠️ যেখানে ভুল হয়:\n\n✅ শেষ মুহূর্তে যা দেখব:\n",
+      "🧮 প্রশ্ন:\n\nদেওয়া আছে:\nবের করতে হবে:\n\nধাপ ১:\nধাপ ২:\nধাপ ৩:\n\n✅ উত্তর:\n⚠️ খেয়াল রাখব:\n",
+      "Word:\nMeaning (বাংলা):\nSynonym:\nAntonym:\n\n✍️ Sentence:\n\n🧠 মনে রাখার কৌশল:\n"};
+    String[] tags={"সূত্র","সংজ্ঞা","MCQ ভুল","সারাংশ","অঙ্ক","vocabulary"};
+    new AlertDialog.Builder(this).setTitle("🧩 কোন ছকটা বসাবে?")
+      .setItems(names,(d,w)->{
+        String cur=fBody.getText().toString();
+        fBody.setText(cur.trim().isEmpty()?bodies[w]:cur.trim()+"\n\n————————\n"+bodies[w]);
+        fBody.setSelection(fBody.getText().length());
+        String tg=fTags.getText().toString().trim();
+        if(!tg.contains(tags[w]))fTags.setText(tg.isEmpty()?tags[w]:tg+", "+tags[w]);
+        toast("ছক বসেছে ✓ — এখন পূরণ করো");})
+      .setNegativeButton("বাতিল",null).show();
+  }
+  void stopSpeech(){speaking=false;if(tts!=null)try{tts.stop();}catch(Exception e){}}
+  void toggleSpeech(JSONObject o,Button b){
+    if(speaking){stopSpeech();b.setText("🔊 শুনে পড়ো");toast("পড়া থামল");return;}
+    String text=(o.optString("title")+". "+o.optString("body")+" "+o.optString("ocrText")).trim();
+    if(text.replace(".","").trim().isEmpty()){toast("শোনার মতো লেখা নেই — আগে লেখা/OCR যোগ করো");return;}
+    Runnable speak=()->{
+      int r=tts.setLanguage(new Locale("bn","BD"));
+      if(r==TextToSpeech.LANG_MISSING_DATA||r==TextToSpeech.LANG_NOT_SUPPORTED)
+        r=tts.setLanguage(new Locale("bn","IN"));
+      if(r==TextToSpeech.LANG_MISSING_DATA||r==TextToSpeech.LANG_NOT_SUPPORTED){
+        toast("ফোনে বাংলা voice নেই — Settings › Text-to-speech থেকে বাংলা voice নামাও");return;}
+      tts.setSpeechRate(0.95f);speaking=true;b.setText("⏹️ পড়া থামাও");
+      toast("🔊 পড়ছি… থামাতে আবার চাপ দাও");
+      // queue in chunks so long notes are not cut off
+      int mode=TextToSpeech.QUEUE_FLUSH;
+      for(int i=0;i<text.length();i+=3000){
+        tts.speak(text.substring(i,Math.min(text.length(),i+3000)),mode,null,"note"+i);
+        mode=TextToSpeech.QUEUE_ADD;}
+    };
+    if(tts!=null&&ttsReady)speak.run();
+    else{toast("Voice তৈরি হচ্ছে…");
+      tts=new TextToSpeech(this,st->{ttsReady=(st==TextToSpeech.SUCCESS);
+        if(ttsReady)speak.run();else toast("Voice চালু হলো না");});}
+  }
   void showArchive(){
     ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
     LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
@@ -710,7 +763,9 @@ public class MainActivity extends Activity {
       TextView ot=tv(o.optString("ocrText"),fs,ink,false);ot.setLineSpacing(0,1.55f);root.addView(ot,lp(-1,-2,10));}
     if(body.isEmpty()&&o.optString("ocrText").isEmpty())
       root.addView(tv("এই নোটে লেখা নেই — ছবির পৃষ্ঠা বড় করে দেখতে নোটে ফিরে পৃষ্ঠায় চাপ দাও।",16,ink,false),lp(-1,-2,20));
-    LinearLayout cr=row();root.addView(cr,lp(-1,-2,28));
+    Button listenR=btn("🔊 শুনে পড়ো",Color.WHITE,0xFF059669);
+    root.addView(listenR,lp(-1,dp(50),24));listenR.setOnClickListener(v->toggleSpeech(o,listenR));
+    LinearLayout cr=row();root.addView(cr,lp(-1,-2,12));
     Button sm=btn("A−",Color.WHITE,NAVY);cr.addView(sm,new LinearLayout.LayoutParams(0,-2,1));
     sm.setOnClickListener(v->{prefs().edit().putInt("readSize",Math.max(15,prefs().getInt("readSize",19)-1)).apply();showReading(o);});
     View g1=new View(this);cr.addView(g1,new LinearLayout.LayoutParams(dp(8),1));
@@ -1344,7 +1399,7 @@ public class MainActivity extends Activity {
       .setPositiveButton("বুঝেছি",null).show();
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v2.0.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v2.1.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -1356,6 +1411,7 @@ public class MainActivity extends Activity {
         +"• ⏱️ Focus timer, পড়ার plan, exam countdown, ▶️ যেখানে ছেড়েছিলে, ✅ শেখা-অবস্থা আছে\n"
         +"• ছবি দেখার সময় ‹ আগের / পরের › দিয়ে পৃষ্ঠা বদলানো যায় (edit নিজে সেভ হয়); বোর্ডে 🖍️ হাইলাইট, 📏 সোজা লাইন, 🔤 লেখা বসানো যায়\n"
         +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n"
+        +"• 🧩 নোট বানানোর সময় তৈরি ছক (সূত্র/সংজ্ঞা/MCQ ভুল/অধ্যায় সারাংশ) বসানো যায়; 🔊 নোট শুনে পড়া যায় (ফোনে বাংলা voice থাকলে)\n"
         +"• 🗄️ Archive: পুরোনো নোট আলাদা রাখা যায়, হোম পরিষ্কার থাকে; 📖 পড়ার মোড: কাগজের রঙে বড় লেখা, screen জেগে থাকে\n"
         +"• নোট কার্ডে চেপে ধরে রাখলে (long-press) Pin/প্রিয়/বদলাও/কপি/Trash — দ্রুত কাজ করা যায়; নোট সেভ এখন সুরক্ষিত (হঠাৎ ফোন বন্ধ হলেও আগের কপি থেকে ফিরে আসে)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
