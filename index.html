@@ -1675,5 +1675,102 @@ body.r7-party-on{animation:r7disco 1.2s linear infinite}
  }
 })();
 </script>
+
+<style id="round8-style">
+.r8-meter{margin:20px auto;max-width:560px;padding:20px;border-radius:26px;background:linear-gradient(145deg,rgba(255,213,74,.30),rgba(255,64,129,.26));border:1px solid rgba(255,255,255,.55);box-shadow:0 22px 48px rgba(0,0,0,.34);text-align:center}
+.r8-meter h3{margin:0 0 4px;font-size:24px}.r8-meter p{margin:0 0 14px;opacity:.95}
+.r8-track{height:18px;border-radius:999px;background:rgba(0,0,0,.42);overflow:hidden;border:1px solid rgba(255,255,255,.4)}
+.r8-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#00e5ff,#69f0ae,#ffd54a,#ff4081);transition:width .7s cubic-bezier(.2,.9,.25,1)}
+.r8-score{font-size:34px;font-weight:900;margin-top:10px;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.r8-wish{margin:24px auto;max-width:430px;padding:26px 18px;border-radius:30px;text-align:center;color:#fff;background:radial-gradient(420px 240px at 50% -10%,rgba(255,213,74,.45),transparent 65%),linear-gradient(165deg,#101d5c,#2a0a4a 58%,#09031f);border:1px solid rgba(255,255,255,.5);box-shadow:0 24px 54px rgba(0,0,0,.42);overflow:hidden;position:relative}
+.r8-wish h3{margin:0 0 6px;font-size:28px}.r8-wish p{margin:0 0 16px;opacity:.95}
+.r8-sky{position:relative;height:190px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);overflow:hidden}
+.r8-star{position:absolute;border:0;background:none;cursor:pointer;font-size:34px;line-height:1;padding:6px;filter:drop-shadow(0 0 12px #ffd54a);animation:r8twinkle 1.7s ease-in-out infinite}
+.r8-star.done{opacity:.28;filter:none;animation:none;transform:scale(.8)}
+@keyframes r8twinkle{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.28) rotate(8deg)}}
+.r8-wish-text{min-height:58px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#ffe082;padding:14px 8px 4px}
+.r8-count{font-weight:800;opacity:.92}
+.r8-finale{margin:24px auto 34px;max-width:430px;text-align:center;padding:24px 18px;border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,213,74,.24));border:1px solid rgba(255,255,255,.5)}
+.r8-finale h3{margin:0 0 8px;font-size:26px}.r8-finale p{margin:0 0 16px}
+.r8-replay{border:0;cursor:pointer;font:inherit;font-weight:900;font-size:17px;color:#2a1500;background:linear-gradient(135deg,#ffe082,#ff8a3d);padding:14px 26px;border-radius:999px;box-shadow:0 14px 34px rgba(255,160,40,.45)}
+.r8-replay:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.r8-star{animation:none}.r8-fill{transition:none}}
+</style>
+<script id="round8-visible">
+(function(){
+ var bn=function(){return (document.documentElement.lang||'bn').indexOf('en')!==0};
+ /* Creator Wow Meter */
+ var setup=document.getElementById('setup');
+ if(setup&&!document.querySelector('.r8-meter')){
+  var meter=document.createElement('section');meter.className='r8-meter';
+  meter.innerHTML='<h3></h3><p></p><div class="r8-track"><div class="r8-fill"></div></div><div class="r8-score"></div>';
+  var live=document.getElementById('livePreview');
+  if(live)live.after(meter);else setup.appendChild(meter);
+  function val(id){var e=document.getElementById(id);return e&&e.value.trim()}
+  function score(){
+   var n=0;
+   if(val('f-name'))n+=20; if(val('f-age'))n+=10; if(val('f-from'))n+=15;
+   if(val('f-msg'))n+=20; if(val('f-letter'))n+=12; if(val('f-gift'))n+=12;
+   if(val('f-photos'))n+=11;
+   return Math.min(100,n);
+  }
+  function paintMeter(){
+   var n=score();
+   meter.querySelector('h3').textContent=bn()?'✨ Surprise Wow Meter':'✨ Surprise Wow Meter';
+   meter.querySelector('p').textContent=bn()?'যত বেশি সাজাবে, surprise তত বড় হবে!':'The more you add, the bigger the surprise!';
+   meter.querySelector('.r8-fill').style.width=n+'%';
+   var label=n>=90?(bn()?'👑 Royal Surprise!':'👑 Royal Surprise!'):n>=65?(bn()?'🎉 দারুণ হচ্ছে!':'🎉 Looking amazing!'):n>=35?(bn()?'🌟 ভালো এগোচ্ছে!':'🌟 Great start!'):(bn()?'🎂 শুরু করো!':'🎂 Let’s begin!');
+   meter.querySelector('.r8-score').textContent=n+'% · '+label;
+  }
+  setup.addEventListener('input',paintMeter);
+  setup.addEventListener('click',function(){setTimeout(paintMeter,60)});
+  new MutationObserver(paintMeter).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  paintMeter();
+ }
+ /* Celebration Make a Wish + finale */
+ var cel=document.getElementById('celebrate');
+ if(cel&&!document.querySelector('.r8-wish')){
+  var wishesBn=['🌟 তোমার সব স্বপ্ন পূরণ হোক','💖 ভালোবাসায় ভরে উঠুক জীবন','🏆 সাফল্য তোমার পিছু ছাড়ুক না','😄 হাসি যেন কখনো থামে না','💰 সুখ-সমৃদ্ধি আসুক ঘরে','🌈 প্রতিটা দিন হোক রঙিন','👑 তুমিই আজকের রাজা/রানি!'];
+  var wishesEn=['🌟 May every dream come true','💖 May your life be full of love','🏆 May success follow you always','😄 May your smile never fade','💰 May happiness fill your home','🌈 May every day be colourful','👑 You are today’s royalty!'];
+  var sec=document.createElement('section');sec.className='r8-wish';
+  var pos=[[8,16],[28,58],[46,12],[64,52],[82,18],[18,78],[74,80]];
+  sec.innerHTML='<h3></h3><p></p><div class="r8-sky">'+pos.map(function(p,i){return '<button type="button" class="r8-star" data-i="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(i*.22)+'s" aria-label="star">⭐</button>'}).join('')+'</div><div class="r8-wish-text"></div><div class="r8-count"></div>';
+  var anchor=document.querySelector('.r7-party')||document.querySelector('.r6-love');
+  if(anchor)anchor.after(sec);else cel.appendChild(sec);
+  var done=0,last=-1;
+  function paintWish(){
+   sec.querySelector('h3').textContent=bn()?'🌠 Make a Wish':'🌠 Make a Wish';
+   sec.querySelector('p').textContent=bn()?'তারাগুলোতে ট্যাপ করো — প্রতিটা তারায় একটা করে wish!':'Tap the stars — each one holds a wish!';
+   sec.querySelector('.r8-wish-text').textContent=last>=0?(bn()?wishesBn[last]:wishesEn[last]):(bn()?'✨ প্রথম তারাটা ছুঁয়ে দেখো':'✨ Touch your first star');
+   sec.querySelector('.r8-count').textContent=done+'/7 '+(bn()?'wish পাওয়া গেছে':'wishes found');
+  }
+  sec.querySelectorAll('.r8-star').forEach(function(star){
+   star.onclick=function(){
+    if(star.classList.contains('done'))return;
+    star.classList.add('done');star.textContent='✨';done++;last=+star.dataset.i;paintWish();
+    try{if(typeof confettiBurst==='function')confettiBurst(done>=7?110:24);if(done>=7&&typeof firework==='function')firework(innerWidth/2,innerHeight*.35);}catch(e){}
+    if(done>=7){try{if(typeof toast==='function')toast(bn()?'🌠 সব wish তোমারই!':'🌠 Every wish is yours!');}catch(e){}}
+   };
+  });
+  new MutationObserver(paintWish).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  paintWish();
+
+  var fin=document.createElement('section');fin.className='r8-finale';
+  fin.innerHTML='<h3></h3><p></p><button type="button" class="r8-replay"></button>';
+  cel.appendChild(fin);
+  function paintFin(){
+   fin.querySelector('h3').textContent=bn()?'🎉 আবারও শুভ জন্মদিন!':'🎉 Happy Birthday, Once Again!';
+   fin.querySelector('p').textContent=bn()?'আজকের দিনটা শুধু তোমারই — উপভোগ করো প্রতিটা মুহূর্ত।':'Today is all yours — enjoy every single moment.';
+   fin.querySelector('.r8-replay').textContent=bn()?'🔁 Celebration আবার দেখো':'🔁 Replay Celebration';
+  }
+  fin.querySelector('.r8-replay').onclick=function(){
+   window.scrollTo({top:0,behavior:'smooth'});
+   try{if(typeof confettiBurst==='function')confettiBurst(90);if(typeof balloons==='function')balloons(7);}catch(e){}
+  };
+  new MutationObserver(paintFin).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  paintFin();
+ }
+})();
+</script>
 </body>
 </html>
