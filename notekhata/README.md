@@ -12,6 +12,10 @@
 - ছবি PDF-এর মতো খোলা: full zoom, লেখা স্পষ্ট, crop/rotate/brightness/contrast, আঙুল দিয়ে আঁকা
 - আঁকার বোর্ড (universal, zoom in/out, রং/মোটা-চিকন/eraser/undo/redo)
 - PDF export করে পাঠানো, Trash থেকে ফেরানো, sort, লেখার আকার A−/A＋, storage হিসাব, pin, duplicate, backup/restore
+- **Multi-page নোট (v1.2.0):** এক নোটে অনেক পৃষ্ঠা — ক্যামেরা/গ্যালারি/বোর্ড দিয়ে পৃষ্ঠা যোগ, আগে-পরে সাজানো, পৃষ্ঠা মোছা; শেয়ার লিংক, PDF, backup — সব জায়গায় সব পৃষ্ঠা যায় (পুরোনো এক-ছবির নোটও চলবে)
+- **Dark mode (v1.2.0):** হোমে 🌙/☀️ toggle, পছন্দ মনে থাকে; শেয়ার viewer পেজেও dark mode
+- **Subject filter (v1.2.0):** বইয়ের পাশাপাশি বিষয় অনুযায়ী chip filter
+- **Revision reminder (v1.2.0):** কাল/৩/৭/৩০ দিন বা নিজের তারিখ-সময়; notification আসে, হোমে Revision তালিকা, ফোন restart হলেও reminder ফিরে আসে (notification permission লাগবে)
 
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
@@ -19,7 +23,7 @@
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.1.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.2.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34

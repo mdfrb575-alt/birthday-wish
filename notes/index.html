@@ -25,10 +25,13 @@ img.note{width:100%;border-radius:14px;margin-top:14px;cursor:zoom-in}
 .hint{color:#cbd5e1;font-size:12px}
 .foot{color:#e0e7ff;text-align:center;font-size:13px;margin-top:18px;line-height:1.7}
 .err{text-align:center;color:#64748b;padding:30px 10px}
+.pageLabel{color:#7c3aed;font-weight:800;margin-top:18px}
+body.dark .card{background:#1e293b;color:#f1f5f9}body.dark .body{color:#cbd5e1}
+#darkBtn{position:fixed;top:14px;right:14px;z-index:60;background:rgba(17,24,39,.85);color:#fff;border:0;border-radius:999px;padding:10px 14px;font-size:16px}
 </style></head><body>
 <div id="fs"><div class="bar top"><button id="close">✕</button><b id="fsTitle">নোট</b><span class="hint">দুই আঙুলে zoom • টেনে সরাও • দুইবার চাপে বড়</span><span id="pct"></span></div>
 <img id="fsImg" alt="নোটের ছবি"><canvas id="draw"></canvas>
-<div class="bar bot"><button id="enh">✨ লেখা স্পষ্ট</button><button id="pen">🖊️ আঁকো</button><button id="col">🎨 রং</button><button id="undo">⌫ আঁকা মুছো</button><button id="zin">🔍＋</button><button id="zout">🔍－</button><button id="dl">⬇️ Download</button></div></div><div class="wrap">
+<div class="bar bot"><button id="enh">✨ লেখা স্পষ্ট</button><button id="pen">🖊️ আঁকো</button><button id="col">🎨 রং</button><button id="undo">⌫ আঁকা মুছো</button><button id="zin">🔍＋</button><button id="zout">🔍－</button><button id="dl">⬇️ Download</button></div></div><button id="darkBtn" title="Dark mode">🌙</button><div class="wrap">
 <div class="brand"><h1>📓 নোটখাতা</h1><p>বই › বিষয় › টপিক — সব নোট সাজানো</p></div>
 <div class="card" id="card"><div class="err">নোট আনা হচ্ছে…</div></div>
 <div class="foot">এই নোটটা নোটখাতা অ্যাপ থেকে শেয়ার করা হয়েছে।<br>অ্যাপে কোড দিয়েও নোটটা নিজের খাতায় আনা যাবে।</div>
@@ -45,13 +48,19 @@ async function topic(c){const b=await crypto.subtle.digest('SHA-256',new TextEnc
   const d=JSON.parse(rec.m);
   const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   document.title=d.title+' — নোটখাতা';
+  const pgs=(Array.isArray(d.pages)&&d.pages.length)?d.pages:(d.img?[d.img]:[]);
   card.innerHTML='<div class="crumb">📖 '+esc(d.book)+' › '+esc(d.subject)+' › '+esc(d.topic)+'</div>'
    +'<h2>'+esc(d.title)+'</h2>'
-   +(d.img?'<img class="note" id="noteImg" src="'+d.img+'" alt="নোটের ছবি"><div style="text-align:center;color:#7c3aed;font-weight:700;margin-top:8px">🔍 ছবিতে চাপ দাও — বড় করে পড়া, zoom, লেখা স্পষ্ট, আঁকা যাবে</div>':'')
+   +pgs.map((src,i)=>'<div class="pageLabel">📄 পৃষ্ঠা '+(i+1)+' / '+pgs.length+'</div><img class="note" src="'+src+'" alt="নোটের পৃষ্ঠা '+(i+1)+'">').join('')
+   +(pgs.length?'<div style="text-align:center;color:#7c3aed;font-weight:700;margin-top:8px">🔍 যেকোনো পৃষ্ঠায় চাপ দাও — বড় করে পড়া, zoom, লেখা স্পষ্ট, আঁকা যাবে</div>':'')
    +(d.body?'<div class="body">'+esc(d.body)+'</div>':'');
  }catch(e){card.innerHTML='<div class="err">😕 এই লিংকে নোট পাওয়া গেল না।<br>লিংকটা ঠিক আছে কিনা দেখো।</div>';}
 })();
 
+const darkBtn=document.getElementById('darkBtn');
+if(localStorage.getItem('notekhata-dark')==='1'){document.body.classList.add('dark');darkBtn.textContent='☀️';}
+darkBtn.onclick=()=>{const on=document.body.classList.toggle('dark');darkBtn.textContent=on?'☀️':'🌙';
+ localStorage.setItem('notekhata-dark',on?'1':'0');};
 // fullscreen PDF-like viewer
 let scale=1,base=1,tx=0,ty=0,pointers=new Map(),lastDist=0,drawing=false,penOn=false,strokes=[],cur=null;
 const fs=document.getElementById('fs'),fi=document.getElementById('fsImg'),dc=document.getElementById('draw'),dctx=dc.getContext('2d');
@@ -63,7 +72,7 @@ function fit(){base=Math.min(innerWidth/fi.naturalWidth,innerHeight/fi.naturalHe
 function redraw(){dctx.clearRect(0,0,dc.width,dc.height);dctx.lineCap=dctx.lineJoin='round';
  for(const st of strokes.concat(cur?[cur]:[])){dctx.strokeStyle=st.c;dctx.lineWidth=st.w;dctx.beginPath();
   st.pts.forEach((p,i)=>i?dctx.lineTo(p[0],p[1]):dctx.moveTo(p[0],p[1]));dctx.stroke();}}
-document.addEventListener('click',e=>{if(e.target.id==='noteImg'){fi.src=e.target.src;
+document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('note')){fi.src=e.target.src;
  document.getElementById('fsTitle').textContent=document.title;fs.classList.add('open');
  fi.onload=()=>{dc.width=fi.naturalWidth;dc.height=fi.naturalHeight;strokes=[];redraw();fit();};
  if(fi.complete&&fi.naturalWidth)fi.onload();}});
