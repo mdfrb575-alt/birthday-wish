@@ -22,10 +22,10 @@ import java.util.*;
 public class MainActivity extends Activity {
   static final int PURPLE=0xFF7C3AED, BLUE=0xFF2563EB, NAVY=0xFF0F172A, BG=0xFFF4F6FB, MUT=0xFF64748B, AMBER=0xFFF59E0B;
   JSONArray notes=new JSONArray();
-  String filterBook="সব বই", filterSubject="সব বিষয়", query="";
+  String filterBook="সব বই", filterSubject="সব বিষয়", filterTag="সব tag", query=""; boolean favOnly=false;
   JSONObject editing=null, current=null;
   Bitmap pendingBmp=null; boolean pendingDirty=false; java.util.List<Bitmap> pendingBmps=new ArrayList<>(); TextView fPageInfo; String viewerPageFile=null; boolean boardAddPage=false;
-  EditText fBook,fSubject,fTopic,fTitle,fBody; ImageView fPreview;
+  EditText fBook,fSubject,fTopic,fTitle,fBody,fTags; ImageView fPreview;
   static final int REQ_GALLERY=11, REQ_CAMERA=12;
   boolean viewerOpen=false, boardNew=false; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct;
 
@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
   List<JSONObject> list(){List<JSONObject> r=new ArrayList<>();for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);if(o!=null&&!o.optBoolean("trash"))r.add(o);}
     int mode=prefs().getInt("sort",0);
     Collections.sort(r,(a,b)->{boolean pa=a.optBoolean("pin"),pb=b.optBoolean("pin");if(pa!=pb)return pa?-1:1;
+      boolean fa=a.optBoolean("fav"),fb=b.optBoolean("fav");if(fa!=fb)return fa?-1:1;
       if(mode==1)return Long.compare(a.optLong("ts"),b.optLong("ts"));
       if(mode==2)return a.optString("title").compareToIgnoreCase(b.optString("title"));
       if(mode==3)return a.optString("subject").compareToIgnoreCase(b.optString("subject"));
@@ -82,6 +83,16 @@ public class MainActivity extends Activity {
     if(total<1024*1024)return Math.max(1,total/1024)+" KB";return String.format(Locale.ENGLISH,"%.1f MB",total/1048576.0);}
   Set<String> books(){LinkedHashSet<String> s=new LinkedHashSet<>();for(JSONObject o:list())s.add(o.optString("book"));return s;}
   Set<String> subjects(){LinkedHashSet<String> s=new LinkedHashSet<>();for(JSONObject o:list())s.add(o.optString("subject"));return s;}
+  List<String> tagsOf(JSONObject o){List<String> r=new ArrayList<>();
+    for(String t:o.optString("tags").split("[,\uFF0C]")){t=t.trim().replace("#","");if(!t.isEmpty()&&!r.contains(t))r.add(t);}return r;}
+  Set<String> allTags(){LinkedHashSet<String> s=new LinkedHashSet<>();for(JSONObject o:list())s.addAll(tagsOf(o));return s;}
+  int favCount(){int n=0;for(JSONObject o:list())if(o.optBoolean("fav"))n++;return n;}
+  void logActivity(String type){try{
+    JSONObject a=new JSONObject(prefs().getString("activity","{}"));
+    String day=new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH).format(new Date());
+    JSONObject d=a.optJSONObject(day);if(d==null)d=new JSONObject();
+    d.put(type,d.optInt(type)+1);a.put(day,d);
+    prefs().edit().putString("activity",a.toString()).apply();}catch(Exception e){}}
   // multi-page: "pages" array of filenames; legacy single "img" = first page
   List<String> pages(JSONObject o){List<String> r=new ArrayList<>();JSONArray a=o.optJSONArray("pages");
     if(a!=null)for(int i=0;i<a.length();i++){String f=a.optString(i);if(!f.isEmpty())r.add(f);}
@@ -180,6 +191,24 @@ public class MainActivity extends Activity {
       c.setBackground(b.equals(filterSubject)?grad(0xFF059669,BLUE,20):cardBg(cardC(),20));pad(c,16,9,16,9);
       LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);schips.addView(c,cp);
       c.setOnClickListener(v->{filterSubject=b;showHome();});}
+    LinearLayout frow=row();body.addView(frow,lp(-1,-2,14));
+    Button favB=btn(favOnly?"⭐ প্রিয় নোট ("+favCount()+") ✓":"⭐ প্রিয় নোট ("+favCount()+")",favOnly?PURPLE:Color.WHITE,favOnly?Color.WHITE:NAVY);
+    frow.addView(favB,new LinearLayout.LayoutParams(0,-2,1));
+    favB.setOnClickListener(v->{favOnly=!favOnly;showHome();});
+    View fg=new View(this);frow.addView(fg,new LinearLayout.LayoutParams(dp(10),1));
+    Button statsB=btn("📊 পড়ার হিসাব",Color.WHITE,PURPLE);frow.addView(statsB,new LinearLayout.LayoutParams(0,-2,1));
+    statsB.setOnClickListener(v->showStats());
+    if(!allTags().isEmpty()){
+      body.addView(tv("🏷️ Tag অনুযায়ী",13,PURPLE,true),lp(-1,-2,14));
+      HorizontalScrollView hs3=new HorizontalScrollView(this);hs3.setHorizontalScrollBarEnabled(false);
+      LinearLayout tchips=row();pad(tchips,0,8,0,4);hs3.addView(tchips);body.addView(hs3);
+      List<String> tall=new ArrayList<>();tall.add("সব tag");tall.addAll(allTags());
+      for(String b:tall){String label=b.equals("সব tag")?b:"#"+b;
+        TextView c=tv(label,13,b.equals(filterTag)?Color.WHITE:NAVY,true);
+        c.setBackground(b.equals(filterTag)?grad(AMBER,0xFFEA580C,20):cardBg(cardC(),20));pad(c,16,9,16,9);
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);tchips.addView(c,cp);
+        c.setOnClickListener(v->{filterTag=b;showHome();});}
+    }
     // revision due / upcoming
     List<JSONObject> rev=new ArrayList<>();
     for(JSONObject o:list())if(o.optLong("remindAt")>0)rev.add(o);
@@ -194,7 +223,7 @@ public class MainActivity extends Activity {
         rt.addView(tv((due?"⏰ আজ পড়ো: ":"🔔 ")+o.optString("title"),15,NAVY,true));
         rt.addView(tv(o.optString("subject")+" › "+o.optString("topic")+"  •  "+remindText(o),12,MUT,false));
         Button done=btn("হয়ে গেছে ✓",Color.WHITE,0xFF059669);done.setTextSize(12);rc.addView(done);
-        done.setOnClickListener(v->{try{o.put("remindAt",0);o.put("lastReviewed",System.currentTimeMillis());
+        done.setOnClickListener(v->{try{o.put("remindAt",0);o.put("lastReviewed",System.currentTimeMillis());o.put("reviewCount",o.optInt("reviewCount")+1);logActivity("review");
           save();scheduleReminder(o);toast("Revision হয়ে গেছে ✓");showHome();}catch(Exception e){}});
         rc.setOnClickListener(v->showDetail(o));
         body.addView(rc,lp(-1,-2,8));}
@@ -240,7 +269,9 @@ public class MainActivity extends Activity {
     for(JSONObject o:list()){
       if(!filterBook.equals("সব বই")&&!o.optString("book").equals(filterBook))continue;
       if(!filterSubject.equals("সব বিষয়")&&!o.optString("subject").equals(filterSubject))continue;
-      String hay=(o.optString("book")+" "+o.optString("subject")+" "+o.optString("topic")+" "+o.optString("title")+" "+o.optString("body")).toLowerCase();
+      if(favOnly&&!o.optBoolean("fav"))continue;
+      if(!filterTag.equals("সব tag")&&!tagsOf(o).contains(filterTag))continue;
+      String hay=(o.optString("book")+" "+o.optString("subject")+" "+o.optString("topic")+" "+o.optString("title")+" "+o.optString("body")+" "+o.optString("tags")+" "+o.optString("ocrText")).toLowerCase();
       if(!query.trim().isEmpty()&&!hay.contains(query.trim().toLowerCase()))continue;
       String key=o.optString("book")+"  ›  "+o.optString("subject")+"  ›  "+o.optString("topic");
       if(!groups.containsKey(key))groups.put(key,new ArrayList<>());
@@ -260,11 +291,14 @@ public class MainActivity extends Activity {
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setBackground(cardBg(0xFFF1F5F9,10));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(64),dp(64));p.rightMargin=dp(12);c.addView(iv,p);}}
     LinearLayout t=col();c.addView(t,new LinearLayout.LayoutParams(0,-2,1));
-    t.addView(tv((o.optBoolean("pin")?"📌 ":"")+o.optString("title"),16,NAVY,true));
+    t.addView(tv((o.optBoolean("pin")?"📌 ":"")+(o.optBoolean("fav")?"⭐ ":"")+o.optString("title"),16,NAVY,true));
     String body=o.optString("body");if(body.length()>90)body=body.substring(0,90)+"…";
     if(!body.isEmpty())t.addView(tv(body,13,MUT,false));
     String date=new SimpleDateFormat("d MMM yyyy",Locale.ENGLISH).format(new Date(o.optLong("ts")));
     int pc=pages(o).size();
+    if(!tagsOf(o).isEmpty()){StringBuilder tb=new StringBuilder();
+      for(String tg:tagsOf(o))tb.append("#").append(tg).append("  ");
+      t.addView(tv(tb.toString().trim(),12,0xFFD97706,true));}
     t.addView(tv((pc==0?"✍️ টাইপ করা নোট":"📷 "+pc+" পৃষ্ঠা")+"  •  "+date+(o.optBoolean("sample")?"  •  উদাহরণ":"")
       +(o.optLong("remindAt")>0?"  •  🔔 "+remindText(o):""),11,0xFF94A3B8,false));
     c.addView(tv("›",24,MUT,true));
@@ -289,6 +323,7 @@ public class MainActivity extends Activity {
     fBook=field(root,"📚 বই","যেমন: HSC পদার্থবিজ্ঞান ১ম পত্র",o==null?"":o.optString("book"),false);
     fSubject=field(root,"🎓 বিষয়","যেমন: পদার্থবিজ্ঞান",o==null?"":o.optString("subject"),false);
     fTopic=field(root,"🏷️ টপিক / অধ্যায়","যেমন: ভেক্টর",o==null?"":o.optString("topic"),false);
+    fTags=field(root,"🏷️ Tag (কমা দিয়ে আলাদা করো)","যেমন: পরীক্ষা, সূত্র, গুরুত্বপূর্ণ",o==null?"":o.optString("tags"),false);
     fTitle=field(root,"✏️ নোটের শিরোনাম","যেমন: ভেক্টরের মূল সূত্র",o==null?"":o.optString("title"),false);
     fBody=field(root,"📝 নোট লেখো (টাইপ করে)","এখানে তোমার নোট লেখো…",o==null?"":o.optString("body"),true);
     root.addView(tv("📷 ছবি / স্ক্যান যোগ করো (একাধিক পৃষ্ঠা যোগ করা যায়)",13,PURPLE,true),lp(-1,-2,18));
@@ -351,7 +386,10 @@ public class MainActivity extends Activity {
     if(book.isEmpty())book="আমার বই";if(sub.isEmpty())sub="সাধারণ";if(topic.isEmpty())topic="সাধারণ";
     try{JSONObject o=editing;
       if(o==null){o=new JSONObject();o.put("id",UUID.randomUUID().toString());o.put("img","");notes.put(o);}
+      boolean isNew=editing==null;
       o.put("book",book);o.put("subject",sub);o.put("topic",topic);o.put("title",title);o.put("body",body);
+      o.put("tags",fTags.getText().toString().trim());
+      if(isNew)logActivity("create");
       o.put("ts",System.currentTimeMillis());o.remove("sample");
       if(!pendingBmps.isEmpty()){List<String> ps=pages(o);
         for(Bitmap pb:pendingBmps)ps.add(writePage(o,pb));
@@ -362,6 +400,9 @@ public class MainActivity extends Activity {
 
   // ---------- detail ----------
   void showDetail(JSONObject o){current=o;
+    try{long now=System.currentTimeMillis();
+      if(now-o.optLong("lastOpened")>60000){o.put("views",o.optInt("views")+1);logActivity("open");}
+      o.put("lastOpened",now);save();}catch(Exception e){}
     ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
     LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
     LinearLayout hr=row();root.addView(hr);
@@ -416,6 +457,24 @@ public class MainActivity extends Activity {
       View tg=new View(this);trow.addView(tg,new LinearLayout.LayoutParams(dp(10),1));
       Button bigger=btn("A＋ বড়",Color.WHITE,NAVY);trow.addView(bigger,new LinearLayout.LayoutParams(0,-2,1));
       bigger.setOnClickListener(v->{int z=Math.min(24,prefs().getInt("textSize",16)+1);prefs().edit().putInt("textSize",z).apply();showDetail(o);});}
+    if(!tagsOf(o).isEmpty()){StringBuilder tb=new StringBuilder("🏷️ ");
+      for(String tg:tagsOf(o))tb.append("#").append(tg).append("  ");
+      root.addView(tv(tb.toString().trim(),13,0xFFD97706,true),lp(-1,-2,14));}
+    if(!o.optString("ocrText").isEmpty()){
+      LinearLayout oc=col();oc.setBackground(cardBg(cardC(),16));pad(oc,16,14,16,14);root.addView(oc,lp(-1,-2,14));
+      oc.addView(tv("🔤 ছবি থেকে নেওয়া লেখা (OCR)",14,PURPLE,true));
+      oc.addView(tv(o.optString("ocrText"),14,NAVY,false),lp(-1,-2,8));
+      Button ocp=btn("📋 লেখাটা কপি করো",Color.WHITE,NAVY);oc.addView(ocp,lp(-1,-2,10));
+      ocp.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("ocr",o.optString("ocrText")));toast("কপি হয়েছে ✓");});}
+    LinearLayout fr2=row();root.addView(fr2,lp(-1,-2,14));
+    Button fav=btn(o.optBoolean("fav")?"⭐ প্রিয় থেকে সরাও":"⭐ প্রিয় করো",Color.WHITE,0xFFD97706);
+    fr2.addView(fav,new LinearLayout.LayoutParams(0,-2,1));
+    fav.setOnClickListener(v->{try{o.put("fav",!o.optBoolean("fav"));save();showDetail(o);}catch(Exception e){}});
+    View fg2=new View(this);fr2.addView(fg2,new LinearLayout.LayoutParams(dp(10),1));
+    Button ocr=btn("🔤 ছবি থেকে লেখা (OCR)",Color.WHITE,PURPLE);
+    fr2.addView(ocr,new LinearLayout.LayoutParams(0,-2,1));
+    ocr.setOnClickListener(v->showOcr(o));
     Button share=btn("🔗  শেয়ার লিংক বানাও",PURPLE,Color.WHITE);share.setTextSize(16);
     root.addView(share,lp(-1,dp(54),18));share.setOnClickListener(v->shareLink(o,share));
     root.addView(tv("লিংক পাঠালে অন্যরা এই নোটটাই দেখতে পাবে। ছবি compress করে পাঠানো হয়, তাই ফ্রি storage-এ অনেক নোট ধরে।",12,MUT,false),lp(-1,-2,8));
@@ -770,7 +829,7 @@ public class MainActivity extends Activity {
     new Thread(()->{try{
       JSONObject d=new JSONObject();
       d.put("book",o.optString("book"));d.put("subject",o.optString("subject"));d.put("topic",o.optString("topic"));
-      d.put("title",o.optString("title"));d.put("body",o.optString("body"));
+      d.put("title",o.optString("title"));d.put("body",o.optString("body"));d.put("tags",o.optString("tags"));d.put("ocrText",o.optString("ocrText"));
       JSONArray pageData=new JSONArray();
       for(String pf:pages(o)){File f=new File(getFilesDir(),pf);
         if(f.exists()){Bitmap b=scale(BitmapFactory.decodeFile(f.getAbsolutePath()),1200);
@@ -819,7 +878,7 @@ public class MainActivity extends Activity {
       JSONObject o=new JSONObject();o.put("id",UUID.randomUUID().toString());
       o.put("book",d.optString("book","আমার বই"));o.put("subject",d.optString("subject","সাধারণ"));
       o.put("topic",d.optString("topic","সাধারণ"));o.put("title",d.optString("title","নোট"));
-      o.put("body",d.optString("body"));o.put("ts",System.currentTimeMillis());o.put("img","");
+      o.put("body",d.optString("body"));o.put("tags",d.optString("tags"));o.put("ocrText",d.optString("ocrText"));o.put("ts",System.currentTimeMillis());o.put("img","");
       List<String> ips=new ArrayList<>();
       JSONArray pd=d.optJSONArray("pages");
       if(pd!=null)for(int i=0;i<pd.length();i++){String im=pd.optString(i);
@@ -990,12 +1049,130 @@ public class MainActivity extends Activity {
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
         +"• শেয়ার লিংক বানালে নোটটা compress করে ফ্রি cloud-এ ওঠে, লিংক পাঠালে অন্যরা দেখতে পায়\n"
         +"• নিজের Google Drive-এও রাখা যায় (15 GB ফ্রি)\n"
-        +"• এক নোটে অনেক পৃষ্ঠা, বিষয় অনুযায়ী filter, dark mode (🌙) আর revision reminder আছে\n\n"
+        +"• এক নোটে অনেক পৃষ্ঠা, বিষয় অনুযায়ী filter, dark mode (🌙) আর revision reminder আছে\n"
+        +"• 🏷️ tag, ⭐ প্রিয় নোট আর 📊 পড়ার হিসাব আছে\n"
+        +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
         +"• শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই\n"
         +"• ফ্রি cloud-এ জায়গা সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)\n"
         +"• অ্যাপ মুছে ফেললে ফোনের নোট যাবে, তাই গুরুত্বপূর্ণ নোট Drive-এ রেখে দাও")
       .setPositiveButton("ঠিক আছে",null).show();
+  }
+  // ---------- OCR assist ----------
+  void showOcr(JSONObject o){
+    List<String> pgs=pages(o);
+    String[] names={"📤 ছবি Lens / Drive / OCR অ্যাপে পাঠাও",
+      "📋 কপি করা লেখা নোটে বসাও","✏️ লেখা নিজে বসাও / বদলাও"};
+    new AlertDialog.Builder(this).setTitle("🔤 ছবি থেকে লেখা (OCR)")
+      .setMessage("সৎ কথা: বাংলা লেখা ফোনের ভেতরেই পড়ার (on-device OCR) সুবিধা এই অ্যাপে এখনো নেই। "
+        +"ছবিটা Google Lens বা Drive-এ পাঠালে ওখানে লেখা বের হবে — সেটা কপি করে এখানে বসালেই লেখাটা নোটে থেকে যাবে, search-ও করা যাবে।")
+      .setItems(names,(d,w)->{
+        if(w==0){
+          if(pgs.isEmpty()){toast("এই নোটে ছবি নেই");return;}
+          if(pgs.size()==1)sharePageForOcr(pgs.get(0));
+          else{String[] pn=new String[pgs.size()];
+            for(int i=0;i<pgs.size();i++)pn[i]="পৃষ্ঠা "+(i+1);
+            new AlertDialog.Builder(this).setTitle("কোন পৃষ্ঠা পাঠাবে?")
+              .setItems(pn,(dd,ww)->sharePageForOcr(pgs.get(ww))).show();}
+        }else if(w==1){
+          try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+            CharSequence cs=cm.hasPrimaryClip()?cm.getPrimaryClip().getItemAt(0).coerceToText(this):null;
+            String txt=cs==null?"":cs.toString().trim();
+            if(txt.isEmpty()){toast("কপি করা লেখা পাওয়া যায়নি — আগে Lens/Drive থেকে কপি করো");return;}
+            o.put("ocrText",txt);save();toast("OCR লেখা নোটে বসেছে ✓");showDetail(o);
+          }catch(Exception e){toast("লেখা বসানো গেল না");}
+        }else{
+          EditText e=new EditText(this);e.setText(o.optString("ocrText"));
+          e.setHint("ছবির লেখা এখানে বসাও…");e.setMinLines(5);e.setGravity(Gravity.TOP);pad(e,16,12,16,12);
+          new AlertDialog.Builder(this).setTitle("🔤 OCR লেখা").setView(e)
+            .setPositiveButton("সেভ করো",(dd,ww)->{try{o.put("ocrText",e.getText().toString().trim());
+              save();toast("সেভ হয়েছে ✓");showDetail(o);}catch(Exception ex){}})
+            .setNegativeButton("বাতিল",null).show();
+        }
+      }).setNegativeButton("বন্ধ",null).show();
+  }
+  void sharePageForOcr(String pf){
+    try{Intent i=new Intent(Intent.ACTION_SEND);i.setType("image/jpeg");
+      i.putExtra(Intent.EXTRA_STREAM,Uri.parse("content://com.plabon.studynotes.share/"+pf));
+      i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      startActivity(Intent.createChooser(i,"Google Lens / Drive বেছে নাও"));
+      toast("লেখা বের হলে কপি করে ফিরে এসে ‘কপি করা লেখা নোটে বসাও’ চাপ দাও");
+    }catch(Exception e){toast("পাঠানো গেল না");}
+  }
+  // ---------- study stats ----------
+  void showStats(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📊 পড়ার হিসাব",22,NAVY,true));
+    int totalPages=0,totalViews=0,totalReviews=0,due=0,pins=0;
+    Map<String,Integer> bySubject=new LinkedHashMap<>();
+    JSONObject most=null;
+    long weekAgo=System.currentTimeMillis()-7L*24*3600*1000;int thisWeek=0;
+    for(JSONObject o:list()){
+      totalPages+=pages(o).size();totalViews+=o.optInt("views");
+      totalReviews+=o.optInt("reviewCount");
+      if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=System.currentTimeMillis())due++;
+      if(o.optBoolean("pin"))pins++;
+      if(o.optLong("ts")>=weekAgo)thisWeek++;
+      String sub=o.optString("subject");
+      bySubject.put(sub,bySubject.containsKey(sub)?bySubject.get(sub)+1:1);
+      if(most==null||o.optInt("views")>most.optInt("views"))most=o;
+    }
+    LinearLayout g1=row();root.addView(g1,lp(-1,-2,16));
+    g1.addView(statCard("📝",list().size()+"","মোট নোট"),new LinearLayout.LayoutParams(0,-2,1));
+    View s1=new View(this);g1.addView(s1,new LinearLayout.LayoutParams(dp(10),1));
+    g1.addView(statCard("📄",totalPages+"","মোট পৃষ্ঠা"),new LinearLayout.LayoutParams(0,-2,1));
+    View s2=new View(this);g1.addView(s2,new LinearLayout.LayoutParams(dp(10),1));
+    g1.addView(statCard("⭐",favCount()+"","প্রিয় নোট"),new LinearLayout.LayoutParams(0,-2,1));
+    LinearLayout g2=row();root.addView(g2,lp(-1,-2,10));
+    g2.addView(statCard("👀",totalViews+"","নোট খোলা"),new LinearLayout.LayoutParams(0,-2,1));
+    View s3=new View(this);g2.addView(s3,new LinearLayout.LayoutParams(dp(10),1));
+    g2.addView(statCard("🔁",totalReviews+"","Revision শেষ"),new LinearLayout.LayoutParams(0,-2,1));
+    View s4=new View(this);g2.addView(s4,new LinearLayout.LayoutParams(dp(10),1));
+    g2.addView(statCard("⏰",due+"","আজ revision"),new LinearLayout.LayoutParams(0,-2,1));
+    LinearLayout info=col();info.setBackground(cardBg(Color.WHITE,16));pad(info,16,14,16,14);
+    root.addView(info,lp(-1,-2,14));
+    info.addView(tv("📚 বই "+books().size()+"টা  •  🎓 বিষয় "+subjects().size()+"টা  •  🏷️ tag "+allTags().size()+"টা  •  📌 pin "+pins+"টা",14,NAVY,true));
+    info.addView(tv("🗓️ গত ৭ দিনে নতুন নোট: "+thisWeek+"টা",14,MUT,false),lp(-1,-2,6));
+    if(most!=null&&most.optInt("views")>0)
+      info.addView(tv("🔥 সবচেয়ে বেশি খোলা: "+most.optString("title")+" ("+most.optInt("views")+" বার)",14,MUT,false),lp(-1,-2,6));
+    root.addView(tv("📈 গত ৭ দিনের পড়া (নোট খোলা + revision)",15,PURPLE,true),lp(-1,-2,20));
+    try{JSONObject act=new JSONObject(prefs().getString("activity","{}"));
+      int[] vals=new int[7];String[] labels=new String[7];int max=1;
+      for(int i=6;i>=0;i--){Calendar c=Calendar.getInstance();c.add(Calendar.DAY_OF_YEAR,-i);
+        String day=new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH).format(c.getTime());
+        JSONObject d=act.optJSONObject(day);
+        int v=d==null?0:d.optInt("open")+d.optInt("review");
+        vals[6-i]=v;if(v>max)max=v;
+        labels[6-i]=new SimpleDateFormat("EEE",Locale.ENGLISH).format(c.getTime());}
+      LinearLayout bars=row();bars.setGravity(Gravity.BOTTOM);root.addView(bars,lp(-1,dp(130),12));
+      for(int i=0;i<7;i++){LinearLayout col2=col();col2.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        bars.addView(col2,new LinearLayout.LayoutParams(0,-1,1));
+        col2.addView(tv(vals[i]+"",12,NAVY,true));
+        View bar=new View(this);bar.setBackground(grad(PURPLE,BLUE,8));
+        int bh=Math.max(dp(6),(int)(dp(84)*(float)vals[i]/max));
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(26),bh);bp.topMargin=dp(4);
+        col2.addView(bar,bp);
+        col2.addView(tv(i==6?"আজ":labels[i],11,MUT,false),lp(-2,-2,4));}
+    }catch(Exception e){}
+    root.addView(tv("🎓 বিষয় অনুযায়ী নোট",15,PURPLE,true),lp(-1,-2,20));
+    int smax=1;for(int v:bySubject.values())if(v>smax)smax=v;
+    for(Map.Entry<String,Integer> en:bySubject.entrySet()){
+      LinearLayout r=row();root.addView(r,lp(-1,-2,10));
+      r.addView(tv(en.getKey(),13,NAVY,true),new LinearLayout.LayoutParams(dp(120),-2));
+      LinearLayout track=col();track.setBackground(cardBg(0xFFE2E8F0,8));
+      View fill=new View(this);fill.setBackground(grad(0xFF059669,BLUE,8));
+      track.addView(fill,new LinearLayout.LayoutParams(0,dp(14)));
+      r.addView(track,new LinearLayout.LayoutParams(0,-2,1));
+      final int frac=en.getValue(),fm=smax;
+      track.post(()->{LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(
+        Math.max(dp(14),(int)(track.getWidth()*(float)frac/fm)),dp(14));fill.setLayoutParams(fp);});
+      r.addView(tv("  "+en.getValue(),13,MUT,true));
+    }
+    if(bySubject.isEmpty())root.addView(tv("এখনো নোট নেই।",14,MUT,false),lp(-1,-2,12));
+    setContentView(sv);
   }
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
