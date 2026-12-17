@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
   EditText fBook,fSubject,fTopic,fTitle,fBody,fTags; ImageView fPreview;
   static final int REQ_GALLERY=11, REQ_CAMERA=12;
   TextToSpeech tts=null; boolean ttsReady=false, speaking=false;
-  boolean atHome=false, lockOpen=false; java.util.Set<String> practiceKnown=new java.util.HashSet<>(), practiceUnknown=new java.util.HashSet<>(), practiceRevealed=new java.util.HashSet<>(); long practiceSeed=0; int mockToken=0; String pendingImport=null; long lastBack=0; boolean viewerOpen=false, boardNew=false, editorOpen=false, returnToEditor=false; String editorSnapshot="", savedEditorSnapshot=""; String[] savedEditorValues=null; java.util.List<Bitmap> savedPending=null; Bitmap boardSavedBmp=null; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct, viewerPageLabel; int viewerPageIdx=-1;
+  boolean atHome=false, lockOpen=false; java.util.Set<String> practiceKnown=new java.util.HashSet<>(), practiceUnknown=new java.util.HashSet<>(), practiceRevealed=new java.util.HashSet<>(); long practiceSeed=0; String summarySubject="সব বিষয়"; java.util.Set<String> summaryOff=new java.util.HashSet<>(); String targetSubject="সব বিষয়"; java.util.Set<String> targetKnown=new java.util.HashSet<>(), targetUnknown=new java.util.HashSet<>(), targetRevealed=new java.util.HashSet<>(); boolean targetApplied=false; int mockToken=0; String pendingImport=null; long lastBack=0; boolean viewerOpen=false, boardNew=false, editorOpen=false, returnToEditor=false; String editorSnapshot="", savedEditorSnapshot=""; String[] savedEditorValues=null; java.util.List<Bitmap> savedPending=null; Bitmap boardSavedBmp=null; JSONObject viewerNote=null; Bitmap viewerBmp=null, viewerOrig=null; ZoomView zoomView; TextView zoomPct, viewerPageLabel; int viewerPageIdx=-1;
 
   int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
   GradientDrawable grad(int a,int b,float r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp((int)r));return g;}
@@ -466,6 +466,10 @@ public class MainActivity extends Activity {
     body.addView(sprintB,lp(-1,dp(50),10));sprintB.setOnClickListener(v->showRevisionSprint());
     Button practiceB=btn("✍️ অনুশীলনী প্রশ্নপত্র — নিজের নোট থেকে প্রশ্ন, উত্তর লুকানো",Color.WHITE,0xFF065F46);
     body.addView(practiceB,lp(-1,dp(50),10));practiceB.setOnClickListener(v->showPracticeSheet());
+    Button summaryB=btn("📄 এক পৃষ্ঠার সারাংশ — পরীক্ষার আগের রাতে ঝালাইয়ের পৃষ্ঠা",Color.WHITE,0xFF7C2D12);
+    body.addView(summaryB,lp(-1,dp(50),10));summaryB.setOnClickListener(v->showOnePageSummary());
+    Button targetB=btn("🎯 লক্ষ্য অনুশীলন — বিষয় বেছে ৮টা নোট, পারলাম না হলে কাল reminder",Color.WHITE,0xFF7C3AED);
+    body.addView(targetB,lp(-1,dp(50),10));targetB.setOnClickListener(v->showTargetPractice());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
     body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
@@ -2308,7 +2312,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.7.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.9.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2374,6 +2378,8 @@ public class MainActivity extends Activity {
         +"• 🗓️ সাপ্তাহিক পড়ার লক্ষ্য: ডায়েরিতে লেখা মিনিট থেকে এই সপ্তাহের (সোম–রবি) অগ্রগতি, বাকি দিনে প্রতিদিন কত মিনিট লাগবে আর শেষ ৭ দিনের হিসাব দেখায়\n"
         +"• 📈 মাসিক পড়ার report: শেষ ৩০ দিনের মোট মিনিট, সক্রিয় দিন, সবচেয়ে লম্বা ধারাবাহিকতা, বিষয় অনুযায়ী হিসাব ও ৩০ দিনের রঙিন ছক — report কপি, পাঠানো বা নোটে সেভ করা যায়\n"
         +"• 🩺 নোটের স্বাস্থ্য পরীক্ষা: হারানো ছবির পৃষ্ঠা, খালি/ডুপ্লিকেট/অসম্পূর্ণ নোট, tag ছাড়া ও অনেকদিন না-পড়া নোট, পুরোনো backup আর কোনো নোটে না-থাকা ছবির ফাইল একসাথে যাচাই — সমস্যার নোটে চাপ দিলেই খোলে, হারানো পৃষ্ঠার উল্লেখ ও অপ্রয়োজনীয় ফাইল নিশ্চিত করে পরিষ্কার করা যায়\n"
+        +"• 🎯 লক্ষ্য অনুশীলন: বিষয় বেছে সবচেয়ে দরকারি ৮টা নোটের session — উত্তর লুকানো থাকে, জানি/জানি না দিলে শেষে ফলাফল সেভ হয়; জানি না নোটে আগামীকালের reminder ও শিখছি অবস্থা, জানি নোটে spaced revision তারিখ বসে, বিষয় অনুযায়ী সেরা score মনে থাকে\n"
+        +"• 📄 এক পৃষ্ঠার সারাংশ: বিষয় বেছে সবচেয়ে দরকারি নোটগুলোর মূল লাইন এক পৃষ্ঠায় সাজিয়ে দেয় — যেটা লাগবে না বাদ দেওয়া যায়, সারাংশ কপি বা নোটে সেভ করা যায়\n"
         +"• ✍️ অনুশীলনী প্রশ্নপত্র: সবচেয়ে দরকারি নোট থেকে প্রশ্ন সাজিয়ে দেয় — আগে না দেখে উত্তর বলো/লেখো, তারপর উত্তর দেখো; পারলাম/পারলাম না হিসাব থাকে, প্রশ্নপত্র কপি বা নোটে সেভ করা যায়\n"
         +"• 🏃 ৭ দিনের revision sprint: due, শিখছি, প্রিয়/গুরুত্বপূর্ণ ও অনেকদিন না-পড়া নোট গুরুত্ব অনুযায়ী ৭ দিনে ভাগ করে দেয় — প্রতিদিনের নোটে চাপ দিলেই খোলে, পুরো sprint কপি বা নোটে সেভ করা যায়; বাকি হোমওয়ার্ক/ভুল ও পরীক্ষার countdown-ও উপরে মনে করিয়ে দেয়\n"
         +"• 🧭 আজকের স্মার্ট plan: due revision, বাকি হোমওয়ার্ক, ভুলের খাতা, সাপ্তাহিক লক্ষ্যের গতি আর পরীক্ষার countdown মিলিয়ে আজ কোনটার পর কোনটা পড়বে তার ক্রম সাজিয়ে দেয়, প্রতিটা ধাপে সরাসরি যাওয়ার বোতাম থাকে\n"
@@ -6208,6 +6214,8 @@ public class MainActivity extends Activity {
     {"smart-plan","🧭 আজকের স্মার্ট plan","Due revision, হোমওয়ার্ক, ভুল ও সাপ্তাহিক লক্ষ্য মিলিয়ে আজকের ক্রম","পড়ার সরঞ্জাম",0xFF1D4ED8,(Runnable)this::showSmartPlan},
     {"revision-sprint","🏃 ৭ দিনের revision sprint","Due/শিখছি/পুরোনো নোট ৭ দিনে ভাগ করে দিনভিত্তিক plan","পড়ার সরঞ্জাম",0xFF7C2D12,(Runnable)this::showRevisionSprint},
     {"practice-sheet","✍️ অনুশীলনী প্রশ্নপত্র","নিজের নোট থেকে প্রশ্ন, উত্তর লুকানো, পারলাম/পারলাম না হিসাব","পড়ার সরঞ্জাম",0xFF065F46,(Runnable)this::showPracticeSheet},
+    {"one-page-summary","📄 এক পৃষ্ঠার সারাংশ","বিষয় বেছে দরকারি নোটের মূল লাইন এক পৃষ্ঠায়, কপি/সেভ","পড়ার সরঞ্জাম",0xFF7C2D12,(Runnable)this::showOnePageSummary},
+    {"target-practice","🎯 লক্ষ্য অনুশীলন","বিষয় বেছে ৮টা নোটের session, ফলাফল থেকে reminder ও সেরা score","পড়ার সরঞ্জাম",0xFF7C3AED,(Runnable)this::showTargetPractice},
     {"today","🎯 আজকের পড়া","Due revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
     {"flashcard","🃏 Flashcard","নোট থেকে auto card ও নিজের প্রশ্ন-উত্তর card","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showFlashcards},
     {"quiz","❓ Quiz","নিজের নোট থেকে MCQ অনুশীলন ও score","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::startQuiz},
@@ -7349,6 +7357,228 @@ public class MainActivity extends Activity {
     copyB.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
       cm.setPrimaryClip(ClipData.newPlainText("practice sheet",sheetText));toast("প্রশ্নপত্র কপি হয়েছে ✓");});
     root.addView(tv("সৎ কথা: প্রশ্নগুলো তোমার নোটের শিরোনাম থেকে সাজানো অনুশীলন — বোর্ডের আসল প্রশ্ন নয়। ছবির নোটের উত্তর লেখায় না থাকলে নোট খুলে ছবি দেখে মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+  // ---------- v7.8.0: one-page summary ----------
+  String summaryKeyLine(JSONObject o){
+    String t=(o.optString("body")+" "+o.optString("ocr")).trim().replaceAll("\\s+"," ");
+    if(t.isEmpty())return "লেখা নেই — ছবির পৃষ্ঠা খুলে দেখো।";
+    String[] parts=t.split("(?<=[।.!?])\\s+|\\n+");
+    String best="";
+    for(String part:parts){String x=part.trim().replaceFirst("^[•\\-\\d.)\\s]+","");
+      if(x.length()>=18&&x.length()<=220){best=x;break;}}
+    if(best.isEmpty())best=t;
+    return best.length()>200?best.substring(0,200)+"…":best;
+  }
+  void showOnePageSummary(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📄 এক পৃষ্ঠার সারাংশ",21,NAVY,true));
+    long now=System.currentTimeMillis();
+    java.util.TreeSet<String> subjects=new java.util.TreeSet<>();
+    for(JSONObject o:list()){String sub=o.optString("subject").trim();if(!sub.isEmpty())subjects.add(sub);}
+    if(!summarySubject.equals("সব বিষয়")&&!subjects.contains(summarySubject))summarySubject="সব বিষয়";
+    LinearLayout chips=row();root.addView(chips,lp(-1,-2,14));
+    java.util.ArrayList<String> chipNames=new java.util.ArrayList<>();chipNames.add("সব বিষয়");chipNames.addAll(subjects);
+    HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);
+    LinearLayout chipRow=row();hsv.addView(chipRow);chips.addView(hsv);
+    for(String name:chipNames){final String nm=name;boolean on=nm.equals(summarySubject);
+      Button c=btn(nm,on?0xFF7C2D12:Color.WHITE,on?Color.WHITE:0xFF7C2D12);c.setTextSize(13);
+      chipRow.addView(c,lp(-2,dp(44),0));c.setOnClickListener(v->{summarySubject=nm;showOnePageSummary();});
+      View sp=new View(this);chipRow.addView(sp,new LinearLayout.LayoutParams(dp(8),1));}
+    java.util.ArrayList<JSONObject> ranked=new java.util.ArrayList<>();
+    for(JSONObject o:list())if(!o.optString("title").trim().isEmpty()
+      &&(summarySubject.equals("সব বিষয়")||summarySubject.equals(o.optString("subject").trim())))ranked.add(o);
+    java.util.Collections.sort(ranked,(a,b)->Integer.compare(sprintScore(b,now),sprintScore(a,now)));
+    if(ranked.size()>15)ranked=new java.util.ArrayList<>(ranked.subList(0,15));
+    int included=0;for(JSONObject o:ranked)if(!summaryOff.contains(o.optString("id")))included++;
+    LinearLayout sum=col();sum.setBackground(grad(0xFF7C2D12,0xFFB45309,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,12));
+    sum.addView(tv("🎯 "+summarySubject+"  •  "+included+"/"+ranked.size()+"টা নোট সারাংশে আছে",16,Color.WHITE,true));
+    sum.addView(tv("পরীক্ষার আগের রাতে শুধু এই পৃষ্ঠাটা পড়লেই মূল পয়েন্টগুলো মনে পড়বে। যেটা লাগবে না, “বাদ দাও” চাপো।",13,Color.WHITE,false),lp(-1,-2,4));
+    StringBuilder text=new StringBuilder("📄 এক পৃষ্ঠার সারাংশ — "+summarySubject+"\nতারিখ: "
+      +new java.text.SimpleDateFormat("d MMM yyyy",new java.util.Locale("bn","BD")).format(new java.util.Date(now))+"\n");
+    if(ranked.isEmpty()){
+      LinearLayout ok=col();ok.setBackground(cardBg(cardC(),16));pad(ok,16,14,16,14);
+      root.addView(ok,lp(-1,-2,12));
+      ok.addView(tv("এই বিষয়ে এখনো নোট নেই",16,NAVY,true));
+      ok.addView(tv("শিরোনাম আর দুই-এক লাইন লেখাসহ নোট বানাও — সারাংশ নিজে নিজে সাজবে।",13,MUT,false),lp(-1,-2,4));
+      text.append("\nএখনো কোনো নোট নেই।\n");
+    }
+    int no=0;
+    for(JSONObject o:ranked){
+      final String id=o.optString("id");boolean off=summaryOff.contains(id);
+      String line=summaryKeyLine(o);
+      if(!off){no++;text.append("\n").append(no).append(". ").append(o.optString("title"))
+        .append(" (").append(o.optString("subject")).append(" › ").append(o.optString("topic")).append(")\n   ")
+        .append(line).append("\n");}
+      LinearLayout card=col();card.setBackground(cardBg(off?(dark()?0xFF111827:0xFFF1F5F9):cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv((off?"🚫 ":"")+o.optString("title"),16,off?MUT:NAVY,true));
+      card.addView(tv(o.optString("subject")+" › "+o.optString("topic"),12,MUT,false),lp(-1,-2,3));
+      if(!off)card.addView(tv(line,14,NAVY,false),lp(-1,-2,6));
+      LinearLayout row1=row();card.addView(row1,lp(-1,-2,8));
+      Button toggle=btn(off?"↩️ আবার রাখো":"🚫 বাদ দাও",Color.WHITE,off?0xFF059669:0xFFDC2626);
+      toggle.setTextSize(13);row1.addView(toggle,new LinearLayout.LayoutParams(0,dp(48),1));
+      toggle.setOnClickListener(v->{if(summaryOff.contains(id))summaryOff.remove(id);else summaryOff.add(id);showOnePageSummary();});
+      View g=new View(this);row1.addView(g,new LinearLayout.LayoutParams(dp(8),1));
+      Button open=btn("📖 নোট খুলো",Color.WHITE,NAVY);open.setTextSize(13);
+      row1.addView(open,new LinearLayout.LayoutParams(0,dp(48),1));
+      open.setOnClickListener(v->showDetail(o));
+    }
+    final String summaryText=text.toString();
+    LinearLayout actions=row();root.addView(actions,lp(-1,-2,14));
+    Button saveB=btn("📝 সারাংশ নোটে সেভ",0xFF7C2D12,Color.WHITE);saveB.setTextSize(13);
+    actions.addView(saveB,new LinearLayout.LayoutParams(0,dp(52),1));
+    saveB.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+      n.put("id",UUID.randomUUID().toString());n.put("book","পরীক্ষার প্রস্তুতি");
+      n.put("subject",summarySubject.equals("সব বিষয়")?"সাধারণ":summarySubject);n.put("topic","এক পৃষ্ঠার সারাংশ");
+      n.put("title","📄 এক পৃষ্ঠার সারাংশ — "+summarySubject);n.put("body",summaryText);
+      n.put("tags","summary,সারাংশ,পরীক্ষা");n.put("img","");n.put("ts",t);n.put("createdAt",t);
+      notes.put(n);logActivity("create");save();toast("সারাংশ নোটে সেভ হয়েছে 📝");showDetail(n);
+    }catch(Exception e){toast("সেভ হয়নি");}});
+    View ag=new View(this);actions.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+    Button copyB=btn("📋 সারাংশ কপি",Color.WHITE,0xFF7C2D12);copyB.setTextSize(13);
+    actions.addView(copyB,new LinearLayout.LayoutParams(0,dp(52),1));
+    copyB.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+      cm.setPrimaryClip(ClipData.newPlainText("one page summary",summaryText));toast("সারাংশ কপি হয়েছে ✓");});
+    root.addView(tv("সৎ কথা: সারাংশের মূল লাইন তোমার নোটের লেখা থেকেই বেছে নেওয়া — ছবির নোটে লেখা না থাকলে সেই নোট খুলে ছবি দেখতে হবে। এটা শেষ মুহূর্তের ঝালাই, পুরো পড়ার বদলি নয়।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+  // ---------- v7.9.0: target practice (subject session with consequences) ----------
+  void showTargetPractice(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🎯 লক্ষ্য অনুশীলন",21,NAVY,true));
+    long now=System.currentTimeMillis();
+    java.util.TreeSet<String> subjects=new java.util.TreeSet<>();
+    for(JSONObject o:list()){String sub=o.optString("subject").trim();if(!sub.isEmpty())subjects.add(sub);}
+    if(!targetSubject.equals("সব বিষয়")&&!subjects.contains(targetSubject))targetSubject="সব বিষয়";
+    LinearLayout chips=row();root.addView(chips,lp(-1,-2,14));
+    java.util.ArrayList<String> chipNames=new java.util.ArrayList<>();chipNames.add("সব বিষয়");chipNames.addAll(subjects);
+    HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);
+    LinearLayout chipRow=row();hsv.addView(chipRow);chips.addView(hsv);
+    for(String name:chipNames){final String nm=name;boolean on=nm.equals(targetSubject);
+      Button c=btn(nm,on?0xFF7C3AED:Color.WHITE,on?Color.WHITE:0xFF7C3AED);c.setTextSize(13);
+      chipRow.addView(c,lp(-2,dp(44),0));
+      c.setOnClickListener(v->{targetSubject=nm;targetKnown.clear();targetUnknown.clear();
+        targetRevealed.clear();targetApplied=false;showTargetPractice();});
+      View sp=new View(this);chipRow.addView(sp,new LinearLayout.LayoutParams(dp(8),1));}
+    java.util.ArrayList<JSONObject> ranked=new java.util.ArrayList<>();
+    for(JSONObject o:list())if(!o.optString("title").trim().isEmpty()
+      &&(targetSubject.equals("সব বিষয়")||targetSubject.equals(o.optString("subject").trim())))ranked.add(o);
+    java.util.Collections.sort(ranked,(a,b)->Integer.compare(sprintScore(b,now),sprintScore(a,now)));
+    final java.util.ArrayList<JSONObject> session=ranked.size()>8?
+      new java.util.ArrayList<>(ranked.subList(0,8)):ranked;
+    int done=0;for(JSONObject o:session){String id=o.optString("id");
+      if(targetKnown.contains(id)||targetUnknown.contains(id))done++;}
+    int pct=session.isEmpty()?0:(int)Math.round(100.0*targetKnown.size()/session.size());
+    int best=prefs().getInt("targetBest_"+targetSubject,-1);
+    LinearLayout sum=col();sum.setBackground(grad(0xFF7C3AED,0xFF2563EB,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,12));
+    sum.addView(tv("🎯 "+targetSubject+"  •  "+session.size()+"টা নোট  •  শেষ "+done+"টা  •  জানি "+targetKnown.size()+"  •  জানি না "+targetUnknown.size(),16,Color.WHITE,true));
+    sum.addView(tv("আগে না দেখে মনে করে বলো, তারপর উত্তর মিলিয়ে জানি/জানি না দাও। সব শেষে “ফলাফল সেভ” চাপলে জানি না নোটে আগামীকালের reminder, জানি নোটে spaced revision তারিখ বসবে।"
+      +(best>=0?" এই বিষয়ে সেরা score: "+best+"%":""),13,Color.WHITE,false),lp(-1,-2,4));
+    if(targetApplied)sum.addView(tv("✅ এই session-এর ফলাফল সেভ হয়ে গেছে — আবার করতে “নতুন session” চাপো।",13,Color.WHITE,true),lp(-1,-2,4));
+    StringBuilder text=new StringBuilder("🎯 লক্ষ্য অনুশীলন — "+targetSubject+"\nতারিখ: "
+      +new java.text.SimpleDateFormat("d MMM yyyy",new java.util.Locale("bn","BD")).format(new java.util.Date(now))
+      +"\nScore: "+targetKnown.size()+"/"+session.size()+" ("+pct+"%)\n");
+    if(session.isEmpty()){
+      LinearLayout ok=col();ok.setBackground(cardBg(cardC(),16));pad(ok,16,14,16,14);
+      root.addView(ok,lp(-1,-2,12));
+      ok.addView(tv("এই বিষয়ে এখনো নোট নেই",16,NAVY,true));
+      ok.addView(tv("শিরোনামসহ কয়েকটা নোট বানাও — due, শিখছি আর পুরোনো নোট আগে আসবে।",13,MUT,false),lp(-1,-2,4));
+      text.append("\nএখনো কোনো নোট নেই।\n");
+    }
+    for(int i=0;i<session.size();i++){
+      final JSONObject o=session.get(i);final String id=o.optString("id");
+      String mark=targetKnown.contains(id)?"  ✅ জানি":targetUnknown.contains(id)?"  ❌ জানি না":"";
+      text.append("\n").append(i+1).append(". ").append(o.optString("title"))
+        .append(" (").append(o.optString("subject")).append(" › ").append(o.optString("topic")).append(")")
+        .append(mark.isEmpty()?"  — উত্তর দেওয়া হয়নি":mark).append("\n   ")
+        .append(summaryKeyLine(o)).append("\n");
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv((i+1)+". "+o.optString("title")+mark,16,NAVY,true));
+      card.addView(tv(o.optString("subject")+" › "+o.optString("topic"),12,MUT,false),lp(-1,-2,3));
+      if(targetRevealed.contains(id)){
+        LinearLayout hint=col();hint.setBackground(cardBg(dark()?0xFF221A3F:0xFFF5F3FF,12));pad(hint,12,10,12,10);
+        card.addView(hint,lp(-1,-2,8));
+        hint.addView(tv("💡 মূল লাইন মিলিয়ে দেখো",13,0xFF7C3AED,true));
+        hint.addView(tv(summaryKeyLine(o),13,NAVY,false),lp(-1,-2,3));
+      }
+      LinearLayout row1=row();card.addView(row1,lp(-1,-2,8));
+      Button reveal=btn(targetRevealed.contains(id)?"🙈 উত্তর লুকাও":"👁️ উত্তর দেখো",Color.WHITE,0xFF7C3AED);
+      reveal.setTextSize(13);row1.addView(reveal,new LinearLayout.LayoutParams(0,dp(48),1));
+      reveal.setOnClickListener(v->{if(targetRevealed.contains(id))targetRevealed.remove(id);
+        else targetRevealed.add(id);showTargetPractice();});
+      View g1=new View(this);row1.addView(g1,new LinearLayout.LayoutParams(dp(8),1));
+      Button open=btn("📖 নোট খুলো",Color.WHITE,NAVY);open.setTextSize(13);
+      row1.addView(open,new LinearLayout.LayoutParams(0,dp(48),1));
+      open.setOnClickListener(v->showDetail(o));
+      LinearLayout row2=row();card.addView(row2,lp(-1,-2,8));
+      Button yes=btn("✅ জানি",0xFF059669,Color.WHITE);yes.setTextSize(13);
+      row2.addView(yes,new LinearLayout.LayoutParams(0,dp(48),1));
+      yes.setOnClickListener(v->{if(targetApplied){toast("ফলাফল সেভ হয়ে গেছে — নতুন session শুরু করো");return;}
+        targetKnown.add(id);targetUnknown.remove(id);showTargetPractice();});
+      View g2=new View(this);row2.addView(g2,new LinearLayout.LayoutParams(dp(8),1));
+      Button no=btn("❌ জানি না",Color.WHITE,0xFFDC2626);no.setTextSize(13);
+      row2.addView(no,new LinearLayout.LayoutParams(0,dp(48),1));
+      no.setOnClickListener(v->{if(targetApplied){toast("ফলাফল সেভ হয়ে গেছে — নতুন session শুরু করো");return;}
+        targetUnknown.add(id);targetKnown.remove(id);targetRevealed.add(id);showTargetPractice();});
+    }
+    final String resultText=text.toString();final int doneCount=done;final int scorePct=pct;
+    LinearLayout actions=row();root.addView(actions,lp(-1,-2,14));
+    Button finish=btn(targetApplied?"✅ ফলাফল সেভ হয়েছে":"🏁 ফলাফল সেভ করো",0xFF7C3AED,Color.WHITE);
+    finish.setTextSize(13);actions.addView(finish,new LinearLayout.LayoutParams(0,dp(52),1));
+    finish.setOnClickListener(v->{
+      if(session.isEmpty()){toast("আগে এই বিষয়ে নোট বানাও");return;}
+      if(targetApplied){toast("ফলাফল আগেই সেভ হয়েছে");return;}
+      if(doneCount<session.size()){toast("আগে সবগুলোর জানি/জানি না দাও ("+doneCount+"/"+session.size()+")");return;}
+      try{Calendar cal=Calendar.getInstance();cal.add(Calendar.DAY_OF_YEAR,1);
+        cal.set(Calendar.HOUR_OF_DAY,9);cal.set(Calendar.MINUTE,0);cal.set(Calendar.SECOND,0);
+        for(JSONObject o:session){String id=o.optString("id");
+          if(targetUnknown.contains(id)){o.put("mastery","learning");
+            o.put("remindAt",cal.getTimeInMillis());}
+          else{int c=o.optInt("reviewCount")+1;o.put("reviewCount",c);
+            o.put("lastReviewed",System.currentTimeMillis());
+            o.put("remindAt",System.currentTimeMillis()+nextReviewDays(c)*86400000L);}
+          scheduleReminder(o);}
+        int oldBest=prefs().getInt("targetBest_"+targetSubject,-1);
+        if(scorePct>oldBest)prefs().edit().putInt("targetBest_"+targetSubject,scorePct).apply();
+        targetApplied=true;logActivity("practice");touchStreak();updateWidget();save();
+        askNotifPermission();toast("ফলাফল সেভ হয়েছে 🎯 Score "+scorePct+"%");
+        showTargetPractice();
+      }catch(Exception e){toast("ফলাফল সেভ হয়নি");}});
+    View ag=new View(this);actions.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+    Button reset=btn("↺ নতুন session",Color.WHITE,NAVY);reset.setTextSize(13);
+    actions.addView(reset,new LinearLayout.LayoutParams(0,dp(52),1));
+    reset.setOnClickListener(v->{targetKnown.clear();targetUnknown.clear();
+      targetRevealed.clear();targetApplied=false;showTargetPractice();});
+    LinearLayout actions2=row();root.addView(actions2,lp(-1,-2,8));
+    Button saveB=btn("📝 ফলাফল নোটে সেভ",0xFF7C3AED,Color.WHITE);saveB.setTextSize(13);
+    actions2.addView(saveB,new LinearLayout.LayoutParams(0,dp(52),1));
+    saveB.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+      n.put("id",UUID.randomUUID().toString());n.put("book","পরীক্ষার প্রস্তুতি");
+      n.put("subject",targetSubject.equals("সব বিষয়")?"সাধারণ":targetSubject);n.put("topic","লক্ষ্য অনুশীলন");
+      n.put("title","🎯 লক্ষ্য অনুশীলন — "+targetSubject);n.put("body",resultText);
+      n.put("tags","target,অনুশীলন,পরীক্ষা");n.put("img","");n.put("ts",t);n.put("createdAt",t);
+      notes.put(n);logActivity("create");save();toast("ফলাফল নোটে সেভ হয়েছে 📝");showDetail(n);
+    }catch(Exception e){toast("সেভ হয়নি");}});
+    View ag2=new View(this);actions2.addView(ag2,new LinearLayout.LayoutParams(dp(8),1));
+    Button copyB=btn("📋 ফলাফল কপি",Color.WHITE,0xFF7C3AED);copyB.setTextSize(13);
+    actions2.addView(copyB,new LinearLayout.LayoutParams(0,dp(52),1));
+    copyB.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+      cm.setPrimaryClip(ClipData.newPlainText("target practice",resultText));toast("ফলাফল কপি হয়েছে ✓");});
+    root.addView(tv("সৎ কথা: মূল লাইন তোমার নোটের লেখা থেকেই নেওয়া — ছবির নোটে লেখা না থাকলে নোট খুলে ছবি দেখে মিলিয়ে নাও। জানি/জানি না সৎভাবে দিলেই reminder কাজে লাগবে।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
 
