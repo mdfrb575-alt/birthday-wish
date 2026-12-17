@@ -45,7 +45,8 @@ public class MainActivity extends Activity {
   int inkC(){return dark()?0xFFF1F5F9:NAVY;}
   int mutC(){return dark()?0xFF94A3B8:MUT;}
   GradientDrawable cardBg(int c,float r){GradientDrawable g=new GradientDrawable();g.setColor(c==Color.WHITE?cardC():c);g.setCornerRadius(dp((int)r));g.setStroke(dp(1),dark()?0xFF2A2E3A:0xFFE9EBF1);return g;}
-  TextView tv(String s,float sp,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(sp);t.setTextColor(color==NAVY?inkC():color==MUT?mutC():color);if(bold)t.setTypeface(Typeface.DEFAULT_BOLD);t.setLineSpacing(0,1.35f);return t;}
+  float fontScale(){try{return prefs().getFloat("fontScale",1f);}catch(Exception e){return 1f;}}
+  TextView tv(String s,float sp,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(sp*fontScale());t.setTextColor(color==NAVY?inkC():color==MUT?mutC():color);if(bold)t.setTypeface(Typeface.DEFAULT_BOLD);t.setLineSpacing(0,1.35f);return t;}
   Button btn(String s,int bg,int fg){Button b=new Button(this);b.setText(s);b.setTextColor(fg==NAVY?inkC():fg);b.setTextSize(14.5f);b.setTypeface(Typeface.DEFAULT_BOLD);b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(50));b.setElevation(bg==PURPLE?dp(3):0);b.setBackground(bg==PURPLE?grad(PURPLE,BLUE,16):cardBg(bg,16));b.setPadding(dp(16),dp(10),dp(16),dp(10));return b;}
   int tint(int c){if(dark())return Color.argb(255,(Color.red(c)+27*3)/4,(Color.green(c)+30*3)/4,(Color.blue(c)+38*3)/4);
     return Color.argb(255,(Color.red(c)+255*5)/6,(Color.green(c)+255*5)/6,(Color.blue(c)+255*5)/6);}
@@ -538,7 +539,10 @@ public class MainActivity extends Activity {
       LinearLayout it=col();it.setGravity(Gravity.CENTER);pad(it,4,6,4,6);
       if(sel){GradientDrawable g=new GradientDrawable();g.setColor(tint(PURPLE));g.setCornerRadius(dp(16));it.setBackground(g);}
       TextView ic=tv(items[i][0],19,sel?PURPLE:MUT,true);ic.setGravity(Gravity.CENTER);it.addView(ic);
-      TextView lb=tv(items[i][1],11.5f,sel?PURPLE:MUT,true);lb.setGravity(Gravity.CENTER);it.addView(lb);
+      String lab=items[i][1];
+      if(i==1){int dn=0;for(JSONObject o:list())if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=System.currentTimeMillis())dn++;
+        if(dn>0)lab=lab+" •"+dn;}
+      TextView lb=tv(lab,11.5f,sel?PURPLE:MUT,true);lb.setGravity(Gravity.CENTER);it.addView(lb);
       it.setContentDescription(items[i][1]);
       it.setOnClickListener(v->{if(tab!=ix){tab=ix;showHome();}});
       bar.addView(it,new LinearLayout.LayoutParams(0,-1,1));}
@@ -560,14 +564,15 @@ public class MainActivity extends Activity {
     darkT.setBackground(cardBg(cardC(),22));darkT.setContentDescription(dark()?"হালকা মোড":"রাতের মোড");
     hr.addView(darkT,new LinearLayout.LayoutParams(dp(44),dp(44)));
     darkT.setOnClickListener(v->{prefs().edit().putBoolean("dark",!dark()).apply();showHome();});
-    body.addView(tv("আজ কী পড়বে?",27,NAVY,true),lp(-1,-2,26));
+    int hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+    body.addView(tv((hour<5?"রাত জেগে পড়ছো? 🌙":hour<12?"শুভ সকাল ☀️":hour<17?"শুভ দুপুর 🌤️":hour<20?"শুভ সন্ধ্যা 🌇":"শুভ রাত্রি 🌙")+" — আজ কী পড়বে?",25,NAVY,true),lp(-1,-2,26));
     body.addView(tv("তোমার নোট আর revision এক জায়গায় সাজানো।",14,MUT,false),lp(-1,-2,5));
     LinearLayout search=row();search.setBackground(cardBg(cardC(),18));pad(search,16,15,16,15);search.setElevation(dp(1));
     body.addView(search,lp(-1,-2,18));
     search.addView(tv("🔍",16,MUT,false));
     TextView sh=tv(query.isEmpty()?"নোট, টপিক বা বিষয় খুঁজুন":query,14.5f,MUT,false);sh.setPadding(dp(10),0,0,0);search.addView(sh);
     search.setContentDescription("নোট খুঁজুন");
-    search.setOnClickListener(v->{tab=1;showHome();});
+    search.setOnClickListener(v->showGlobalSearch());
 
     // today primary card
     LinearLayout today=col();today.setBackground(grad(PURPLE,BLUE,24));pad(today,20,20,20,20);today.setElevation(dp(4));
@@ -575,7 +580,8 @@ public class MainActivity extends Activity {
     LinearLayout tr=row();today.addView(tr);
     LinearLayout tt=col();tr.addView(tt,new LinearLayout.LayoutParams(0,-2,1));
     tt.addView(tv("আজকের পড়া",20,Color.WHITE,true));
-    tt.addView(tv("Due revision আর দুর্বল নোট সাজিয়ে দেওয়া আছে",13,0xFFE0E7FF,false),lp(-1,-2,4));
+    int dueN=0;for(JSONObject o:list())if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=System.currentTimeMillis())dueN++;
+    tt.addView(tv(dueN>0?"⏰ "+dueN+"টা revision আজ due — আগে এগুলো শেষ করো":"Due revision আর দুর্বল নোট সাজিয়ে দেওয়া আছে",13,0xFFE0E7FF,false),lp(-1,-2,4));
     TextView go=tv("শুরু করো →",13.5f,PURPLE,true);go.setGravity(Gravity.CENTER);
     GradientDrawable gg=new GradientDrawable();gg.setColor(Color.WHITE);gg.setCornerRadius(dp(999));go.setBackground(gg);
     pad(go,16,10,16,10);tr.addView(go);
@@ -600,12 +606,22 @@ public class MainActivity extends Activity {
       body.addView(wideCard("▶️","যেখানে ছেড়েছিলে",ro.optString("title")+"  •  "+ro.optString("subject")+" › "+ro.optString("topic"),
         0xFF059669,()->showDetail(ro)),lp(-1,-2,12));}
 
+    if(!prefs().getBoolean("tipsSeen",false)){
+      LinearLayout tip=col();tip.setBackground(cardBg(tint(AMBER),20));pad(tip,18,16,18,16);tip.setElevation(dp(1));
+      body.addView(tip,lp(-1,-2,16));
+      tip.addView(tv("💡 সহজে ব্যবহারের টিপস",16,NAVY,true));
+      tip.addView(tv("• নোটে long-press করলে pin/প্রিয়/archive-এর shortcut\n• উপরের খোঁজায় নোট, বিষয়, টুল — সব একসাথে পাওয়া যায়\n• 🤖 AI-কে ছবি পাঠালে হাতের লেখাও পড়ে বুঝিয়ে দেবে",13.5f,NAVY,false),lp(-1,-2,6));
+      Button ok=btn("বুঝেছি ✓",PURPLE,Color.WHITE);ok.setTextSize(13);
+      tip.addView(ok,lp(-1,dp(46),12));
+      ok.setOnClickListener(v->{prefs().edit().putBoolean("tipsSeen",true).apply();showHome();});}
     section(body,"দ্রুত শুরু",null);
     java.util.List<View> quick=new ArrayList<>();
     quick.add(tile("⚡","দ্রুত নোট","লিখলেই সেভ",AMBER,()->showQuickNote()));
     quick.add(tile("🃏","Flashcard","মনে করে যাচাই",PURPLE,()->showFlashcards()));
     quick.add(tile("❓","Quiz","MCQ অনুশীলন",0xFF0D9488,()->startQuiz()));
     quick.add(tile("⏱️","Focus timer","মনোযোগ দিয়ে পড়ো",0xFF059669,()->showFocus()));
+    quick.add(tile("🤖","AI সহকারী","প্রশ্ন করো, ছবি পাঠাও",0xFF7C3AED,()->showAiAssistant()));
+    quick.add(tile("🧮","ক্যালকুলেটর","বৈজ্ঞানিক হিসাব",PURPLE,()->showCalculator()));
     addTiles(body,quick);
 
     LinearLayout stats=row();body.addView(stats,lp(-1,-2,24));
@@ -825,6 +841,17 @@ public class MainActivity extends Activity {
     View g2=new View(this);stats.addView(g2,new LinearLayout.LayoutParams(dp(12),1));
     stats.addView(statCard("🏆",Math.min(todayPoints(),dailyGoal())+"/"+dailyGoal(),"আজকের লক্ষ্য"),new LinearLayout.LayoutParams(0,-2,1));
     section(body,"সেটিংস",null);
+    LinearLayout fs=col();fs.setBackground(cardBg(cardC(),20));pad(fs,16,14,16,14);fs.setElevation(dp(1));
+    body.addView(fs,lp(-1,-2,12));
+    fs.addView(tv("🔤 লেখার আকার",16,NAVY,true));
+    fs.addView(tv("চোখে সুবিধা অনুযায়ী বেছে নাও — পুরো app-এ বদলে যাবে",12.5f,MUT,false),lp(-1,-2,2));
+    LinearLayout fsr=row();fs.addView(fsr,lp(-1,-2,10));
+    String[][] fso={{"ছোট","0.9"},{"সাধারণ","1"},{"বড়","1.15"}};
+    for(String[] o:fso){float v=Float.parseFloat(o[1]);boolean sel=Math.abs(fontScale()-v)<0.01;
+      Button b=btn(o[0],sel?PURPLE:Color.WHITE,sel?Color.WHITE:NAVY);b.setTextSize(13);
+      fsr.addView(b,new LinearLayout.LayoutParams(0,dp(46),1));
+      if(!o[0].equals("বড়")){View g=new View(this);fsr.addView(g,new LinearLayout.LayoutParams(dp(8),1));}
+      b.setOnClickListener(vv->{prefs().edit().putFloat("fontScale",v).apply();showHome();});}
     body.addView(wideCard(dark()?"☀️":"🌙",dark()?"হালকা মোড":"রাতের মোড","চোখের আরামের জন্য রং বদলাও",PURPLE,
       ()->{prefs().edit().putBoolean("dark",!dark()).apply();showHome();}),lp(-1,-2,12));
     body.addView(wideCard("🤖","AI পড়ার সহকারী (Gemini key)",aiKey().isEmpty()?"নিজের key বসাও — অ্যাপে কোনো key নেই":"Key বসানো আছে ✓ • "+aiModelLabel(),0xFF7C3AED,()->showAiAssistant()),lp(-1,-2,12));
@@ -972,14 +999,17 @@ public class MainActivity extends Activity {
     hr.addView(back);back.setOnClickListener(v->leaveEditor());
     TextView title=tv(o==null?"  নতুন নোট":"  নোট বদলাও",22,NAVY,true);hr.addView(title);
     root.addView(tv(levelName()+" level • বিষয়: "+levelSubjects()+"\nবই, বিষয় আর টপিক দিলে নোটটা নিজে থেকেই সাজানো জায়গায় থাকবে।",13,MUT,false),lp(-1,-2,8));
-    fBook=field(root,"📚 বই",levelBookHint(),o==null?"":o.optString("book"),false);
-    fSubject=field(root,"🎓 বিষয়","যেমন: পদার্থবিজ্ঞান",o==null?"":o.optString("subject"),false);
-    fTopic=field(root,"🏷️ টপিক / অধ্যায়","যেমন: ভেক্টর",o==null?"":o.optString("topic"),false);
-    fTags=field(root,"🏷️ Tag (কমা দিয়ে আলাদা করো)","যেমন: পরীক্ষা, সূত্র, গুরুত্বপূর্ণ",o==null?"":o.optString("tags"),false);
-    fTitle=field(root,"✏️ নোটের শিরোনাম","যেমন: ভেক্টরের মূল সূত্র",o==null?"":o.optString("title"),false);
+    String[] draft=o==null?prefs().getString("editorDraft","").split("\u0001",-1):new String[0];
+    boolean hasDraft=draft.length>=6&&!(draft[4].isEmpty()&&draft[5].isEmpty());
+    if(hasDraft)root.addView(tv("📝 আগের অসমাপ্ত লেখা ফিরিয়ে আনা হয়েছে — সেভ করলেই draft মুছে যাবে।",12.5f,0xFFB45309,true),lp(-1,-2,10));
+    fBook=field(root,"📚 বই",levelBookHint(),o==null?(hasDraft?draft[0]:""):o.optString("book"),false);
+    fSubject=field(root,"🎓 বিষয়","যেমন: পদার্থবিজ্ঞান",o==null?(hasDraft?draft[1]:""):o.optString("subject"),false);
+    fTopic=field(root,"🏷️ টপিক / অধ্যায়","যেমন: ভেক্টর",o==null?(hasDraft?draft[2]:""):o.optString("topic"),false);
+    fTags=field(root,"🏷️ Tag (কমা দিয়ে আলাদা করো)","যেমন: পরীক্ষা, সূত্র, গুরুত্বপূর্ণ",o==null?(hasDraft?draft[3]:""):o.optString("tags"),false);
+    fTitle=field(root,"✏️ নোটের শিরোনাম","যেমন: ভেক্টরের মূল সূত্র",o==null?(hasDraft?draft[4]:""):o.optString("title"),false);
     Button tplB=btn("🧩 তৈরি ছক (template) বসাও — সূত্র / সংজ্ঞা / MCQ ভুল",Color.WHITE,PURPLE);
     root.addView(tplB,lp(-1,dp(48),14));tplB.setOnClickListener(v->showTemplates());
-    fBody=field(root,"📝 নোট লেখো (টাইপ করে)","এখানে তোমার নোট লেখো…",o==null?"":o.optString("body"),true);
+    fBody=field(root,"📝 নোট লেখো (টাইপ করে)","এখানে তোমার নোট লেখো…",o==null?(hasDraft?draft[5]:""):o.optString("body"),true);
     root.addView(tv("📷 ছবি / স্ক্যান যোগ করো (একাধিক পৃষ্ঠা যোগ করা যায়)",13,PURPLE,true),lp(-1,-2,18));
     fPageInfo=tv("",12,MUT,false);root.addView(fPageInfo,lp(-1,-2,6));updatePageInfo();
     LinearLayout pr=row();root.addView(pr,lp(-1,-2,8));
@@ -1008,6 +1038,16 @@ public class MainActivity extends Activity {
       if(f.exists())fPreview.setImageBitmap(BitmapFactory.decodeFile(f.getAbsolutePath()));}
     Button saveB=btn("💾  নোট সেভ করো",PURPLE,Color.WHITE);saveB.setTextSize(16);
     root.addView(saveB,lp(-1,dp(54),22));saveB.setOnClickListener(v->saveNote());
+    if(o==null){TextWatcher dw=new TextWatcher(){
+      public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){
+        prefs().edit().putString("editorDraft",fBook.getText()+"\u0001"+fSubject.getText()
+          +"\u0001"+fTopic.getText()+"\u0001"+fTags.getText()+"\u0001"+fTitle.getText()
+          +"\u0001"+fBody.getText()).apply();}
+      public void afterTextChanged(Editable a){}};
+      fBook.addTextChangedListener(dw);fSubject.addTextChangedListener(dw);
+      fTopic.addTextChangedListener(dw);fTags.addTextChangedListener(dw);
+      fTitle.addTextChangedListener(dw);fBody.addTextChangedListener(dw);}
     editorSnapshot=editorState();
     setContentView(sv);
   }
@@ -1026,6 +1066,11 @@ public class MainActivity extends Activity {
         if(b!=null){aiPendingBmp=scale(b,1024);toast("ছবি যোগ হয়েছে ✓ এখন ➤ পাঠাও");}
         else toast("ছবি নেওয়া গেল না");
       }catch(Exception e){toast("ছবি নেওয়া গেল না");}
+      showAiAssistant(aiNote,"");return;}
+    if(req==33&&data!=null){
+      java.util.ArrayList<String> heard=data.getStringArrayListExtra(
+        android.speech.RecognizerIntent.EXTRA_RESULTS);
+      if(heard!=null&&!heard.isEmpty())aiDraft=(aiDraft.isEmpty()?"":aiDraft+" ")+heard.get(0);
       showAiAssistant(aiNote,"");return;}
     if(req==13&&data!=null&&data.getData()!=null){importBackup(data.getData());return;}
     if(req==25&&data!=null&&data.getData()!=null){importTextFile(data.getData());return;}
@@ -1065,7 +1110,7 @@ public class MainActivity extends Activity {
       if(!pendingBmps.isEmpty()){List<String> ps=pages(o);
         for(Bitmap pb:pendingBmps)ps.add(writePage(o,pb));
         setPages(o,ps);pendingBmps.clear();pendingDirty=false;}
-      save();editorOpen=false;toast("নোট সেভ হয়েছে ✓");showDetail(o);
+      save();prefs().edit().remove("editorDraft").apply();editorOpen=false;toast("নোট সেভ হয়েছে ✓");showDetail(o);
     }catch(Exception e){toast("সেভ হয়নি");}
   }
 
@@ -3324,6 +3369,54 @@ public class MainActivity extends Activity {
 
   // ---------- v8.5.0: AI study assistant (user's own Gemini API key) ----------
   JSONObject aiNote=null; boolean aiBusy=false; String aiPresetQuestion=null;
+  volatile boolean aiCancelled=false; volatile java.net.HttpURLConnection aiConn=null; Button aiStopBtn;
+  String aiMode(){return prefs().getString("aiMode","সহজ");}
+  void aiSaveChat(){try{JSONArray a=new JSONArray();
+    int from=Math.max(0,aiChat.size()-30);
+    for(int i=from;i<aiChat.size();i++){String[] m=aiChat.get(i);if(m[1].isEmpty())continue;
+      JSONObject o=new JSONObject();o.put("r",m[0]);
+      o.put("t",m[1].length()>4000?m[1].substring(0,4000):m[1]);a.put(o);}
+    prefs().edit().putString("aiChatHist",a.toString()).apply();}catch(Exception e){}}
+  void aiLoadChat(){if(!aiChat.isEmpty())return;
+    try{JSONArray a=new JSONArray(prefs().getString("aiChatHist","[]"));
+      for(int i=0;i<a.length();i++){JSONObject o=a.getJSONObject(i);
+        aiChat.add(new String[]{o.optString("r","user"),o.optString("t")});}}catch(Exception e){}}
+  CharSequence aiFormat(String text){
+    // light markdown: **bold**, # heading lines, `code`
+    StringBuilder out=new StringBuilder();java.util.List<int[]> bolds=new ArrayList<>();
+    for(String line:text.split("\n",-1)){
+      String l=line;
+      boolean head=l.startsWith("#");
+      if(head)l=l.replaceFirst("^#+\s*","");
+      if(l.startsWith("- ")||l.startsWith("* "))l="• "+l.substring(2);
+      int start=out.length();
+      int i=0;
+      while(i<l.length()){
+        int b=l.indexOf("**",i);
+        if(b<0){out.append(l.substring(i).replace("`",""));break;}
+        int e=l.indexOf("**",b+2);
+        if(e<0){out.append(l.substring(i).replace("`",""));break;}
+        out.append(l.substring(i,b).replace("`",""));
+        int bs=out.length();out.append(l.substring(b+2,e).replace("`",""));
+        bolds.add(new int[]{bs,out.length()});i=e+2;}
+      if(head)bolds.add(new int[]{start,out.length()});
+      out.append("\n");}
+    String t=out.toString().trim();
+    SpannableString sp=new SpannableString(t);
+    for(int[] b:bolds){int a=Math.min(b[0],t.length()),e=Math.min(b[1],t.length());
+      if(e>a)sp.setSpan(new StyleSpan(Typeface.BOLD),a,e,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
+    return sp;}
+  void aiRegenerate(){
+    if(aiBusy){toast("আগের উত্তর আসছে");return;}
+    String lastUser=null;
+    for(int i=aiChat.size()-1;i>=0;i--)if(aiChat.get(i)[0].equals("user")){
+      lastUser=aiChat.get(i)[1].replace("🖼️ ছবি পাঠানো হয়েছে\n","");break;}
+    if(lastUser==null){toast("আগে একটা প্রশ্ন করো");return;}
+    while(!aiChat.isEmpty()&&aiChat.get(aiChat.size()-1)[0].equals("model"))
+      aiChat.remove(aiChat.size()-1);
+    if(!aiChat.isEmpty()&&aiChat.get(aiChat.size()-1)[0].equals("user"))
+      aiChat.remove(aiChat.size()-1);
+    aiAsk(lastUser,false);}
   java.util.List<String[]> aiChat=new ArrayList<>(); // {role user/model, text}
   LinearLayout aiChatBox; EditText aiInput; Button aiSendBtn; TextView aiStatus;
   Bitmap aiPendingBmp=null; String aiDraft=""; View aiPhotoRow; TextView aiProgressView, aiStreamView;
@@ -3340,7 +3433,7 @@ public class MainActivity extends Activity {
     return m.equals("auto")?"auto (অ্যাপ নিজে চলতি model খুঁজে নেবে)":m;}
   void showAiAssistant(){showAiAssistant(null,"");}
   void showAiAssistant(JSONObject note,String preset){
-    aiNote=note;
+    aiNote=note;aiLoadChat();
     ScrollView sv=new ScrollView(this);aiSv=sv;sv.setBackgroundColor(bgC());sv.setVerticalScrollBarEnabled(false);
     LinearLayout root=col();pad(root,20,24,20,40);sv.addView(root);
     LinearLayout hr=row();root.addView(hr);
@@ -3356,13 +3449,20 @@ public class MainActivity extends Activity {
     root.addView(kc,lp(-1,-2,16));
     kc.addView(tv("🔑 তোমার Gemini API key",16,NAVY,true));
     aiStatus=tv("",13,MUT,false);kc.addView(aiStatus,lp(-1,-2,4));aiKeyStatus();
+    LinearLayout keyDetails=col();kc.addView(keyDetails);
+    if(!aiKey().isEmpty()){
+      keyDetails.setVisibility(View.GONE);
+      Button tog=btn("⚙️ Key / Model সেটিংস",Color.WHITE,PURPLE);tog.setTextSize(13);
+      kc.addView(tog,lp(-1,dp(46),10));
+      tog.setOnClickListener(v->keyDetails.setVisibility(
+        keyDetails.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));}
     EditText keyIn=new EditText(this);
     keyIn.setHint(aiKey().isEmpty()?"এখানে নিজের API key বসাও":"নতুন key বসালে আগেরটা বদলে যাবে");
     keyIn.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
     keyIn.setBackground(cardBg(cardC(),14));keyIn.setTextColor(inkC());keyIn.setHintTextColor(mutC());
     keyIn.setTextSize(14);keyIn.setSingleLine(true);pad(keyIn,14,12,14,12);
-    kc.addView(keyIn,lp(-1,-2,12));
-    LinearLayout krow=row();kc.addView(krow,lp(-1,-2,10));
+    keyDetails.addView(keyIn,lp(-1,-2,12));
+    LinearLayout krow=row();keyDetails.addView(krow,lp(-1,-2,10));
     Button saveK=btn("💾 Key সেভ করো",PURPLE,Color.WHITE);saveK.setTextSize(13.5f);
     krow.addView(saveK,new LinearLayout.LayoutParams(0,-2,1.2f));
     saveK.setOnClickListener(v->{String k=keyIn.getText().toString().trim();
@@ -3375,7 +3475,7 @@ public class MainActivity extends Activity {
     testK.setOnClickListener(v->{String k=keyIn.getText().toString().trim();
       if(k.length()>=10)prefs().edit().putString("geminiKey",k).apply();
       keyIn.setText("");aiKeyStatus();aiAsk("শুধু এই কথাটা বলো: ঠিক আছে, আমি তৈরি।",true);});
-    LinearLayout krow2=row();kc.addView(krow2,lp(-1,-2,8));
+    LinearLayout krow2=row();keyDetails.addView(krow2,lp(-1,-2,8));
     Button getK=btn("🌐 ফ্রি key কোথায় পাব",Color.WHITE,0xFF2563EB);getK.setTextSize(13);
     krow2.addView(getK,new LinearLayout.LayoutParams(0,-2,1.4f));
     getK.setOnClickListener(v->{
@@ -3390,10 +3490,10 @@ public class MainActivity extends Activity {
     modelIn.setHint("Model: auto রাখো — অ্যাপ নিজে চলতি model খুঁজে নেবে");
     modelIn.setBackground(cardBg(cardC(),14));modelIn.setTextColor(inkC());modelIn.setHintTextColor(mutC());
     modelIn.setTextSize(13.5f);modelIn.setSingleLine(true);pad(modelIn,14,10,14,10);
-    kc.addView(modelIn,lp(-1,-2,10));
+    keyDetails.addView(modelIn,lp(-1,-2,10));
     modelIn.setOnFocusChangeListener((v,has)->{if(!has){
       prefs().edit().putString("geminiModel",modelIn.getText().toString().trim()).apply();}});
-    kc.addView(tv("সৎ কথা: key অ্যাপের ভেতরে বসানো নেই — তুমি নিজে বসাবে, শুধু তোমার ফোনেই থাকবে, "
+    keyDetails.addView(tv("সৎ কথা: key অ্যাপের ভেতরে বসানো নেই — তুমি নিজে বসাবে, শুধু তোমার ফোনেই থাকবে, "
       +"আর প্রশ্নের সময় সরাসরি Google-এর কাছে যাবে। key কারো সঙ্গে share কোরো না। "
       +"AI ব্যবহার করলে তোমার প্রশ্ন/নোটের লেখা (ছবির নোট হলে ছবিটা) Google-এর কাছে পাঠানো হয়। "
       +"AI ভুলও করতে পারে — বইয়ের সঙ্গে মিলিয়ে নিও।",12,MUT,false),lp(-1,-2,12));
@@ -3406,6 +3506,16 @@ public class MainActivity extends Activity {
       :aiNote.optString("subject")+" › "+aiNote.optString("topic"),12.5f,MUT,false),lp(-1,-2,2));
     Button pick=btn(aiNote==null?"নোট বাছো":"বদলাও",Color.WHITE,PURPLE);pick.setTextSize(13);
     nc.addView(pick);pick.setOnClickListener(v->aiPickNote());
+    // answer style
+    root.addView(tv("উত্তরের ধরন",15,NAVY,true),lp(-1,-2,18));
+    LinearLayout mrow=row();root.addView(mrow,lp(-1,-2,8));
+    String[][] modes={{"🧒 সহজ","সহজ"},{"🎯 পরীক্ষা","পরীক্ষা"},{"🔬 গভীর","গভীর"},{"⚡ সংক্ষেপ","সংক্ষেপ"}};
+    for(String[] mo:modes){boolean sel=aiMode().equals(mo[1]);
+      Button b=btn(mo[0],sel?PURPLE:Color.WHITE,sel?Color.WHITE:PURPLE);b.setTextSize(12.5f);
+      mrow.addView(b,new LinearLayout.LayoutParams(0,dp(46),1));
+      if(!mo[1].equals("সংক্ষেপ")){View g=new View(this);mrow.addView(g,new LinearLayout.LayoutParams(dp(6),1));}
+      b.setOnClickListener(v->{prefs().edit().putString("aiMode",mo[1]).apply();
+        aiDraft=aiInput!=null?aiInput.getText().toString():"";showAiAssistant(aiNote,"");});}
     // quick actions
     root.addView(tv("এক চাপে",15,NAVY,true),lp(-1,-2,18));
     String[][] acts={{"💡 ব্যাখ্যা করো","explain"},{"📄 সারাংশ","summary"},{"❓ কুইজ নাও","quiz"},
@@ -3464,6 +3574,18 @@ public class MainActivity extends Activity {
     if(!aiDraft.isEmpty())aiInput.setText(aiDraft);
     srow.addView(aiInput,new LinearLayout.LayoutParams(0,-2,1));
     View sg3=new View(this);srow.addView(sg3,new LinearLayout.LayoutParams(dp(6),1));
+    Button micB=btn("🎤",Color.WHITE,PURPLE);micB.setTextSize(17);
+    micB.setContentDescription("মুখে বলে প্রশ্ন করো");
+    srow.addView(micB,new LinearLayout.LayoutParams(dp(50),dp(54)));
+    micB.setOnClickListener(v->{aiDraft=aiInput.getText().toString();
+      try{Intent i=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+          android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"bn-BD");
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,"বাংলায় প্রশ্নটা বলো");
+        startActivityForResult(i,33);}
+      catch(Exception e){toast("এই ফোনে মুখে বলার সুবিধা পাওয়া গেল না — লিখে প্রশ্ন করো");}});
+    View sg4=new View(this);srow.addView(sg4,new LinearLayout.LayoutParams(dp(6),1));
     aiSendBtn=btn("➤",PURPLE,Color.WHITE);aiSendBtn.setTextSize(19);
     aiSendBtn.setContentDescription("AI-কে পাঠাও");
     srow.addView(aiSendBtn,new LinearLayout.LayoutParams(dp(56),dp(54)));
@@ -3471,7 +3593,15 @@ public class MainActivity extends Activity {
       if(q.isEmpty()&&aiPendingBmp!=null)q="এই ছবিটা পড়ে সহজ বাংলায় বুঝিয়ে দাও। ছবিতে প্রশ্ন থাকলে সমাধানও দাও।";
       if(q.isEmpty()){toast("আগে প্রশ্ন লিখো, বা 📷/🖼️ দিয়ে ছবি যোগ করো");return;}
       aiInput.setText("");aiDraft="";aiAsk(q,false);});
-    aiProgressView=tv("",12.5f,MUT,false);root.addView(aiProgressView,lp(-1,-2,6));
+    LinearLayout prow=row();root.addView(prow,lp(-1,-2,6));
+    aiProgressView=tv("",12.5f,MUT,false);
+    prow.addView(aiProgressView,new LinearLayout.LayoutParams(0,-2,1));
+    aiStopBtn=btn("⏹ থামাও",Color.WHITE,0xFFDC2626);aiStopBtn.setTextSize(12.5f);
+    aiStopBtn.setVisibility(aiBusy?View.VISIBLE:View.GONE);
+    prow.addView(aiStopBtn,new LinearLayout.LayoutParams(dp(104),dp(42)));
+    aiStopBtn.setOnClickListener(v->{aiCancelled=true;
+      try{if(aiConn!=null)aiConn.disconnect();}catch(Exception e){}
+      aiProgressView.setText("⏹ থামানো হচ্ছে…");});
     LinearLayout brow=row();root.addView(brow,lp(-1,-2,8));
     Button saveAns=btn("💾 শেষ উত্তর নোটে সেভ",Color.WHITE,0xFF059669);saveAns.setTextSize(12.5f);
     brow.addView(saveAns,new LinearLayout.LayoutParams(0,-2,1.3f));
@@ -3479,7 +3609,7 @@ public class MainActivity extends Activity {
     View bg2=new View(this);brow.addView(bg2,new LinearLayout.LayoutParams(dp(8),1));
     Button clearC=btn("🧹 কথা মুছো",Color.WHITE,NAVY);clearC.setTextSize(12.5f);
     brow.addView(clearC,new LinearLayout.LayoutParams(0,-2,1f));
-    clearC.setOnClickListener(v->{aiChat.clear();aiRenderChat();toast("কথা মুছে গেছে");});
+    clearC.setOnClickListener(v->{aiChat.clear();prefs().edit().remove("aiChatHist").apply();aiRenderChat();toast("কথা মুছে গেছে");});
     root.addView(tv("Internet লাগবে। ছবি পাঠালে ছবিটা Google-এর কাছে যায়।",12,MUT,false),lp(-1,-2,12));
     setContentView(sv);
     if(preset!=null&&!preset.isEmpty()){
@@ -3542,8 +3672,17 @@ public class MainActivity extends Activity {
     if(aiChatBox==null)return;
     aiChatBox.removeAllViews();
     if(aiChat.isEmpty()){
-      aiChatBox.addView(tv("👋 প্রশ্ন করো, বা উপরের বোতামে নোটের ব্যাখ্যা/সারাংশ/কুইজ নাও।",
-        13.5f,MUT,false),lp(-1,-2,4));return;}
+      aiChatBox.addView(tv("👋 প্রশ্ন করো, ছবি পাঠাও, বা নিচের একটা বেছে নাও:",
+        13.5f,MUT,false),lp(-1,-2,4));
+      String[] sug={"আজকের পড়ার একটা সহজ plan বানিয়ে দাও",
+        "একটা কঠিন টপিক সহজ উদাহরণে বুঝিয়ে দাও",
+        "পরীক্ষার আগের রাতে কীভাবে revision দেব?",
+        "আমাকে ৫টা MCQ কুইজ নাও"};
+      for(String q:sug){Button b=btn("💬 "+q,Color.WHITE,PURPLE);b.setTextSize(13);
+        b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+        aiChatBox.addView(b,lp(-1,dp(48),8));
+        b.setOnClickListener(v->aiAsk(q,false));}
+      return;}
     for(String[] m:aiChat){
       boolean me=m[0].equals("user");
       LinearLayout bubble=col();
@@ -3551,7 +3690,9 @@ public class MainActivity extends Activity {
       pad(bubble,16,13,16,13);bubble.setElevation(dp(1));
       bubble.addView(tv(me?"🧑 তুমি":"🤖 AI সহকারী",12,me?0xFFE0E7FF:PURPLE,true));
       boolean placeholder=!me&&m[1].isEmpty();
-      TextView body=tv(placeholder?"⏳ ভাবছে…":m[1],15,me?Color.WHITE:NAVY,false);
+      TextView body=tv(placeholder?"⏳ ভাবছে…":"",15,me?Color.WHITE:NAVY,false);
+      if(!placeholder)body.setText(me?m[1]:aiFormat(m[1]));
+      body.setTextIsSelectable(true);
       if(placeholder)aiStreamView=body;
       bubble.addView(body,lp(-1,-2,5));
       if(!me&&!placeholder){
@@ -3565,10 +3706,49 @@ public class MainActivity extends Activity {
         View g=new View(this);br.addView(g,new LinearLayout.LayoutParams(dp(8),1));
         Button sp=btn("🔊 শুনো",Color.WHITE,0xFF059669);sp.setTextSize(12);
         br.addView(sp,new LinearLayout.LayoutParams(0,-2,1));
-        sp.setOnClickListener(v->speakText(txt));}
+        sp.setOnClickListener(v->speakText(txt));
+        LinearLayout br2=row();bubble.addView(br2,lp(-1,-2,8));
+        Button sh=btn("↗️ পাঠাও",Color.WHITE,0xFF2563EB);sh.setTextSize(12);
+        br2.addView(sh,new LinearLayout.LayoutParams(0,-2,1));
+        sh.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_SEND);
+          i.setType("text/plain");i.putExtra(Intent.EXTRA_TEXT,txt);
+          try{startActivity(Intent.createChooser(i,"উত্তর পাঠাও"));}
+          catch(Exception e){toast("পাঠানো গেল না");}});
+        View g2=new View(this);br2.addView(g2,new LinearLayout.LayoutParams(dp(8),1));
+        Button rg=btn("↻ আবার উত্তর",Color.WHITE,PURPLE);rg.setTextSize(12);
+        br2.addView(rg,new LinearLayout.LayoutParams(0,-2,1));
+        rg.setOnClickListener(v->aiRegenerate());
+        LinearLayout br3=row();bubble.addView(br3,lp(-1,-2,8));
+        Button sm=btn("🧒 সহজ করো",Color.WHITE,0xFF059669);sm.setTextSize(12);
+        br3.addView(sm,new LinearLayout.LayoutParams(0,-2,1));
+        sm.setOnClickListener(v->aiAsk("তোমার আগের উত্তরটা আরো সহজ করে, ছোট করে, উদাহরণ দিয়ে বুঝিয়ে দাও।",false));
+        View g3=new View(this);br3.addView(g3,new LinearLayout.LayoutParams(dp(8),1));
+        Button fc=btn("🃏 Flashcard বানাও",Color.WHITE,0xFFB45309);fc.setTextSize(12);
+        br3.addView(fc,new LinearLayout.LayoutParams(0,-2,1));
+        fc.setOnClickListener(v->{try{JSONArray arr=flashCards();JSONObject fo=new JSONObject();
+          String qq="AI উত্তর থেকে মনে রাখো";
+          for(int i=aiChat.size()-1;i>=0;i--)if(aiChat.get(i)[0].equals("user")){
+            qq=aiChat.get(i)[1].replace("🖼️ ছবি পাঠানো হয়েছে\n","");
+            if(qq.length()>120)qq=qq.substring(0,120)+"…";break;}
+          fo.put("q",qq);fo.put("a",txt.length()>600?txt.substring(0,600)+"…":txt);
+          fo.put("subject","🤖 AI");arr.put(fo);saveFlashCards(arr);
+          toast("Flashcard বানানো হয়েছে 🃏");}catch(Exception e){toast("হয়নি");}});}
       LinearLayout.LayoutParams bp=lp(-1,-2,10);
       if(me)bp.leftMargin=dp(36);else bp.rightMargin=dp(20);
       aiChatBox.addView(bubble,bp);}
+    if(!aiBusy&&!aiChat.isEmpty()&&aiChat.get(aiChat.size()-1)[0].equals("model")
+        &&!aiChat.get(aiChat.size()-1)[1].isEmpty()){
+      aiChatBox.addView(tv("এরপর চাইলে:",13,NAVY,true),lp(-1,-2,16));
+      String[][] fu={{"✍️ উদাহরণ দাও","আগের উত্তরের ওপর ২টা অনুশীলনী উদাহরণ সমাধানসহ দাও।"},
+        {"❓ কুইজ নাও","আগের উত্তর থেকে একটা করে MCQ কুইজ নাও, মোট ৫টা।"},
+        {"🎯 পরীক্ষার টিপস","আগের টপিকে পরীক্ষায় কী আসতে পারে আর কীভাবে লিখলে নম্বর পাব বলো।"},
+        {"📄 ছোট সারাংশ","আগের উত্তরটা ৫ লাইনে সারাংশ করে দাও।"}};
+      for(int i=0;i<fu.length;i+=2){LinearLayout fr=row();aiChatBox.addView(fr,lp(-1,-2,8));
+        for(int j=i;j<Math.min(i+2,fu.length);j++){final String q=fu[j][1];
+          Button b=btn(fu[j][0],Color.WHITE,PURPLE);b.setTextSize(12.5f);
+          fr.addView(b,new LinearLayout.LayoutParams(0,dp(46),1));
+          if(j<i+1){View g=new View(this);fr.addView(g,new LinearLayout.LayoutParams(dp(8),1));}
+          b.setOnClickListener(v->aiAsk(q,false));}}}
   }
   void speakText(String t){
     try{
@@ -3696,7 +3876,8 @@ public class MainActivity extends Activity {
     if(aiBusy){toast("আগের উত্তর আসছে — একটু অপেক্ষা করো");return;}
     String key=aiKey();
     if(key.isEmpty()){toast("আগে নিজের Gemini API key বসাও 🔑");return;}
-    aiBusy=true;
+    aiBusy=true;aiCancelled=false;
+    if(aiStopBtn!=null)aiStopBtn.setVisibility(View.VISIBLE);
     if(aiSendBtn!=null){aiSendBtn.setEnabled(false);aiSendBtn.setText("…");}
     if(aiProgressView!=null)aiProgressView.setText("⏳ AI ভাবছে…");
     final Bitmap attach=isTest?null:aiPendingBmp;
@@ -3714,8 +3895,12 @@ public class MainActivity extends Activity {
         JSONObject payload=new JSONObject();
         JSONObject sys=new JSONObject();
         sys.put("parts",new JSONArray().put(new JSONObject().put("text",
-          "বাংলাদেশের ছাত্রের পড়ার সহকারী (level: "+levelName()
-          +")। সহজ বাংলায়, ধাপে ধাপে, ছোট করে উত্তর দাও। ছবি এলে পড়ে বুঝিয়ে দাও।")));
+          "বাংলাদেশের ছাত্রের পড়ার সহকারী (level: "+levelName()+", ধরন: "+aiMode()
+          +")। "+(aiMode().equals("পরীক্ষা")?"পরীক্ষায় নম্বর পাওয়ার মতো করে সাজিয়ে, মূল পয়েন্ট আগে দিয়ে উত্তর দাও।"
+            :aiMode().equals("গভীর")?"গভীরভাবে, কারণসহ, ধাপে ধাপে বিস্তারিত বুঝিয়ে দাও।"
+            :aiMode().equals("সংক্ষেপ")?"খুব ছোট করে, শুধু মূল কথাটা bullet-এ দাও।"
+            :"সহজ বাংলায়, ধাপে ধাপে, ছোট করে উত্তর দাও।")
+          +" ছবি এলে পড়ে বুঝিয়ে দাও।")));
         payload.put("systemInstruction",sys);
         JSONArray contents=new JSONArray();
         if(isTest){
@@ -3754,7 +3939,7 @@ public class MainActivity extends Activity {
                 break;}}}}
         payload.put("contents",contents);
         JSONObject gen=new JSONObject();
-        gen.put("temperature",0.5);gen.put("maxOutputTokens",isTest?64:1200);
+        gen.put("temperature",0.5);gen.put("maxOutputTokens",isTest?64:aiMode().equals("গভীর")?2000:aiMode().equals("সংক্ষেপ")?600:1200);
         payload.put("generationConfig",gen);
         // Try each candidate model. 404 = key cannot use it; 429/500/502/
         // 503/504 = quota or Google overloaded -> back off and try the NEXT
@@ -3779,7 +3964,7 @@ public class MainActivity extends Activity {
               // waiting for the whole answer
               URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/"
                 +model+":streamGenerateContent?alt=sse");
-              HttpURLConnection con=(HttpURLConnection)url.openConnection();
+              HttpURLConnection con=(HttpURLConnection)url.openConnection();aiConn=con;
               con.setRequestMethod("POST");con.setConnectTimeout(8000);con.setReadTimeout(30000);
               con.setDoOutput(true);
               con.setRequestProperty("Content-Type","application/json");
@@ -3795,7 +3980,7 @@ public class MainActivity extends Activity {
                 BufferedReader br=new BufferedReader(new InputStreamReader(
                   con.getInputStream(),"UTF-8"));
                 String line;
-                while((line=br.readLine())!=null){
+                while(!aiCancelled&&(line=br.readLine())!=null){
                   if(!line.startsWith("data:"))continue;
                   String data=line.substring(5).trim();
                   if(data.isEmpty()||data.equals("[DONE]"))continue;
@@ -3826,7 +4011,8 @@ public class MainActivity extends Activity {
                 +(e.getMessage()!=null?": "+e.getMessage():"");
               sawTransient=true;aiSleep(500L*(mi+1));continue;
             }
-            if(code>=200&&code<300&&streamed!=null&&!streamed.isEmpty()){
+            if(aiCancelled){answer=streamed!=null&&!streamed.isEmpty()?streamed:"⏹ উত্তর থামানো হয়েছে।";usedModel=model;}
+            else if(code>=200&&code<300&&streamed!=null&&!streamed.isEmpty()){
               answer=streamed;usedModel=model;
               prefs().edit().putString("geminiModel",model).apply();
             }else if(code>=200&&code<300){
@@ -3889,7 +4075,8 @@ public class MainActivity extends Activity {
       catch(Exception e){error="কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।\n\nআসল error: "+e.getClass().getSimpleName()+(e.getMessage()!=null?": "+e.getMessage():"");}
       final String fa=answer,fe=error,fm=usedModel;
       runOnUiThread(()->{
-        aiBusy=false;
+        aiBusy=false;aiConn=null;
+        if(aiStopBtn!=null)aiStopBtn.setVisibility(View.GONE);
         if(aiSendBtn!=null){aiSendBtn.setEnabled(true);aiSendBtn.setText("➤");}
         if(aiProgressView!=null)aiProgressView.setText("");
         aiKeyStatus();
@@ -3903,7 +4090,7 @@ public class MainActivity extends Activity {
             &&aiChat.get(aiChat.size()-1)[1].isEmpty())
           aiChat.get(aiChat.size()-1)[1]=fin;
         else aiChat.add(new String[]{"model",fin});
-        aiStreamView=null;aiRenderChat();logActivity("ai");
+        aiStreamView=null;aiSaveChat();aiRenderChat();logActivity("ai");
         if(aiSv!=null)aiSv.post(()->aiSv.fullScroll(View.FOCUS_DOWN));
       });
     }).start();
