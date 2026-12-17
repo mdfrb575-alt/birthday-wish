@@ -2549,7 +2549,7 @@ public class MainActivity extends Activity {
     sheenG.setCornerRadii(new float[]{dp(18),dp(18),dp(18),dp(18),dp(40),dp(40),dp(40),dp(40)});
     sheen.setBackground(sheenG);
     disp.addView(sheen,new LinearLayout.LayoutParams(-1,dp(26)));
-    LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(-1,0,2.1f);dlp.topMargin=dp(6);root.addView(disp,dlp);
+    LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(-1,0,1.85f);dlp.topMargin=dp(6);root.addView(disp,dlp);
     LinearLayout dtop=row();disp.addView(dtop);
     calcExprView=tv("",26,0xFF111827,false);calcExprView.setTypeface(Typeface.MONOSPACE);
     calcExprView.setGravity(Gravity.TOP|Gravity.START);
@@ -2577,19 +2577,37 @@ public class MainActivity extends Activity {
     deg.setOnClickListener(v->{calcAngle=(calcAngle+1)%3;showCalculator();});
     // top block: SHIFT/ALPHA + CALC/integral | D-pad | MODE/2nd + x-1/log
     LinearLayout top=row();top.setGravity(Gravity.TOP);
-    root.addView(top,new LinearLayout.LayoutParams(-1,0,2.15f));
-    LinearLayout left=col();top.addView(left,new LinearLayout.LayoutParams(0,-1,2f));
+    root.addView(top,new LinearLayout.LayoutParams(-1,0,2.45f));
+    LinearLayout left=col();left.setMinimumWidth(0);top.addView(left,new LinearLayout.LayoutParams(0,-1,1f));
     LinearLayout lr1=row();left.addView(lr1,new LinearLayout.LayoutParams(-1,0,1f));
     lr1.addView(calcKey("shift"),new LinearLayout.LayoutParams(0,-1,1f));
     lr1.addView(calcKey("alpha"),new LinearLayout.LayoutParams(0,-1,1f));
     LinearLayout lr2=row();left.addView(lr2,new LinearLayout.LayoutParams(-1,0,1f));
     lr2.addView(calcKey("calc"),new LinearLayout.LayoutParams(0,-1,1f));
     lr2.addView(calcKey("integral"),new LinearLayout.LayoutParams(0,-1,1f));
-    // D-pad
-    LinearLayout dpad=col();dpad.setBackground(calcKeyFace(calcShade(calcKeyBg(),0.8f),26));
-    dpad.setElevation(dp(5));pad(dpad,6,6,6,8);
-    LinearLayout.LayoutParams dpp=new LinearLayout.LayoutParams(0,-1,1.7f);
-    dpp.leftMargin=dp(6);dpp.rightMargin=dp(6);top.addView(dpad,dpp);
+    // D-pad: large wide round disc like the reference (fixed share of screen
+    // width so neighbouring keys can never squeeze it thin again)
+    LinearLayout dpad=col();
+    int dpadBase=calcShade(calcKeyBg(),0.85f);
+    GradientDrawable dShadow=new GradientDrawable();dShadow.setShape(GradientDrawable.OVAL);
+    dShadow.setColor(0x80000000);
+    GradientDrawable dEdge=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+      new int[]{calcShade(dpadBase,0.6f),calcShade(dpadBase,0.35f)});
+    dEdge.setShape(GradientDrawable.OVAL);
+    GradientDrawable dFace=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+      new int[]{calcShade(dpadBase,1.5f),calcShade(dpadBase,0.9f)});
+    dFace.setShape(GradientDrawable.OVAL);
+    dFace.setStroke(Math.max(1,dp(1)),Color.argb(110,255,255,255));
+    LayerDrawable dLd=new LayerDrawable(new Drawable[]{dShadow,dEdge,dFace});
+    dLd.setLayerInset(0,dp(2),dp(6),dp(2),0);
+    dLd.setLayerInset(1,0,dp(4),0,0);
+    dLd.setLayerInset(2,0,0,0,dp(4));
+    dpad.setBackground(dLd);
+    dpad.setElevation(dp(6));pad(dpad,10,8,10,10);
+    int screenW=getResources().getDisplayMetrics().widthPixels;
+    int dpadW=Math.max(dp(124),screenW*36/100);
+    LinearLayout.LayoutParams dpp=new LinearLayout.LayoutParams(dpadW,-1);
+    dpp.leftMargin=dp(5);dpp.rightMargin=dp(5);top.addView(dpad,dpp);
     String[][] dpRows={{"","▲","up"},{"◀","●","▶"},{"","▼","down"}};
     // build manually for actions
     LinearLayout dr1=row();dpad.addView(dr1,new LinearLayout.LayoutParams(-1,0,1f));
@@ -2604,7 +2622,7 @@ public class MainActivity extends Activity {
     dr3.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1f));
     dr3.addView(calcArrow("▼","down"),new LinearLayout.LayoutParams(0,-1,1f));
     dr3.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1f));
-    LinearLayout right=col();top.addView(right,new LinearLayout.LayoutParams(0,-1,2f));
+    LinearLayout right=col();right.setMinimumWidth(0);top.addView(right,new LinearLayout.LayoutParams(0,-1,1f));
     LinearLayout rr1=row();right.addView(rr1,new LinearLayout.LayoutParams(-1,0,1f));
     rr1.addView(calcKey("mode"),new LinearLayout.LayoutParams(0,-1,1f));
     rr1.addView(calcKey("second"),new LinearLayout.LayoutParams(0,-1,1f));
@@ -2632,7 +2650,7 @@ public class MainActivity extends Activity {
     calcRefresh();
   }
   TextView calcArrow(String s,String id){
-    TextView b=tv(s,15,id.equals("center")?0xFF5EEAD4:0xFFE5E7EB,true);
+    TextView b=tv(s,id.equals("center")?17:20,id.equals("center")?0xFF5EEAD4:0xFFE5E7EB,true);
     b.setGravity(Gravity.CENTER);b.setContentDescription(s);
     b.setShadowLayer(dp(2),0,dp(1),0xAA000000);
     calcPressAnim(b);
@@ -2691,7 +2709,7 @@ public class MainActivity extends Activity {
   }
   View calcKey(String id){
     String[] info=calcKeyInfo(id);
-    LinearLayout cell=col();cell.setPadding(dp(3),dp(1),dp(3),dp(3));
+    LinearLayout cell=col();cell.setMinimumWidth(0);cell.setPadding(dp(3),dp(1),dp(3),dp(3));
     // small yellow (shift) / purple (alpha) labels above the key, like the reference
     LinearLayout lab=row();lab.setGravity(Gravity.CENTER);
     if(!info[1].isEmpty()){TextView s=tv(info[1],8.5f,0xFFFACC15,true);s.setSingleLine(true);lab.addView(s);}
@@ -2708,7 +2726,7 @@ public class MainActivity extends Activity {
     int fg=kind==3?0xFF111827:Color.WHITE;
     if((id.equals("hyp")&&calcHyp)||(id.equals("eng")&&calcEng)||(id.equals("sd")&&calcFrac))bg=0xFF0D9488;
     TextView b=tv(label,kind==1?22:15.5f,fg,kind==1||kind==3||kind==4);
-    b.setGravity(Gravity.CENTER);b.setSingleLine(true);
+    b.setGravity(Gravity.CENTER);b.setSingleLine(true);b.setMinWidth(0);b.setMinimumWidth(0);
     b.setBackground(calcKeyFace(bg,kind==1?16:14));b.setElevation(dp(4));
     if(kind!=3)b.setShadowLayer(dp(2),0,dp(1),0x99000000);
     b.setContentDescription(label);calcPressAnim(cell);
