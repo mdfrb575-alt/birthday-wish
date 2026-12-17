@@ -49,6 +49,13 @@ notifRequest:"sent you a swap request",notifAccept:"accepted your swap request",
 notifMsg:"sent you a message",notifSession:"scheduled a session with you",notifComplete:"marked a session completed",
 notifReview:"left you a review",notifCredit:"You earned 10 skill credits!",loggedInAs:"Logged in as",
 startSwap:"Start Swapping — It's Free",dashTitle:"Your SkillSwap Dashboard",editHint:"Keep your teach/learn skills updated for better matches.",
+showcaseKicker:"Skill Showcase",showcaseTitle:"Skills people are exchanging",showcaseLead:"Real examples from the catalog — tap a skill to see the full catalog.",viewCatalog:"View full catalog →",
+catalogPageKicker:"Skill Catalog",catalogPageTitle:"Every skill you can exchange",explorePageKicker:"Explore",explorePageTitle:"Find your skill partner",howPageKicker:"How It Works",howPageTitle:"Exchange skills, step by step",
+myProfile:"My Profile",editProfileBtn:"✏️ Edit Profile",shareProfile:"🔗 Copy Profile Link",linkCopied:"Profile link copied!",about:"About",skillShowcase:"Skill Showcase — I can teach",wantsLearn:"Wants to learn",
+portfolio:"Portfolio & Work",portfolioEmpty:"No portfolio added yet — edit your profile to showcase your work.",reviews:"Reviews",noReviews:"No reviews yet — complete a session to earn your first review.",
+headline:"Headline",headlinePh:"e.g. Graphic designer teaching Canva & branding",portfolioPh:"One work per line: Title | link | short description",
+showcaseNote:"Your showcase note",showcaseNotePh:"What exactly will you teach? e.g. Logo design in Canva, step by step",skillLevel:"Your level",
+sampleProfile:"Sample profile",backExplore:"← Back to Explore",profileNotFound:"Profile not found — it may have been removed.",findInCatalog:"Find in catalog",
 availOpts:["Flexible","Weekdays","Weekends","Evenings","Mornings"],countryPh:"e.g. Bangladesh",langPh:"e.g. Bangla, English",bioPh:"Tell people about yourself…",
 topicPh:"e.g. English speaking practice",reqFor:"Swap request",sessionWith:"Session with",teacher:"Teacher",learner:"Learner"},
 bn:{login:"লগ ইন",join:"SkillSwap-এ যোগ দিন",joinShort:"যোগ দিন",logout:"লগ আউট",myDash:"আমার ড্যাশবোর্ড",welcome:"আবার স্বাগতম",createAccount:"তোমার অ্যাকাউন্ট তৈরি করো",
@@ -84,6 +91,13 @@ notifRequest:"তোমাকে বিনিময়ের অনুরোধ 
 notifMsg:"তোমাকে মেসেজ পাঠিয়েছেন",notifSession:"তোমার সঙ্গে সেশন ঠিক করেছেন",notifComplete:"একটি সেশন সম্পন্ন হিসেবে চিহ্ন দিয়েছেন",
 notifReview:"তোমাকে মতামত দিয়েছেন",notifCredit:"তুমি ১০ স্কিল ক্রেডিট পেয়েছ!",loggedInAs:"লগ ইন করা আছে",
 startSwap:"বিনিময় শুরু করো — সম্পূর্ণ ফ্রি",dashTitle:"তোমার SkillSwap ড্যাশবোর্ড",editHint:"ভালো মিলের জন্য শেখানো/শেখার দক্ষতা হালনাগাদ রাখো।",
+showcaseKicker:"দক্ষতার প্রদর্শনী",showcaseTitle:"মানুষ যেসব দক্ষতা বিনিময় করছে",showcaseLead:"তালিকা থেকে আসল উদাহরণ — পুরো তালিকা দেখতে দক্ষতায় ট্যাপ করো।",viewCatalog:"পুরো তালিকা দেখুন →",
+catalogPageKicker:"দক্ষতার তালিকা",catalogPageTitle:"বিনিময় করা যায় এমন সব দক্ষতা",explorePageKicker:"খুঁজে দেখুন",explorePageTitle:"তোমার দক্ষতা-সঙ্গী খুঁজুন",howPageKicker:"কীভাবে কাজ করে",howPageTitle:"ধাপে ধাপে দক্ষতা বিনিময়",
+myProfile:"আমার প্রোফাইল",editProfileBtn:"✏️ প্রোফাইল বদলাও",shareProfile:"🔗 প্রোফাইলের লিংক কপি",linkCopied:"প্রোফাইলের লিংক কপি হয়েছে!",about:"পরিচিতি",skillShowcase:"দক্ষতার প্রদর্শনী — আমি শেখাতে পারি",wantsLearn:"শিখতে চায়",
+portfolio:"পোর্টফোলিও ও কাজ",portfolioEmpty:"এখনো পোর্টফোলিও যোগ করা হয়নি — কাজ দেখাতে প্রোফাইল বদলাও।",reviews:"মতামত",noReviews:"এখনো কোনো মতামত নেই — সেশন সম্পন্ন করে প্রথম মতামত অর্জন করো।",
+headline:"শিরোনাম (Headline)",headlinePh:"যেমন গ্রাফিক ডিজাইনার — Canva ও ব্র্যান্ডিং শেখাই",portfolioPh:"প্রতি লাইনে একটি কাজ: শিরোনাম | লিংক | সংক্ষিপ্ত বিবরণ",
+showcaseNote:"তোমার প্রদর্শনীর নোট",showcaseNotePh:"ঠিক কী শেখাবে? যেমন ধাপে ধাপে Canva-তে লোগো ডিজাইন",skillLevel:"তোমার স্তর",
+sampleProfile:"নমুনা প্রোফাইল",backExplore:"← Explore-এ ফিরে যাও",profileNotFound:"প্রোফাইল পাওয়া যায়নি — হয়তো সরিয়ে ফেলা হয়েছে।",findInCatalog:"তালিকায় খুঁজুন",
 availOpts:["নমনীয় সময়","কর্মদিবসে","সপ্তাহান্তে","সন্ধ্যায়","সকালে"],countryPh:"যেমন বাংলাদেশ",langPh:"যেমন বাংলা, ইংরেজি",bioPh:"নিজের সম্পর্কে বলো…",
 topicPh:"যেমন ইংরেজি বলা অনুশীলন",reqFor:"বিনিময়ের অনুরোধ",sessionWith:"সেশন কার সঙ্গে",teacher:"শিক্ষক",learner:"শিক্ষার্থী"}};
 const t=k=>T[lang()][k]||T.en[k]||k;
@@ -120,8 +134,14 @@ async function publishProfile(acct){
  cur.users[acct.uid]=publicProfile(acct);
  await fbPut(path,cur)}
 function publicProfile(a){return{uid:a.uid,name:a.name,country:a.profile.country||"",languages:a.profile.languages||"",
- availability:a.profile.availability||"",bio:a.profile.bio||"",teach:a.profile.teach||[],learn:a.profile.learn||[],
+ availability:a.profile.availability||"",bio:a.profile.bio||"",headline:a.profile.headline||"",portfolio:a.profile.portfolio||"",
+ skillDetails:a.profile.skillDetails||{},teach:a.profile.teach||[],learn:a.profile.learn||[],
+ reviewsList:(a.passport||[]).filter(p=>p.kind==="review").map(p=>({from:p.from||"",rating:p.rating||5,text:p.text||"",at:p.at})),
  credits:a.credits,trust:a.trust,reviews:a.reviews,sessionsDone:a.sessionsDone,created:a.created}}
+function normalizeAcct(a){if(!a)return a;a.profile=a.profile||{};
+ a.profile.teach=a.profile.teach||[];a.profile.learn=a.profile.learn||[];
+ a.profile.headline=a.profile.headline||"";a.profile.portfolio=a.profile.portfolio||"";
+ a.profile.skillDetails=a.profile.skillDetails||{};a.passport=a.passport||[];return a}
 async function fetchDirectory(){
  const paths=await Promise.all([...Array(SHARDS).keys()].map(dirPath));
  const recs=await Promise.all(paths.map(p=>fbGet(p).catch(()=>null)));
@@ -263,27 +283,27 @@ function openAuth(mode){
      credits:50,trust:5,reviews:0,sessionsDone:0,applied:{},
      passport:[{kind:"welcome",at:Date.now()}],
      profile:{country:m.querySelector("#aCountry").value.trim(),
-      languages:m.querySelector("#aLangs").value.trim(),availability:"",bio:"",
+      languages:m.querySelector("#aLangs").value.trim(),availability:"",bio:"",headline:"",portfolio:"",skillDetails:{},
       teach:[...teach],learn:[...learn]}};
     me=acct;await saveAccount();
    }else{
     if(!existing)return fail(t("errNoUser"));
     const h=await hashPass(pass,existing.salt,existing.iter||120000);
     if(h!==existing.hash)return fail(t("errPass"));
-    me=existing;
+    me=normalizeAcct(existing);
    }
    pendingSkill=null;saveSession();closeModal();
    await afterLogin();
    toast("🎉 "+t("welcome")+", "+me.name.split(" ")[0]+"!");
    openDashboard("overview");
-  }catch(ex){fail(t("errNet"))}
+  }catch(ex){console.error("SkillSwap auth",ex);fail(t("errNet"))}
  };
 }
 async function afterLogin(){
  renderNav();await refreshInbox();await loadDirectory();renderCatalog();renderExplore()}
 async function refreshInbox(){if(!me)return;inbox=await readInbox(me.uid).catch(()=>inbox);
  await syncInboxEffects();renderNav()}
-function logout(){me=null;inbox=[];saveSession();renderNav();renderCatalog();renderExplore();closeModal()}
+function logout(){me=null;inbox=[];saveSession();renderNav();renderCatalog();renderExplore();closeModal();navigate("home")}
 
 /* ---------- nav ---------- */
 function renderNav(){
@@ -300,7 +320,7 @@ function renderNav(){
    (un?'<span class="bell-badge">'+un+"</span>":"")+"</button>"+
    '<button class="btn ghost small" id="navLogout">'+esc(t("logout"))+"</button>";
   $("navDash").onclick=()=>openDashboard("overview");
-  $("navAva").onclick=()=>openDashboard(un?"notifs":"overview");
+  $("navAva").onclick=()=>navigate("profile/me");$("navAva").title=t("myProfile");
   $("navLogout").onclick=logout;
  }else{
   slot.innerHTML='<button class="btn ghost" id="navLogin">'+esc(t("login"))+'</button>'+
@@ -362,7 +382,8 @@ function userCard(u){
   '<div class="skill-row"><small>'+esc(t("learn"))+"</small>"+
   (u.learn||[]).map(s=>'<span class="skill-tag want">'+esc(skillName(s))+"</span>").join("")+"</div>"+
   '<div class="meta"><span>🗣️ '+esc(u.languages||"—")+"</span><span>🕐 "+esc(u.availability||"—")+"</span></div>"+
-  '<div class="item-actions"><button class="btn primary small" data-req="'+u.uid+'">'+esc(t("sendRequest"))+"</button>"+
+  '<div class="item-actions"><button class="btn primary small" data-profile="'+u.uid+'">'+esc(t("viewProfile"))+"</button>"+
+  '<button class="btn ghost small" data-req="'+u.uid+'">'+esc(t("sendRequest"))+"</button>"+
   '<button class="btn ghost small" data-msg="'+u.uid+'">'+esc(t("message"))+"</button></div></article>"}
 function renderExplore(){
  const grid=$("exploreGrid");if(!grid)return;
@@ -374,6 +395,7 @@ function renderExplore(){
   const u=directory.find(x=>x.uid===b.dataset.req);if(u)sendRequest(u)});
  grid.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>{
   const u=directory.find(x=>x.uid===b.dataset.msg);if(u)openChat(u.uid,u.name)});
+ grid.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>navigate("profile/"+b.dataset.profile));
 }
 async function sendRequest(u){
  if(!me){openAuth("signup");return}
@@ -404,9 +426,9 @@ function notifText(e){
   default:return who+esc(e.type)}}
 function openDashboard(tab){
  if(!me){openAuth("login");return}
- dashTab=tab||dashTab;chatWith=null;
- refreshInbox().then(()=>{if($("appModal")&&$("appModal").classList.contains("open"))drawDashboard()});
- drawDashboard();
+ dashTab=tab||dashTab;chatWith=null;closeModal();
+ navigate("dashboard/"+dashTab);
+ refreshInbox().then(()=>{if(currentPage==="dashboard")drawDashboard()});
 }
 function drawDashboard(){
  const un=unreadCount();
@@ -495,18 +517,27 @@ function drawDashboard(){
    '<div class="field"><label>'+esc(t("languages"))+'</label><input id="pLangs" value="'+esc(me.profile.languages||"")+'"></div></div>'+
    '<div class="field"><label>'+esc(t("availability"))+'</label><select id="pAvail">'+
    ["",...t("availOpts")].map(o=>'<option '+(me.profile.availability===o?"selected":"")+">"+esc(o)+"</option>").join("")+"</select></div>"+
+   '<div class="field"><label>'+esc(t("headline"))+'</label><input id="pHeadline" placeholder="'+esc(t("headlinePh"))+'" value="'+esc(me.profile.headline||"")+'"></div>'+
    '<div class="field"><label>'+esc(t("bio"))+'</label><textarea id="pBio" placeholder="'+esc(t("bioPh"))+'">'+esc(me.profile.bio||"")+"</textarea></div>"+
+   '<div class="field"><label>'+esc(t("portfolio"))+'</label><textarea id="pPortfolio" placeholder="'+esc(t("portfolioPh"))+'">'+esc(me.profile.portfolio||"")+"</textarea></div>"+
    '<div class="field"><label>'+esc(t("pickTeach"))+"</label>"+skillChips(me.profile.teach,"chips-teach")+"</div>"+
    '<div class="field"><label>'+esc(t("pickLearn"))+"</label>"+skillChips(me.profile.learn,"chips-learn")+"</div>"+
+   '<div id="skillDetailsBox"></div>'+
    '<button class="btn primary full" id="pSave">'+esc(t("saveProfile"))+"</button>";
  }
- const m=openModal(
+ const host=$("dashboardPage");if(!host||!me)return;
+ host.innerHTML='<div class="dash-page"><div class="dash-card">'+
   '<div class="dash-head"><span class="ava" style="background:'+avaColor(me.uid)+'">'+esc(initials(me.name))+"</span>"+
-  "<div><h2 style='margin:0'>"+esc(me.name)+'</h2><p class="sub" style="margin:0">'+esc(me.email)+" · "+
-  esc(t("memberSince"))+" "+new Date(me.created).toLocaleDateString()+"</p></div></div>"+
+  "<div><h2 style='margin:0'>"+esc(t("dashTitle"))+'</h2><p class="sub" style="margin:0">'+esc(me.name)+" · "+esc(me.email)+" · "+
+  esc(t("memberSince"))+" "+new Date(me.created).toLocaleDateString()+'</p></div>'+
+  '<span class="dash-actions"><button class="btn ghost small" id="dashViewProfile">'+esc(t("myProfile"))+'</button>'+
+  '<button class="btn ghost small" id="dashLogout">'+esc(t("logout"))+"</button></span></div>"+
   '<div class="dash-tabs">'+tabs.map(([id,label])=>'<button data-tab="'+id+'" class="'+(dashTab===id?"on":"")+'">'+
-   esc(label)+(id==="notifs"&&un?'<span class="cnt">'+un+"</span>":"")+"</button>").join("")+"</div>"+body,true);
- m.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{dashTab=b.dataset.tab;chatWith=null;drawDashboard()});
+   esc(label)+(id==="notifs"&&un?'<span class="cnt">'+un+"</span>":"")+"</button>").join("")+"</div>"+body+"</div></div>";
+ const m=host;
+ m.querySelector("#dashViewProfile").onclick=()=>navigate("profile/me");
+ m.querySelector("#dashLogout").onclick=logout;
+ m.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{dashTab=b.dataset.tab;chatWith=null;navigate("dashboard/"+dashTab);drawDashboard()});
  bindDashActions(m);
 }
 function bindDashActions(m){
@@ -532,6 +563,16 @@ function bindDashActions(m){
  m.querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>openReview(b.dataset.review));
  if(dashTab==="profile"){
   const teach=new Set(me.profile.teach),learn=new Set(me.profile.learn);
+  const drawDetails=()=>{
+   const box=m.querySelector("#skillDetailsBox");if(!box)return;
+   box.innerHTML=[...teach].map(id=>{const d=(me.profile.skillDetails||{})[id]||{};
+    const lvl=d.level||(window.CATALOG_BY_ID[id]||[])[6]||"Beginner";
+    return '<div class="skill-detail-row" data-detail="'+id+'"><b>✋ '+esc(skillName(id))+"</b>"+
+     '<div class="field-row" style="margin-top:10px"><div class="field"><label>'+esc(t("skillLevel"))+'</label><select class="sd-level">'+
+     ["Beginner","Intermediate","Advanced"].map(l=>'<option value="'+l+'" '+(lvl===l?"selected":"")+">"+esc(t("level")[l])+"</option>").join("")+"</select></div>"+
+     '<div class="field"><label>'+esc(t("showcaseNote"))+'</label><input class="sd-note" placeholder="'+esc(t("showcaseNotePh"))+'" value="'+esc(d.note||"")+'"></div></div></div>'}).join("")};
+  drawDetails();
+  m.querySelectorAll(".chips-teach button").forEach(b=>b.addEventListener("click",()=>setTimeout(drawDetails,0)));
   bindChips(m,"chips-teach",teach);bindChips(m,"chips-learn",learn);
   m.querySelector("#pSave").onclick=async()=>{
    me.name=m.querySelector("#pName").value.trim()||me.name;
@@ -539,6 +580,12 @@ function bindDashActions(m){
    me.profile.languages=m.querySelector("#pLangs").value.trim();
    me.profile.availability=m.querySelector("#pAvail").value;
    me.profile.bio=m.querySelector("#pBio").value.trim();
+   me.profile.headline=m.querySelector("#pHeadline").value.trim();
+   me.profile.portfolio=m.querySelector("#pPortfolio").value.trim();
+   me.profile.skillDetails=me.profile.skillDetails||{};
+   m.querySelectorAll("[data-detail]").forEach(row=>{
+    me.profile.skillDetails[row.dataset.detail]={level:row.querySelector(".sd-level").value,
+     note:row.querySelector(".sd-note").value.trim()}});
    me.profile.teach=[...teach];me.profile.learn=[...learn];
    try{await saveAccount();await loadDirectory();renderExplore();renderCatalog();
     toast("✅ "+t("profileSaved"));drawDashboard()}catch(e){toast(t("errNet"))}};
@@ -551,7 +598,7 @@ async function sendMessage(toUid,toName,text){
  sent.push({...ev,at:Date.now()});localStorage.setItem("skillswap-sent-msgs",JSON.stringify(sent))}
 function openChat(uid,name){
  if(!me){openAuth("signup");return}
- dashTab="messages";chatWith={uid,name};drawDashboard();
+ dashTab="messages";chatWith={uid,name};navigate("dashboard/messages");drawDashboard();
  refreshInbox().then(()=>{const inp=document.getElementById("msgInput");
   if(chatWith&&chatWith.uid===uid&&(!inp||!inp.value))drawDashboard()})}
 function openSchedule(r){
@@ -569,7 +616,7 @@ function openSchedule(r){
   try{await pushInbox(otherUid,ev);
    const local=JSON.parse(localStorage.getItem("skillswap-sessions")||"[]");
    local.push({...ev,at:Date.now()});localStorage.setItem("skillswap-sessions",JSON.stringify(local));
-   dashTab="sessions";drawDashboard()}catch(e){toast(t("errNet"))}};
+   dashTab="sessions";closeModal();navigate("dashboard/sessions");drawDashboard()}catch(e){toast(t("errNet"))}};
 }
 async function completeSession(sessionId){
  const s=mySessions().find(x=>x.sessionId===sessionId);if(!s)return;
@@ -600,8 +647,129 @@ function openReview(sessionId){
  m.querySelector("#rSave").onclick=async()=>{
   try{await pushInbox(otherUid,{type:"review",sessionId,fromUid:me.uid,fromName:me.name,
     rating:+m.querySelector("#rRating").value,text:m.querySelector("#rText").value.trim()});
-   toast("⭐ "+t("thanksReview"));dashTab="sessions";drawDashboard()}
+   toast("⭐ "+t("thanksReview"));dashTab="sessions";closeModal();navigate("dashboard/sessions");drawDashboard()}
   catch(e){toast(t("errNet"))}};
+}
+
+/* ---------- multi-page router + professional profile + showcase ---------- */
+let currentPage="home",profileUid=null;
+function navigate(route){
+ const target="#/"+route;
+ if(location.hash===target)showPage(route);else location.hash=target}
+function parseRoute(){
+ let h=(location.hash||"").replace(/^#\/?/,"");
+ const legacy={top:"home",explore:"explore",catalog:"catalog",members:"explore",how:"how",about:"how",categories:"home",partners:"explore"};
+ if(legacy[h])h=legacy[h];
+ return h||"home"}
+function showPage(route){
+ const parts=route.split("/"),page=parts[0]||"home";
+ const known=["home","explore","catalog","how","dashboard","profile"];
+ const pg=known.includes(page)?page:"home";
+ if(pg==="dashboard"&&!me){openAuth("login");if(currentPage!=="home")navigate("home");return}
+ currentPage=pg;
+ document.querySelectorAll("[data-page]").forEach(el=>el.hidden=el.dataset.page!==pg);
+ document.querySelectorAll("[data-route-link]").forEach(a=>a.classList.toggle("active",a.dataset.routeLink===pg));
+ const links=$("navLinks");if(links)links.classList.remove("open");
+ window.scrollTo({top:0,behavior:"instant"});
+ if(pg==="home")renderShowcase();
+ if(pg==="catalog")renderCatalog();
+ if(pg==="explore"){renderExplore();loadDirectory().then(renderExplore)}
+ if(pg==="dashboard"){dashTab=parts[1]||dashTab||"overview";drawDashboard()}
+ if(pg==="profile"){profileUid=parts[1]||"me";renderProfile()}
+}
+function renderShowcase(){
+ const grid=$("showcaseGrid");if(!grid)return;
+ const picks=["graphic-design","english-speaking","web-dev","guitar","video-editing","ielts"];
+ const icons=["🎨","🗣️","💻","🎸","🎬","🎓"];
+ grid.innerHTML=picks.map((id,i)=>{const s=window.CATALOG_BY_ID[id];if(!s)return"";
+  return '<button class="showcase-card" data-show="'+id+'"><span class="sc-ico">'+icons[i]+"</span><h3>"+
+   esc(s[lang()==="bn"?3:2])+"</h3><p><b>"+esc(t("example"))+"</b> "+esc(s[lang()==="bn"?5:4])+"</p>"+
+   '<span class="sc-meta"><span class="level" style="margin:0">'+esc(t("level")[s[6]]||s[6])+"</span>"+
+   '<span class="skill-tag">'+esc(window.DATA.categories[s[1]].n[lang()==="bn"?1:0])+"</span></span></button>"}).join("");
+ grid.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{
+  catQuery=skillName(b.dataset.show);const cs=$("catalogSearch");if(cs)cs.value=catQuery;navigate("catalog")});
+}
+function levelPct(l){return l==="Advanced"?92:l==="Intermediate"?65:35}
+function skillShowCard(id,u){
+ const s=window.CATALOG_BY_ID[id];
+ const name=s?s[lang()==="bn"?3:2]:id;
+ const example=s?s[lang()==="bn"?5:4]:"";
+ const d=((u&&u.skillDetails)||{})[id]||{};
+ const lvl=d.level||(s?s[6]:"Beginner");
+ return '<article class="skill-show"><span class="sc-cat" style="font-size:.75rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--purple)">'+
+  esc(s?window.DATA.categories[s[1]].n[lang()==="bn"?1:0]:"")+"</span><h3>✋ "+esc(name)+"</h3>"+
+  (example?"<p><b>"+esc(t("example"))+"</b> "+esc(example)+"</p>":"")+
+  '<div class="level-bar"><i style="width:'+levelPct(lvl)+'%"></i></div>'+
+  '<span class="level">'+esc(t("level")[lvl]||lvl)+"</span>"+
+  (d.note?'<div class="note">💡 '+esc(d.note)+"</div>":"")+"</article>"}
+function portfolioItems(text){
+ return String(text||"").split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
+  const parts=l.split("|").map(x=>x.trim());
+  return{title:parts[0]||l,url:parts[1]&&/^https?:\/\//.test(parts[1])?parts[1]:"",desc:parts.slice(parts[1]&&/^https?:\/\//.test(parts[1])?2:1).join(" | ")}})}
+async function renderProfile(){
+ const host=$("profilePage");if(!host)return;
+ let u=null,isMe=false,isSample=false;
+ if(profileUid==="me"||(me&&profileUid===me.uid)){if(me){u=publicProfile(me);isMe=true}}
+ else if(String(profileUid).startsWith("sample-")){
+  const i=+String(profileUid).slice(7),p=(window.DATA.partners||[])[i];
+  if(p){isSample=true;u={uid:profileUid,name:p.name,country:p.country[lang()==="bn"?1:0],
+   languages:p.lang[lang()==="bn"?1:0],availability:p.avail[lang()==="bn"?1:0],bio:"",
+   headline:p.teach.join(" · "),teachNames:p.teach,learnNames:p.want,teach:[],learn:[],
+   credits:0,trust:5,reviews:0,sessionsDone:0,created:null,reviewsList:[],portfolio:"",skillDetails:{}}}}
+ else{
+  u=directory.find(x=>x.uid===profileUid);
+  if(!u){host.innerHTML='<div class="profile-wrap"><div class="empty-state">'+esc(t("profileNotFound"))+
+    '<br><br><a class="btn primary" href="#/explore">'+esc(t("backExplore"))+"</a></div></div>";
+   await loadDirectory();if(currentPage==="profile"&&directory.find(x=>x.uid===profileUid))renderProfile();return}}
+ if(!u){openAuth("login");navigate("home");return}
+ const teachCards=(u.teach||[]).length?(u.teach||[]).map(id=>skillShowCard(id,u)).join(""):
+  (u.teachNames||[]).map(n=>'<article class="skill-show"><h3>✋ '+esc(n)+'</h3><div class="level-bar"><i style="width:65%"></i></div><span class="level">'+esc(t("level").Intermediate)+"</span></article>").join("");
+ const learnTags=(u.learn||[]).length?(u.learn||[]).map(id=>'<span class="skill-tag want">🎓 '+esc(skillName(id))+"</span>").join(""):
+  (u.learnNames||[]).map(n=>'<span class="skill-tag want">🎓 '+esc(n)+"</span>").join("");
+ const pf=portfolioItems(u.portfolio);
+ const revs=u.reviewsList||[];
+ const score=isMe||isSample?null:matchScore(u);
+ host.innerHTML='<div class="profile-wrap"><a class="btn ghost small" href="#/explore">'+esc(t("backExplore"))+"</a>"+
+  '<div class="profile-cover" style="margin-top:14px"></div><div class="profile-card">'+
+  '<div class="profile-top"><span class="profile-ava" style="background:'+avaColor(u.uid)+'">'+esc(initials(u.name))+"</span>"+
+  '<div class="profile-id"><h1>'+esc(u.name)+(isSample?'<span class="sample-flag">'+esc(t("sampleProfile"))+"</span>":"")+
+  (score!==null?' <span class="match-pill" style="position:static">'+score+"% "+esc(t("match"))+"</span>":"")+"</h1>"+
+  (u.headline?'<p class="profile-headline">'+esc(u.headline)+"</p>":"")+
+  '<p class="profile-meta"><span>📍 '+esc(u.country||"—")+"</span><span>🗣️ "+esc(u.languages||"—")+"</span>"+
+  (u.created?"<span>📅 "+esc(t("memberSince"))+" "+new Date(u.created).toLocaleDateString()+"</span>":"")+"</p>"+
+  (u.availability?'<p style="margin-top:10px"><span class="avail-pill">🕐 '+esc(u.availability)+"</span></p>":"")+"</div>"+
+  '<div class="profile-actions">'+
+  (isMe?'<button class="btn primary" id="pfEdit">'+esc(t("editProfileBtn"))+'</button><button class="btn ghost" id="pfShare">'+esc(t("shareProfile"))+"</button>"
+   :isSample?'<button class="btn primary" id="pfJoin">'+esc(t("join"))+"</button>"
+   :'<button class="btn primary" id="pfReq">'+esc(t("sendRequest"))+'</button><button class="btn ghost" id="pfMsg">'+esc(t("message"))+"</button>")+
+  "</div></div>"+
+  '<div class="profile-stats">'+
+  '<div class="dash-stat"><b>⭐ '+(u.trust||5)+"</b><span>"+esc(t("trust"))+" ("+(u.reviews||0)+")</span></div>"+
+  '<div class="dash-stat"><b>🪙 '+(u.credits||0)+"</b><span>"+esc(t("credits"))+"</span></div>"+
+  '<div class="dash-stat"><b>'+(u.sessionsDone||0)+"</b><span>"+esc(t("sessionsDone"))+"</span></div>"+
+  '<div class="dash-stat"><b>'+(((u.teach||[]).length||(u.teachNames||[]).length))+"</b><span>"+esc(t("teach"))+"</span></div></div>"+
+  (u.bio?'<section class="profile-sec"><h2>👤 '+esc(t("about"))+'</h2><p class="profile-bio">'+esc(u.bio)+"</p></section>":"")+
+  '<section class="profile-sec"><h2>🏆 '+esc(t("skillShowcase"))+'</h2><div class="skill-show-grid">'+
+  (teachCards||'<div class="empty-state">'+esc(t("portfolioEmpty"))+"</div>")+"</div></section>"+
+  '<section class="profile-sec"><h2>🎓 '+esc(t("wantsLearn"))+"</h2><div>"+(learnTags||"—")+"</div></section>"+
+  '<section class="profile-sec"><h2>🎨 '+esc(t("portfolio"))+"</h2>"+
+  (pf.length?'<div class="portfolio-grid">'+pf.map(it=>'<article class="portfolio-item"><h3>'+esc(it.title)+"</h3>"+
+    (it.desc?"<p>"+esc(it.desc)+"</p>":"")+(it.url?'<p style="margin-top:8px"><a href="'+esc(it.url)+'" target="_blank" rel="noopener">↗ '+esc(it.url)+"</a></p>":"")+"</article>").join("")+"</div>"
+   :'<div class="empty-state">'+esc(t("portfolioEmpty"))+"</div>")+"</section>"+
+  '<section class="profile-sec"><h2>⭐ '+esc(t("reviews"))+"</h2>"+
+  (revs.length?[...revs].reverse().map(r=>'<div class="review-item"><div class="stars">'+"★".repeat(Math.max(1,Math.min(5,r.rating||5)))+
+    "</div><p>"+esc(r.text||"")+'</p><span class="when" style="color:var(--muted);font-size:.85rem;font-weight:700">— '+esc(r.from||"")+
+    (r.at?" · "+new Date(r.at).toLocaleDateString():"")+"</span></div>").join("")
+   :'<div class="empty-state">'+esc(t("noReviews"))+"</div>")+"</section>"+
+  "</div></div>";
+ const q=id=>host.querySelector("#"+id);
+ if(q("pfEdit"))q("pfEdit").onclick=()=>openDashboard("profile");
+ if(q("pfShare"))q("pfShare").onclick=async()=>{
+  const url=location.origin+location.pathname+"#/profile/"+me.uid;
+  try{await navigator.clipboard.writeText(url);toast(t("linkCopied"))}catch(e){toast(url)}};
+ if(q("pfJoin"))q("pfJoin").onclick=()=>{if(me)navigate("explore");else openAuth("signup")};
+ if(q("pfReq"))q("pfReq").onclick=()=>sendRequest(u);
+ if(q("pfMsg"))q("pfMsg").onclick=()=>openChat(u.uid,u.name);
 }
 
 /* ---------- wire existing page buttons ---------- */
@@ -627,30 +795,36 @@ function applyStaticText(){
  if(le)le.onclick=()=>window.SS&&window.SS.setLang("en");
  if(lb)lb.onclick=()=>window.SS&&window.SS.setLang("bn");
  const cs=$("catalogSearch");if(cs)cs.placeholder=t("catalogSearch");
+ set("showcaseKicker",t("showcaseKicker"));set("showcaseTitle",t("showcaseTitle"));set("showcaseLead",t("showcaseLead"));
+ set("showcaseAll",t("viewCatalog"));set("catalogPageKicker",t("catalogPageKicker"));set("catalogPageTitle",t("catalogPageTitle"));
+ set("explorePageKicker",t("explorePageKicker"));set("explorePageTitle",t("explorePageTitle"));
+ set("howPageKicker",t("howPageKicker"));set("howPageTitle",t("howPageTitle"));
 }
 
 /* ---------- init (lazy: catalog/explore render when near viewport) ---------- */
 async function init(){
  wirePage();applyStaticText();renderNav();
- const lazy=(id,fn)=>{const el=$(id);if(!el)return;
-  if(!("IntersectionObserver" in window)){fn();return}
-  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();fn()}},{rootMargin:"400px"});
-  io.observe(el)};
- lazy("catalogGrid",renderCatalog);
- lazy("exploreGrid",async()=>{await loadDirectory();renderExplore()});
+ renderShowcase();renderCatalog();
+ const q0=new URLSearchParams(location.search).get("q");
+ if(q0){catQuery=q0;const cs=$("catalogSearch");if(cs)cs.value=q0;renderCatalog();
+  if(!location.hash)history.replaceState(null,"","#/catalog")}
+ showPage(parseRoute());
+ addEventListener("hashchange",()=>showPage(parseRoute()));
  /* restore session */
  try{
   const s=JSON.parse(localStorage.getItem(sessionKey)||"null");
   if(s&&s.email){
    const acct=parseRec(await fbGet(await userPath(s.email)));
-   if(acct){me=acct;await afterLogin()}
+   if(acct){me=normalizeAcct(acct);await afterLogin();showPage(parseRoute())}
   }
  }catch(e){/* offline: stay logged out view */}
  /* poll inbox lightly for notifications */
  setInterval(()=>{if(me&&!document.hidden)refreshInbox()},60000);
 }
-document.addEventListener("skillswap-lang",()=>{applyStaticText();renderNav();renderCatalog();renderExplore();wirePage()});
+document.addEventListener("skillswap-lang",()=>{applyStaticText();renderNav();renderCatalog();renderExplore();renderShowcase();wirePage();if(currentPage==="dashboard"&&me)drawDashboard();if(currentPage==="profile")renderProfile()});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-window.SkillSwapApp={openAuth,openDashboard,logout,renderCatalog,renderExplore,
+window.SkillSwapApp={openAuth,openDashboard,logout,renderCatalog,renderExplore,navigate,renderProfile,
+ setCatalogQuery(q){catQuery=q||"";catFilter=-1;const cs=$("catalogSearch");if(cs)cs.value=catQuery;renderCatalog()},
+ setCatFilter(i){catFilter=i;catQuery="";const cs=$("catalogSearch");if(cs)cs.value="";renderCatalog()},
  get me(){return me}};
 })();

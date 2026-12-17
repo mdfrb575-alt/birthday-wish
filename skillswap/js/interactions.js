@@ -24,7 +24,7 @@ render(){
    <div class="skill-row"><small>${t("teaches")}</small>${u.teach.map(s=>`<span class="skill-tag">${s}</span>`).join("")}</div>
    <div class="skill-row"><small>${t("wants")}</small>${u.want.map(s=>`<span class="skill-tag want">${s}</span>`).join("")}</div>
    <div class="meta"><span>🗣️ ${p(u.lang)}</span><span>🕐 ${p(u.avail)}</span></div>
-   <button class="btn primary soon">${t("viewProfile")}</button></article>`).join("");
+   <button class="btn primary" data-sample-profile="${window.DATA.partners.indexOf(u)}">${t("viewProfile")}</button></article>`).join("");
  document.getElementById("featGrid").innerHTML=window.DATA.features.map(f=>`
   <article class="feat reveal in"><div class="feat-icon">${f.icon}</div><h3>${p(f.t)}</h3><p>${p(f.d)}</p></article>`).join("");
  document.getElementById("stats").innerHTML=window.DATA.stats.map(s=>`<div class="stat"><b>${s[0]}</b><span>${p(s[1])}</span></div>`).join("");
@@ -41,22 +41,17 @@ renderCarousel(){
 autoCar(){clearInterval(this.carTimer);this.carTimer=setInterval(()=>{this.carIndex=(this.carIndex+1)%window.DATA.testimonials.length;this.renderCarousel()},6000)},
 setLang(l){this.lang=l;localStorage.setItem("skillswap-lang",l);this.render();document.dispatchEvent(new CustomEvent("skillswap-lang"));const q=document.getElementById("searchInput").value.trim();if(q)this.doSearch(q,false)},
 doSearch(q,scroll=true){
- const query=q.trim().toLowerCase(),res=document.getElementById("searchResult");
+ const query=q.trim(),res=document.getElementById("searchResult");
  document.getElementById("suggestions").hidden=true;
- if(!query){document.querySelectorAll("[data-search]").forEach(el=>el.classList.remove("hidden-card"));res.textContent=this.t("showingAll");return}
- let found=0;
- document.querySelectorAll("[data-search]").forEach(el=>{
-  const hit=el.dataset.search.toLowerCase().includes(query)||query.split(/\s+/).some(w=>w.length>2&&el.dataset.search.toLowerCase().includes(w));
-  el.classList.toggle("hidden-card",!hit);if(hit)found++});
- res.textContent=found?`${found} ${this.t("found")} “${q.trim()}”`:`${this.t("noFound")} “${q.trim()}” — ${this.t("tryPopular")}`;
- if(scroll)document.getElementById("categories").scrollIntoView({behavior:"smooth"});
+ if(window.SkillSwapApp)window.SkillSwapApp.setCatalogQuery(query);
+ if(res)res.textContent=query?`${this.t("found")} “${query}”`:"";
+ if(scroll&&window.SkillSwapApp)window.SkillSwapApp.navigate("catalog");
 },
 bindDynamic(){
  document.querySelectorAll(".soon").forEach(b=>b.onclick=()=>this.toast(this.t("soon")));
  document.querySelectorAll("#popularChips button").forEach(b=>b.onclick=()=>{document.getElementById("searchInput").value=b.dataset.q;this.doSearch(b.dataset.q)});
  document.querySelectorAll(".cat-card").forEach(c=>c.onclick=()=>{
-  document.querySelectorAll(".cat-card").forEach(x=>x.classList.remove("selected"));c.classList.add("selected");
-  const name=window.DATA.categories[+c.dataset.cat].n[0];
-  document.getElementById("searchInput").value=name;this.doSearch(name,false);
-  document.getElementById("partners").scrollIntoView({behavior:"smooth"})});
+  if(window.SkillSwapApp){window.SkillSwapApp.setCatFilter(+c.dataset.cat);window.SkillSwapApp.navigate("catalog")}});
+ document.querySelectorAll("[data-sample-profile]").forEach(b=>b.onclick=()=>{
+  if(window.SkillSwapApp)window.SkillSwapApp.navigate("profile/sample-"+b.dataset.sampleProfile)});
 }};

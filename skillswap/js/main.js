@@ -8,12 +8,12 @@
   links.querySelectorAll("a").forEach(x=>x.classList.remove("active"));a.classList.add("active")});
  const input=document.getElementById("searchInput"),sug=document.getElementById("suggestions");
  const allSkills=[...window.DATA.popular.map(s=>s[0]),
-  ...window.DATA.categories.map(c=>c.n[0]),
-  ...window.DATA.partners.flatMap(u=>[...u.teach,...u.want])];
+  ...(window.CATALOG||[]).flatMap(s=>[s[2],s[3]]),
+  ...window.DATA.categories.map(c=>c.n[0])];
  const uniq=[...new Set(allSkills)];
  input.addEventListener("input",()=>{
   const q=input.value.trim().toLowerCase();
-  if(!q){sug.hidden=true;SS.doSearch("",false);document.getElementById("searchResult").textContent="";return}
+  if(!q){sug.hidden=true;document.getElementById("searchResult").textContent="";return}
   const hits=uniq.filter(s=>s.toLowerCase().includes(q)).slice(0,6);
   sug.innerHTML=hits.map(s=>`<button type="button">${s}</button>`).join("");
   sug.hidden=!hits.length;

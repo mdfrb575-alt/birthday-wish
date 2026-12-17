@@ -25,21 +25,19 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237C3AED'/%3E%3Cstop offset='1' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 24h24M38 16l8 8-8 8M44 42H20M26 34l-8 8 8 8' stroke='white' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/animations.css"><link rel="stylesheet" href="css/premium.css"><link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/animations.css"><link rel="stylesheet" href="css/premium.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
 <header class="nav" id="top">
- <a class="brand" href="#top" aria-label="SkillSwap home">
+ <a class="brand" href="#/home" aria-label="SkillSwap home">
   <span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M18 23h27M38 14l9 9-9 9M46 43H19M26 34l-9 9 9 9"/></svg></span>
   <span>Skill<em>Swap</em></span>
  </a>
  <nav class="nav-links" id="navLinks" aria-label="Primary">
-  <a href="#top" class="active" data-i18n="navHome">Home</a>
-  <a href="#explore" data-i18n="navExplore">Explore Skills</a>
-  <a href="#catalog" data-i18n="navCatalog">Skill Catalog</a>
-  <a href="#members" data-i18n="navMembers">Members</a>
-  <a href="#how" data-i18n="navHow">How It Works</a>
-  <a href="#about" data-i18n="navAbout">About</a>
+  <a href="#/home" class="active" data-route-link="home" data-i18n="navHome">Home</a>
+  <a href="#/explore" data-route-link="explore" data-i18n="navExplore">Explore Skills</a>
+  <a href="#/catalog" data-route-link="catalog" data-i18n="navCatalog">Skill Catalog</a>
+  <a href="#/how" data-route-link="how" data-i18n="navHow">How It Works</a>
   <span class="lang nav-lang-mobile"><button id="langEn3">EN</button><button id="langBn3">বাংলা</button></span>
  </nav>
  <div class="nav-actions">
@@ -53,6 +51,7 @@
 </header>
 
 <main>
+<div class="page" data-page="home">
 <!-- HERO -->
 <section class="hero">
  <canvas id="particles" aria-hidden="true"></canvas><div class="hero-glow a"></div><div class="hero-glow b"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -63,7 +62,7 @@
    <p class="lead" data-i18n="heroLead">Share what you know. Learn what you love. Connect with people worldwide through the power of skill exchange.</p>
    <div class="cta-row">
     <button class="btn primary big soon" data-i18n="ctaStart">Start Swapping — It's Free</button>
-    <a class="btn glass big" href="#explore" data-i18n="ctaExplore">Explore Skills</a>
+    <a class="btn glass big" href="#/explore" data-i18n="ctaExplore">Explore Skills</a>
     <button class="btn glass big" id="installBtn" hidden data-i18n="installApp">📱 Install App</button>
    </div>
    <div class="hero-proof">
@@ -104,6 +103,23 @@
 </section>
 
 
+<!-- SKILL SHOWCASE (home) -->
+<section class="section showcase-sec" id="showcase">
+ <div class="section-head reveal"><p class="kicker" id="showcaseKicker">Skill Showcase</p><h2 id="showcaseTitle">Skills people are exchanging</h2><p id="showcaseLead">Real examples from the catalog — tap a skill to see who can teach it.</p></div>
+ <div class="showcase-grid" id="showcaseGrid"></div>
+ <p class="view-all"><a class="btn primary" href="#/catalog" id="showcaseAll">View full catalog →</a></p>
+</section>
+<!-- CTA -->
+<section class="cta reveal">
+ <div class="cta-inner">
+  <h2 data-i18n="ctaTitle">Your Next Skill Starts With Someone.</h2>
+  <p data-i18n="ctaLead">Join a community where everyone has something to teach and something to learn.</p>
+  <button class="btn white big soon" data-i18n="ctaJoin">Join SkillSwap Today</button>
+ </div>
+</section>
+</div>
+<div class="page" data-page="catalog" hidden>
+<div class="page-hero"><p class="kicker" id="catalogPageKicker">Skill Catalog</p><h1 id="catalogPageTitle">Every skill you can exchange</h1></div>
 <!-- SKILL CATALOG -->
 <section class="section" id="catalog">
  <div class="section-head reveal"><p class="kicker" id="catalogKicker">Skill Catalog</p><h2 id="catalogTitle">Every skill you can exchange</h2><p id="catalogLead">Search the full catalog. Tap Teach or Learn to add a skill to your profile.</p></div>
@@ -112,16 +128,13 @@
  <div class="catalog-grid" id="catalogGrid"></div>
 </section>
 
+</div>
+<div class="page" data-page="explore" hidden>
+<div class="page-hero"><p class="kicker" id="explorePageKicker">Explore</p><h1 id="explorePageTitle">Find your skill partner</h1></div>
 <!-- REAL MEMBERS -->
 <section class="section tint" id="members">
  <div class="section-head reveal"><p class="kicker" id="exploreKicker">Real Members</p><h2 id="exploreTitle">Explore real SkillSwap members</h2><p id="exploreLead">Real profiles created on SkillSwap — matched against your skills when you are logged in.</p></div>
  <div class="explore-grid" id="exploreGrid"></div>
-</section>
-
-<!-- HOW -->
-<section class="section tint" id="how">
- <div class="section-head reveal"><p class="kicker" data-i18n="howKicker">How It Works</p><h2 data-i18n="howTitle">Four steps to your first swap</h2></div>
- <div class="steps" id="steps"></div>
 </section>
 
 <!-- PARTNERS -->
@@ -129,6 +142,15 @@
  <div class="section-head reveal"><p class="kicker" data-i18n="partnerKicker">Featured Skill Partners</p><h2 data-i18n="partnerTitle">People ready to exchange</h2><p data-i18n="partnerLead">Sample profiles for demonstration — real members will appear here after launch.</p></div>
  <div class="partner-grid" id="partnerGrid"></div>
 </section>
+</div>
+<div class="page" data-page="how" hidden>
+<div class="page-hero"><p class="kicker" id="howPageKicker">How It Works</p><h1 id="howPageTitle">Exchange skills, step by step</h1></div>
+<!-- HOW -->
+<section class="section tint" id="how">
+ <div class="section-head reveal"><p class="kicker" data-i18n="howKicker">How It Works</p><h2 data-i18n="howTitle">Four steps to your first swap</h2></div>
+ <div class="steps" id="steps"></div>
+</section>
+
 
 <!-- FEATURES -->
 <section class="section dark" id="about">
@@ -149,26 +171,20 @@
  <div class="car-dots" id="carDots"></div>
 </section>
 
-<!-- CTA -->
-<section class="cta reveal">
- <div class="cta-inner">
-  <h2 data-i18n="ctaTitle">Your Next Skill Starts With Someone.</h2>
-  <p data-i18n="ctaLead">Join a community where everyone has something to teach and something to learn.</p>
-  <button class="btn white big soon" data-i18n="ctaJoin">Join SkillSwap Today</button>
- </div>
-</section>
+</div>
+<div class="page" data-page="dashboard" hidden><div id="dashboardPage"></div></div>
+<div class="page" data-page="profile" hidden><div id="profilePage"></div></div>
 </main>
 
 <footer>
  <div class="foot-grid">
   <div>
-   <a class="brand light" href="#top"><span class="logo"><svg viewBox="0 0 64 64"><path d="M18 23h27M38 14l9 9-9 9M46 43H19M26 34l-9 9 9 9"/></svg></span><span>Skill<em>Swap</em></span></a>
+   <a class="brand light" href="#/home"><span class="logo"><svg viewBox="0 0 64 64"><path d="M18 23h27M38 14l9 9-9 9M46 43H19M26 34l-9 9 9 9"/></svg></span><span>Skill<em>Swap</em></span></a>
    <p data-i18n="footDesc">Exchange Skills. Unlock Potential. Teach what you know, learn what you love.</p>
    <div class="socials"><button class="soon" aria-label="Facebook">f</button><button class="soon" aria-label="Instagram">◎</button><button class="soon" aria-label="X">𝕏</button><button class="soon" aria-label="YouTube">▶</button></div>
   </div>
-  <nav><h3 data-i18n="footPlatform">Platform</h3><a href="#explore" data-i18n="navExplore">Explore Skills</a><a href="#catalog" data-i18n="navCatalog">Skill Catalog</a>
-  <a href="#members" data-i18n="navMembers">Members</a>
-  <a href="#how" data-i18n="navHow">How It Works</a><a href="#about" data-i18n="footMatch">Smart Match</a><button class="foot-link soon" data-i18n="footCommunity">Join Community</button></nav>
+  <nav><h3 data-i18n="footPlatform">Platform</h3><a href="#/explore" data-i18n="navExplore">Explore Skills</a><a href="#/catalog" data-i18n="navCatalog">Skill Catalog</a>
+  <a href="#/how" data-i18n="navHow">How It Works</a><a href="#/how" data-i18n="footMatch">Smart Match</a><button class="foot-link soon" data-i18n="footCommunity">Join Community</button></nav>
   <nav><h3 data-i18n="footResources">Resources</h3><button class="foot-link soon" data-i18n="footHelp">Help Center</button><button class="foot-link soon" data-i18n="footFaq">FAQs</button><button class="foot-link soon" data-i18n="footGuide">Community Guidelines</button><button class="foot-link soon" data-i18n="footSafety">Safety</button></nav>
   <nav><h3 data-i18n="footLegal">Legal</h3><button class="foot-link soon" data-i18n="footPrivacy">Privacy Policy</button><button class="foot-link soon" data-i18n="footTerms">Terms of Service</button><button class="foot-link soon" data-i18n="footCookie">Cookie Policy</button><button class="foot-link soon" data-i18n="footContact">Contact</button></nav>
  </div>
@@ -180,8 +196,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/translations.js" defer></script>
 <script src="js/interactions.js" defer></script>
-<script src="js/main.js" defer></script>
 <script src="js/catalog.js" defer></script>
+<script src="js/main.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
