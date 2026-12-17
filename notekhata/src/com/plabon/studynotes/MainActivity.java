@@ -608,6 +608,7 @@ public class MainActivity extends Activity {
     stats.addView(statCard("💾",storageText(),"জায়গা"),new LinearLayout.LayoutParams(0,-2,1));
 
     section(body,"সব পড়া এক জায়গায়",null);
+    body.addView(wideCard("🤖","AI পড়ার সহকারী","নোট বুঝিয়ে দেবে, সারাংশ আর কুইজ — নিজের Gemini key দিয়ে",0xFF7C3AED,()->showAiAssistant()),lp(-1,-2,12));
     body.addView(wideCard("📚","Revision Library","সব বিষয় ও সরঞ্জাম খুঁজে নাও ("+revisionModules().length+"টা)",PURPLE,()->showRevisionLibrary()),lp(-1,-2,12));
     body.addView(wideCard("🧭","আজকের স্মার্ট plan","এখন কী পড়বে, কোনটার পর কোনটা",0xFF2563EB,()->showSmartPlan()),lp(-1,-2,12));
   }
@@ -733,6 +734,7 @@ public class MainActivity extends Activity {
     section(body,"শিক্ষা সরঞ্জাম","হাতে-কলমে অনুশীলনের যন্ত্র");
     java.util.List<View> edu=new ArrayList<>();
     edu.add(tile("🧮","ক্যালকুলেটর","বৈজ্ঞানিক হিসাব",0xFF4F46E5,()->showCalculator()));
+    edu.add(tile("🤖","AI পড়ার সহকারী","ব্যাখ্যা, সারাংশ, কুইজ — নিজের Gemini key",0xFF7C3AED,()->showAiAssistant()));
     edu.add(tile("📏","স্কেল / রুলার","cm ও inch মাপো",0xFF0D9488,()->showRuler()));
     if(levelShows("slide-rule"))edu.add(tile("🎚️","স্লাইড রুল","log স্কেলে গুণ-ভাগ",0xFFB45309,()->showSlideRule()));
     if(levelShows("vernier"))edu.add(tile("🔩","ভার্নিয়ার স্কেল","0.1 mm পর্যন্ত মাপ",0xFF0369A1,()->showVernier()));
@@ -804,6 +806,7 @@ public class MainActivity extends Activity {
     section(body,"সেটিংস",null);
     body.addView(wideCard(dark()?"☀️":"🌙",dark()?"হালকা মোড":"রাতের মোড","চোখের আরামের জন্য রং বদলাও",PURPLE,
       ()->{prefs().edit().putBoolean("dark",!dark()).apply();showHome();}),lp(-1,-2,12));
+    body.addView(wideCard("🤖","AI পড়ার সহকারী (Gemini key)",aiKey().isEmpty()?"নিজের key বসাও — অ্যাপে কোনো key নেই":"Key বসানো আছে ✓ • "+aiModel(),0xFF7C3AED,()->showAiAssistant()),lp(-1,-2,12));
     body.addView(wideCard("🔐",prefs().getString("pinHash","").isEmpty()?"অ্যাপ lock (PIN)":"অ্যাপ lock চালু ✓",
       "৪ সংখ্যার PIN দিয়ে নোট সুরক্ষিত রাখো",0xFF111827,()->showPinSettings()),lp(-1,-2,12));
     body.addView(wideCard("💾","Backup","নোট Drive-এ সুরক্ষিত রাখো",0xFF059669,()->exportBackup()),lp(-1,-2,12));
@@ -1129,6 +1132,18 @@ public class MainActivity extends Activity {
     root.addView(listenB,lp(-1,dp(50),12));listenB.setOnClickListener(v->toggleSpeech(o,listenB));
     Button recallB=btn("🧠 মুখস্থ পরীক্ষা — নোট না দেখে মনে করে লেখো",Color.WHITE,0xFF7C3AED);
     root.addView(recallB,lp(-1,dp(50),10));recallB.setOnClickListener(v->showRecall(o));
+    LinearLayout aiRow=row();root.addView(aiRow,lp(-1,-2,14));
+    Button aiEx=btn("🤖 AI ব্যাখ্যা",Color.WHITE,0xFF7C3AED);aiEx.setTextSize(13);
+    aiRow.addView(aiEx,new LinearLayout.LayoutParams(0,dp(50),1));
+    aiEx.setOnClickListener(v->showAiAssistant(o,"explain"));
+    View agx=new View(this);aiRow.addView(agx,new LinearLayout.LayoutParams(dp(8),1));
+    Button aiSum=btn("📄 AI সারাংশ",Color.WHITE,0xFF7C3AED);aiSum.setTextSize(13);
+    aiRow.addView(aiSum,new LinearLayout.LayoutParams(0,dp(50),1));
+    aiSum.setOnClickListener(v->showAiAssistant(o,"summary"));
+    View agy=new View(this);aiRow.addView(agy,new LinearLayout.LayoutParams(dp(8),1));
+    Button aiQuiz=btn("❓ AI কুইজ",Color.WHITE,0xFF7C3AED);aiQuiz.setTextSize(13);
+    aiRow.addView(aiQuiz,new LinearLayout.LayoutParams(0,dp(50),1));
+    aiQuiz.setOnClickListener(v->showAiAssistant(o,"quiz"));
     Button share=btn("🔗  শেয়ার লিংক বানাও",PURPLE,Color.WHITE);share.setTextSize(16);
     root.addView(share,lp(-1,dp(54),18));share.setOnClickListener(v->shareLink(o,share));
     root.addView(tv("লিংক পাঠালে অন্যরা এই নোটটাই দেখতে পাবে। ছবি compress করে পাঠানো হয়, তাই ফ্রি storage-এ অনেক নোট ধরে।",12,MUT,false),lp(-1,-2,8));
@@ -2338,7 +2353,15 @@ public class MainActivity extends Activity {
   }
   // tiny expression evaluator: + - * / ^ ( ) sin cos tan log ln sqrt pi e (degrees)
   double evalExpr(String s)throws Exception{
-    String t=s.replace("×","*").replace("÷","/").replace("−","-").replace(",","").trim().toLowerCase(Locale.ROOT);
+    String t=s.replace("×","*").replace("÷","/").replace("−","-").replace(",",";")
+      .replace("π","pi").replace("√","sqrt").trim();
+    // variables first (uppercase single letters), then lowercase functions
+    t=t.replaceAll("(?<![A-Za-z])Ans(?![A-Za-z])","ans");
+    for(String v:new String[]{"A","B","C","D","E","F","X","Y","M","T"})
+      t=t.replaceAll("(?<![A-Za-z])"+v+"(?![A-Za-z])","var_"+v.toLowerCase(Locale.ROOT));
+    t=t.toLowerCase(Locale.ROOT)
+      .replace("sin⁻¹","asin").replace("cos⁻¹","acos").replace("tan⁻¹","atan")
+      .replace("sinh⁻¹","asinh").replace("cosh⁻¹","acosh").replace("tanh⁻¹","atanh");
     if(t.isEmpty())throw new Exception("empty");
     int[] pos={0};double v=parseAdd(t,pos);
     skipWs(t,pos);if(pos[0]<t.length())throw new Exception("trailing");
@@ -2349,10 +2372,33 @@ public class MainActivity extends Activity {
     while(true){skipWs(t,p);if(p[0]<t.length()&&(t.charAt(p[0])=='+'||t.charAt(p[0])=='-')){
       char op=t.charAt(p[0]++);double r=parseMul(t,p);v=op=='+'?v+r:v-r;}else return v;}}
   double parseMul(String t,int[] p)throws Exception{double v=parsePow(t,p);
-    while(true){skipWs(t,p);if(p[0]<t.length()&&(t.charAt(p[0])=='*'||t.charAt(p[0])=='/')){
-      char op=t.charAt(p[0]++);double r=parsePow(t,p);v=op=='*'?v*r:v/r;}else return v;}}
-  double parsePow(String t,int[] p)throws Exception{double v=parseAtom(t,p);
+    while(true){skipWs(t,p);
+      if(p[0]<t.length()&&(t.charAt(p[0])=='*'||t.charAt(p[0])=='/')){
+        char op=t.charAt(p[0]++);double r=parsePow(t,p);v=op=='*'?v*r:v/r;}
+      else if(p[0]<t.length()&&(t.charAt(p[0])=='('||Character.isLetter(t.charAt(p[0])))){
+        v=v*parsePow(t,p);} // implicit multiplication: 2pi, 2(3+1), 3sin(30)
+      else return v;}}
+  double parsePow(String t,int[] p)throws Exception{double v=parsePostfix(t,p);
     skipWs(t,p);if(p[0]<t.length()&&t.charAt(p[0])=='^'){p[0]++;return Math.pow(v,parsePow(t,p));}return v;}
+  double parsePostfix(String t,int[] p)throws Exception{double v=parseAtom(t,p);
+    while(true){skipWs(t,p);if(p[0]>=t.length())return v;
+      char c=t.charAt(p[0]);
+      if(c=='!'){p[0]++;v=factorial(v);}
+      else if(c=='%'){p[0]++;v=v/100.0;}
+      else return v;}}
+  double factorial(double v)throws Exception{
+    if(v<0&&v==Math.rint(v))throw new Exception("fact");
+    if(v==Math.rint(v)&&v<=170){double r=1;for(long i=2;i<=v;i++)r*=i;return r;}
+    // Lanczos gamma(v+1)
+    double[] c={0.99999999999980993,676.5203681218851,-1259.1392167224028,
+      771.32342877765313,-176.61502916214059,12.507343278686905,
+      -0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7};
+    double x=v+1;if(x<0.5)return Math.PI/(Math.sin(Math.PI*x)*factorial(-x));
+    x-=1;double a=c[0],tt=x+7.5;
+    for(int i=1;i<c.length;i++)a+=c[i]/(x+i);
+    return Math.sqrt(2*Math.PI)*Math.pow(tt,x+0.5)*Math.exp(-tt)*a;}
+  double toRad(double a){return calcAngle==0?Math.toRadians(a):calcAngle==2?a*Math.PI/200:a;}
+  double fromRad(double a){return calcAngle==0?Math.toDegrees(a):calcAngle==2?a*200/Math.PI:a;}
   double parseAtom(String t,int[] p)throws Exception{skipWs(t,p);
     if(p[0]>=t.length())throw new Exception("eof");
     char c=t.charAt(p[0]);
@@ -2362,16 +2408,67 @@ public class MainActivity extends Activity {
       if(p[0]>=t.length()||t.charAt(p[0])!=')')throw new Exception("paren");p[0]++;return v;}
     if(Character.isDigit(c)||c=='.'){int st=p[0];
       while(p[0]<t.length()&&(Character.isDigit(t.charAt(p[0]))||t.charAt(p[0])=='.'))p[0]++;
+      // scientific notation 1.5e3 / 1e-3 (but not Euler's e alone)
+      if(p[0]<t.length()&&t.charAt(p[0])=='e'){
+        int q=p[0]+1;if(q<t.length()&&(t.charAt(q)=='+'||t.charAt(q)=='-'))q++;
+        if(q<t.length()&&Character.isDigit(t.charAt(q))){
+          p[0]=q;while(p[0]<t.length()&&Character.isDigit(t.charAt(p[0])))p[0]++;}}
       return Double.parseDouble(t.substring(st,p[0]));}
-    for(String fn:new String[]{"sin","cos","tan","log","ln","sqrt"}){
-      if(t.startsWith(fn,p[0])){p[0]+=fn.length();double a=parseAtom(t,p);
-        if(fn.equals("sin"))return Math.sin(Math.toRadians(a));
-        if(fn.equals("cos"))return Math.cos(Math.toRadians(a));
-        if(fn.equals("tan"))return Math.tan(Math.toRadians(a));
-        if(fn.equals("log"))return Math.log10(a);
-        if(fn.equals("ln"))return Math.log(a);
-        return Math.sqrt(a);}}
+    if(t.startsWith("var_",p[0])){String vn=t.substring(p[0]+4,p[0]+5);p[0]+=5;
+      if(vn.equals("m"))return calcMem;
+      Double vv=calcVars.get(vn);return vv==null?0:vv;}
+    if(t.startsWith("ans",p[0])){p[0]+=3;return calcAns;}
+    String[] two={"logb","npr","ncr","gcd","lcm","mod","root"};
+    for(String fn:two)if(t.startsWith(fn,p[0])){
+      p[0]+=fn.length();skipWs(t,p);
+      if(p[0]>=t.length()||t.charAt(p[0])!='(')throw new Exception("fn(");
+      p[0]++;double a=parseAdd(t,p);skipWs(t,p);
+      // comma was stripped for thousands; two-arg uses ';' or space? accept ';'
+      if(p[0]<t.length()&&t.charAt(p[0])==';')p[0]++;
+      double b=parseAdd(t,p);skipWs(t,p);
+      if(p[0]>=t.length()||t.charAt(p[0])!=')')throw new Exception("fn)");
+      p[0]++;
+      switch(fn){
+        case "logb":return Math.log(b)/Math.log(a);
+        case "npr":return factorial(a)/factorial(a-b);
+        case "ncr":return factorial(a)/(factorial(b)*factorial(a-b));
+        case "gcd":{long x=Math.abs(Math.round(a)),y=Math.abs(Math.round(b));
+          while(y!=0){long r=x%y;x=y;y=r;}return x;}
+        case "lcm":{long x=Math.abs(Math.round(a)),y=Math.abs(Math.round(b));
+          if(x==0||y==0)return 0;long g=x,yy=y;while(yy!=0){long r=g%yy;g=yy;yy=r;}return x/g*y;}
+        case "mod":return a%b;
+        default:return Math.pow(b,1.0/a);}}
+    String[] fns={"asinh","acosh","atanh","asin","acos","atan","sinh","cosh","tanh",
+      "sin","cos","tan","cot","sec","csc","log","ln","sqrt","cbrt","abs","exp","ceil","floor","round"};
+    for(String fn:fns)if(t.startsWith(fn,p[0])){
+      p[0]+=fn.length();double a=parseAtom(t,p);
+      switch(fn){
+        case "sin":return Math.sin(toRad(a));
+        case "cos":return Math.cos(toRad(a));
+        case "tan":return Math.tan(toRad(a));
+        case "cot":return 1/Math.tan(toRad(a));
+        case "sec":return 1/Math.cos(toRad(a));
+        case "csc":return 1/Math.sin(toRad(a));
+        case "asin":return fromRad(Math.asin(a));
+        case "acos":return fromRad(Math.acos(a));
+        case "atan":return fromRad(Math.atan(a));
+        case "sinh":return Math.sinh(a);
+        case "cosh":return Math.cosh(a);
+        case "tanh":return Math.tanh(a);
+        case "asinh":return Math.log(a+Math.sqrt(a*a+1));
+        case "acosh":return Math.log(a+Math.sqrt(a*a-1));
+        case "atanh":return 0.5*Math.log((1+a)/(1-a));
+        case "log":return Math.log10(a);
+        case "ln":return Math.log(a);
+        case "sqrt":return Math.sqrt(a);
+        case "cbrt":return Math.cbrt(a);
+        case "abs":return Math.abs(a);
+        case "exp":return Math.exp(a);
+        case "ceil":return Math.ceil(a);
+        case "floor":return Math.floor(a);
+        default:return Math.rint(a);}}
     if(t.startsWith("pi",p[0])){p[0]+=2;return Math.PI;}
+    if(t.startsWith("tau",p[0])){p[0]+=3;return 2*Math.PI;}
     if(c=='e'){p[0]++;return Math.E;}
     throw new Exception("bad char");}
 
@@ -2395,37 +2492,1013 @@ public class MainActivity extends Activity {
   Paint textPaint(int color,float sp,boolean bold){Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(color);
     p.setTextSize(sp*getResources().getDisplayMetrics().scaledDensity);if(bold)p.setTypeface(Typeface.DEFAULT_BOLD);return p;}
 
+  // ---------- v8.5.0: full scientific calculator (screenshot style) ----------
+  String calcExpr="", calcResult=""; int calcCursor=0;
+  boolean calcShift=false, calcAlpha=false, calcHyp=false, calcEng=false, calcFrac=false, calcJustEq=false;
+  int calcAngle=0, calcTheme=0, calcHistIdx=-1; // angle 0=DEG 1=RAD 2=GRAD
+  double calcAns=0, calcPreAns=0, calcMem=0;
+  java.util.Map<String,Double> calcVars=new java.util.HashMap<>();
+  java.util.List<String> calcHist=new ArrayList<>();
+  TextView calcExprView, calcResView, calcStatusView;
+  int calcBg(){return calcTheme==1?0xFF0B1226:calcTheme==2?0xFF1D0A14:0xFF101114;}
+  int calcKeyBg(){return calcTheme==1?0xFF2B3550:calcTheme==2?0xFF3A2430:0xFF3A3A3E;}
+  int calcNumBg(){return calcTheme==1?0xFF141B30:calcTheme==2?0xFF241019:0xFF1B1B1E;}
+  GradientDrawable calcRound(int c,float r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(dp((int)r));return g;}
+
   void showCalculator(){
-    LinearLayout root=eduRoot("🧮 ক্যালকুলেটর","sin/cos/tan ডিগ্রিতে (°) হিসাব হয়। যেমন: sin(30), sqrt(2)^2, log(100), 2*pi");
-    EditText expr=new EditText(this);expr.setHint("হিসাব লিখুন… যেমন: (5+3)*2^2");
-    expr.setBackground(cardBg(cardC(),18));expr.setTextColor(inkC());expr.setHintTextColor(mutC());
-    expr.setTextSize(19);pad(expr,18,16,18,16);root.addView(expr,lp(-1,-2,18));
-    TextView ans=tv("উত্তর এখানে দেখাবে",18,NAVY,true);ans.setBackground(cardBg(cardC(),18));pad(ans,18,16,18,16);
-    root.addView(ans,lp(-1,-2,12));
-    String[][] keys={{"7","8","9","÷","C"},{"4","5","6","×","⌫"},{"1","2","3","−","("},
-      {"0",".","pi","e",")"},{"sin(","cos(","tan(","sqrt(","^"},{"log(","ln(","+","=","📋"}};
-    for(String[] kr:keys){LinearLayout krow=row();root.addView(krow,lp(-1,-2,8));
-      for(int ki=0;ki<kr.length;ki++){String k=kr[ki];
-        Button kb=btn(k,"=".equals(k)?PURPLE:Color.WHITE,"=".equals(k)?Color.WHITE:NAVY);
-        kb.setTextSize(15);krow.addView(kb,new LinearLayout.LayoutParams(0,dp(54),1));
-        if(ki<kr.length-1){View gg=new View(this);krow.addView(gg,new LinearLayout.LayoutParams(dp(8),1));}
-        kb.setOnClickListener(v->{String t=expr.getText().toString();
-          if("C".equals(k)){expr.setText("");ans.setText("উত্তর এখানে দেখাবে");}
-          else if("⌫".equals(k)){if(!t.isEmpty())expr.setText(t.substring(0,t.length()-1));}
-          else if("=".equals(k)){try{double r=evalExpr(t);
-              String rs=(r==Math.rint(r)&&Math.abs(r)<1e15)?String.valueOf((long)r)
-                :String.format(Locale.ENGLISH,"%.8g",r);
-              ans.setText("= "+rs);expr.setTag(rs);
-            }catch(Exception e){ans.setText("হিসাবটা ঠিকমতো লেখা হয়নি — বন্ধনী/চিহ্ন দেখে আবার চেষ্টা করো");}}
-          else if("📋".equals(k)){Object tg=expr.getTag();
-            if(tg!=null){try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
-              cm.setPrimaryClip(android.content.ClipData.newPlainText("calc",tg.toString()));toast("উত্তর কপি হয়েছে ✓");}catch(Exception e){}}
-            else toast("আগে = চেপে উত্তর বের করো");}
-          else expr.setText(t+k);
-          expr.setSelection(expr.getText().length());});}}
-    root.addView(tv("মক পরীক্ষার পেজেও একই ক্যালকুলেটর আছে — পরীক্ষার অনুশীলনের সময় কাজে লাগবে।",12.5f,MUT,false),lp(-1,-2,16));
-    eduDone();
+    LinearLayout root=col();root.setBackgroundColor(calcBg());pad(root,10,8,10,10);
+    // status line like the reference: S A STO RCL FIX-5 MATH DECI
+    calcStatusView=tv("",10.5f,0xFF9CA3AF,true);calcStatusView.setTypeface(Typeface.MONOSPACE);
+    root.addView(calcStatusView,lp(-1,-2,0));
+    // big pale display
+    LinearLayout disp=col();disp.setBackground(calcRound(0xFFDCE9EC,14));pad(disp,16,12,16,12);
+    LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(-1,0,2.1f);dlp.topMargin=dp(6);root.addView(disp,dlp);
+    LinearLayout dtop=row();disp.addView(dtop);
+    calcExprView=tv("",26,0xFF111827,false);calcExprView.setTypeface(Typeface.MONOSPACE);
+    calcExprView.setGravity(Gravity.TOP|Gravity.START);
+    dtop.addView(calcExprView,new LinearLayout.LayoutParams(0,-1,1));
+    TextView dots=tv("⋮",20,0xFF6B7280,true);dots.setGravity(Gravity.TOP|Gravity.CENTER);
+    dots.setContentDescription("ক্যালকুলেটর মেনু");dtop.addView(dots,new LinearLayout.LayoutParams(dp(30),-1));
+    dots.setOnClickListener(v->calcMenu());
+    calcResView=tv("",30,0xFF111827,true);calcResView.setTypeface(Typeface.MONOSPACE);
+    calcResView.setGravity(Gravity.END);disp.addView(calcResView,lp(-1,-2,4));
+    // toolbar: menu PRO palette sigma gear fraction camera DEG
+    LinearLayout bar=row();root.addView(bar,lp(-1,dp(44),8));
+    String[][] tools={{"☰","menu"},{"◆ PRO","pro"},{"🎨","theme"},{"Σ","hist"},{"⚙","set"},{"S⇔D","sd"},{"📷","share"}};
+    for(String[] t:tools){
+      TextView b=tv(t[0],"pro".equals(t[1])?12.5f:15,"pro".equals(t[1])?Color.WHITE:0xFFE5E7EB,true);
+      b.setGravity(Gravity.CENTER);b.setBackground(calcRound("pro".equals(t[1])?0xFF8B7CF6:calcKeyBg(),22));
+      LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,-1,"pro".equals(t[1])?1.35f:1f);
+      bp.rightMargin=dp(6);bar.addView(b,bp);
+      final String id=t[1];b.setContentDescription(t[0]);
+      b.setOnClickListener(v->calcTool(id));}
+    TextView deg=tv(calcAngle==0?"DEG":calcAngle==1?"RAD":"GRAD",13,0xFFE5E7EB,true);
+    deg.setGravity(Gravity.CENTER);deg.setBackground(calcRound(calcKeyBg(),22));deg.setContentDescription("কোণের একক");
+    bar.addView(deg,new LinearLayout.LayoutParams(0,-1,1.1f));
+    deg.setOnClickListener(v->{calcAngle=(calcAngle+1)%3;showCalculator();});
+    // top block: SHIFT/ALPHA + CALC/integral | D-pad | MODE/2nd + x-1/log
+    LinearLayout top=row();top.setGravity(Gravity.TOP);
+    root.addView(top,new LinearLayout.LayoutParams(-1,0,2.15f));
+    LinearLayout left=col();top.addView(left,new LinearLayout.LayoutParams(0,-1,2f));
+    LinearLayout lr1=row();left.addView(lr1,new LinearLayout.LayoutParams(-1,0,1f));
+    lr1.addView(calcKey("shift"),new LinearLayout.LayoutParams(0,-1,1f));
+    lr1.addView(calcKey("alpha"),new LinearLayout.LayoutParams(0,-1,1f));
+    LinearLayout lr2=row();left.addView(lr2,new LinearLayout.LayoutParams(-1,0,1f));
+    lr2.addView(calcKey("calc"),new LinearLayout.LayoutParams(0,-1,1f));
+    lr2.addView(calcKey("integral"),new LinearLayout.LayoutParams(0,-1,1f));
+    // D-pad
+    LinearLayout dpad=col();dpad.setBackground(calcRound(calcKeyBg(),18));pad(dpad,4,4,4,4);
+    LinearLayout.LayoutParams dpp=new LinearLayout.LayoutParams(0,-1,1.7f);
+    dpp.leftMargin=dp(6);dpp.rightMargin=dp(6);top.addView(dpad,dpp);
+    String[][] dpRows={{"","▲","up"},{"◀","●","▶"},{"","▼","down"}};
+    // build manually for actions
+    LinearLayout dr1=row();dpad.addView(dr1,new LinearLayout.LayoutParams(-1,0,1f));
+    dr1.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1f));
+    dr1.addView(calcArrow("▲","up"),new LinearLayout.LayoutParams(0,-1,1f));
+    dr1.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1f));
+    LinearLayout dr2=row();dpad.addView(dr2,new LinearLayout.LayoutParams(-1,0,1f));
+    dr2.addView(calcArrow("◀","left"),new LinearLayout.LayoutParams(0,-1,1f));
+    dr2.addView(calcArrow("●","center"),new LinearLayout.LayoutParams(0,-1,1f));
+    dr2.addView(calcArrow("▶","right"),new LinearLayout.LayoutParams(0,-1,1f));
+    LinearLayout dr3=row();dpad.addView(dr3,new LinearLayout.LayoutParams(-1,0,1f));
+    dr3.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1f));
+    dr3.addView(calcArrow("▼","down"),new LinearLayout.LayoutParams(0,-1,1f));
+    dr3.addView(new View(this),new LinearLayout.LayoutParams(0,-1,1f));
+    LinearLayout right=col();top.addView(right,new LinearLayout.LayoutParams(0,-1,2f));
+    LinearLayout rr1=row();right.addView(rr1,new LinearLayout.LayoutParams(-1,0,1f));
+    rr1.addView(calcKey("mode"),new LinearLayout.LayoutParams(0,-1,1f));
+    rr1.addView(calcKey("second"),new LinearLayout.LayoutParams(0,-1,1f));
+    LinearLayout rr2=row();right.addView(rr2,new LinearLayout.LayoutParams(-1,0,1f));
+    rr2.addView(calcKey("inv"),new LinearLayout.LayoutParams(0,-1,1f));
+    rr2.addView(calcKey("logbase"),new LinearLayout.LayoutParams(0,-1,1f));
+    // function rows (6 across)
+    String[][] rows={
+      {"frac","sqrt","x2","xy","log","ln"},
+      {"neg","dms","hyp","sin","cos","tan"},
+      {"rcl","eng","lparen","rparen","sd","mplus"}};
+    for(String[] r:rows){
+      LinearLayout kr=row();root.addView(kr,new LinearLayout.LayoutParams(-1,0,1.08f));
+      for(String id:r)kr.addView(calcKey(id),new LinearLayout.LayoutParams(0,-1,1f));}
+    // number rows (5 across)
+    String[][] nrows={
+      {"7","8","9","del","ac"},
+      {"4","5","6","mul","div"},
+      {"1","2","3","add","sub"},
+      {"0","dot","exp","ans","eq"}};
+    for(String[] r:nrows){
+      LinearLayout kr=row();root.addView(kr,new LinearLayout.LayoutParams(-1,0,1.18f));
+      for(String id:r)kr.addView(calcKey(id),new LinearLayout.LayoutParams(0,-1,1f));}
+    setContentView(root);
+    calcRefresh();
   }
+  TextView calcArrow(String s,String id){
+    TextView b=tv(s,15,0xFFD1D5DB,true);b.setGravity(Gravity.CENTER);b.setContentDescription(s);
+    b.setOnClickListener(v->calcPress("dpad-"+id));return b;}
+  // label, shift-label, alpha-label, kind: 0 fn 1 num 2 orange 3 shift 4 alpha
+  String[] calcKeyInfo(String id){
+    switch(id){
+      case "shift":return new String[]{"SHIFT","","","3"};
+      case "alpha":return new String[]{"ALPHA","","","4"};
+      case "calc":return new String[]{"CALC","SOLVE =","","0"};
+      case "integral":return new String[]{"∫dx","d/dx",";","0"};
+      case "mode":return new String[]{"MODE","x!","","0"};
+      case "second":return new String[]{"2nd","><=","","0"};
+      case "inv":return new String[]{"x⁻¹","Σ","","0"};
+      case "logbase":return new String[]{"Logₓy","Π","","0"};
+      case "frac":return new String[]{"x/y","xʸ⁄z","+R","0"};
+      case "sqrt":return new String[]{"√x","∛x","mod","0"};
+      case "x2":return new String[]{"x²","x³","▭","0"};
+      case "xy":return new String[]{"xʸ","ˣ√y","","0"};
+      case "log":return new String[]{"Log","10ˣ","","0"};
+      case "ln":return new String[]{"Ln","eˣ","t","0"};
+      case "neg":return new String[]{"(−)","∠","a","0"};
+      case "dms":return new String[]{"° ′ ″","FACT","b","0"};
+      case "hyp":return new String[]{"hyp","|x|","c","0"};
+      case "sin":return new String[]{calcHyp?"sinh":"Sin","Sin⁻¹","d","0"};
+      case "cos":return new String[]{calcHyp?"cosh":"Cos","Cos⁻¹","e","0"};
+      case "tan":return new String[]{calcHyp?"tanh":"Tan","Tan⁻¹","f","0"};
+      case "rcl":return new String[]{"RCL","STO","CLRv","0"};
+      case "eng":return new String[]{"ENG","CONV","SI","0"};
+      case "lparen":return new String[]{"(","Limit","∞","0"};
+      case "rparen":return new String[]{")","","","0"};
+      case "sd":return new String[]{"S⇔D","x/y→","y","0"};
+      case "mplus":return new String[]{"M+","M−","m","0"};
+      case "7":return new String[]{"7","MATRIX","∷","1"};
+      case "8":return new String[]{"8","VECTOR","","1"};
+      case "9":return new String[]{"9","FUNC","HELP","1"};
+      case "del":return new String[]{"⌫","nPr","GCD","2"};
+      case "ac":return new String[]{"AC","nCr","LCM","2"};
+      case "4":return new String[]{"4","STAT","","1"};
+      case "5":return new String[]{"5","CMPLX","","1"};
+      case "6":return new String[]{"6","DISTR","","1"};
+      case "mul":return new String[]{"×","Pol","Ceil","1"};
+      case "div":return new String[]{"÷","Rec","Floor","1"};
+      case "1":return new String[]{"1","COPY","","1"};
+      case "2":return new String[]{"2","Ran#","","1"};
+      case "3":return new String[]{"3","π","","1"};
+      case "add":return new String[]{"+","","PreAns","1"};
+      case "sub":return new String[]{"−","","History","1"};
+      case "0":return new String[]{"0","COPY","PASTE","1"};
+      case "dot":return new String[]{".","Ran#","RanInt","1"};
+      case "exp":return new String[]{"Exp","π","e","1"};
+      case "ans":return new String[]{"Ans","","","1"};
+      case "eq":return new String[]{"=","","History","1"};
+    }
+    return new String[]{id,"","","0"};
+  }
+  View calcKey(String id){
+    String[] info=calcKeyInfo(id);
+    LinearLayout cell=col();cell.setPadding(dp(3),dp(1),dp(3),dp(3));
+    // small yellow (shift) / purple (alpha) labels above the key, like the reference
+    LinearLayout lab=row();lab.setGravity(Gravity.CENTER);
+    if(!info[1].isEmpty()){TextView s=tv(info[1],8.5f,0xFFFACC15,true);s.setSingleLine(true);lab.addView(s);}
+    if(!info[2].isEmpty()){TextView a=tv(" "+info[2],8.5f,0xFFC4B5FD,true);a.setSingleLine(true);lab.addView(a);}
+    cell.addView(lab,new LinearLayout.LayoutParams(-1,dp(13)));
+    int kind=Integer.parseInt(info[3]);
+    String label=info[0];
+    if(calcShift&&!info[1].isEmpty()&&kind!=3)label=info[1];
+    if(calcAlpha&&!info[2].isEmpty()&&kind!=4)label=info[2];
+    int bg=kind==3?(calcShift?0xFFFDE047:0xFFFACC15):kind==4?(calcAlpha?0xFFC4B5FD:0xFF8B7CF6)
+      :kind==2?0xFFF97316:kind==1?calcNumBg():calcKeyBg();
+    int fg=kind==3?0xFF111827:Color.WHITE;
+    if((id.equals("hyp")&&calcHyp)||(id.equals("eng")&&calcEng)||(id.equals("sd")&&calcFrac))bg=0xFF0D9488;
+    TextView b=tv(label,kind==1?22:15.5f,fg,kind==1||kind==3||kind==4);
+    b.setGravity(Gravity.CENTER);b.setSingleLine(true);
+    b.setBackground(calcRound(bg,12));b.setContentDescription(label);
+    cell.addView(b,new LinearLayout.LayoutParams(-1,0,1f));
+    cell.setOnClickListener(v->calcPress(id));
+    cell.setOnLongClickListener(v->{
+      if(id.equals("ac")){calcClearAll();return true;}
+      if(id.equals("del")){calcExpr="";calcCursor=0;calcResult="";calcRefresh();return true;}
+      if(id.equals("ans")||id.equals("eq")){calcCopyResult();return true;}
+      if(id.equals("rcl")){calcMem=0;toast("Memory মুছে গেছে");calcRefresh();return true;}
+      return false;});
+    return cell;
+  }
+  void calcStatus(){
+    if(calcStatusView==null)return;
+    StringBuilder s=new StringBuilder();
+    s.append(calcShift?"S ":"  ").append(calcAlpha?"A ":"  ");
+    s.append(calcMem!=0?"STO ":"    ").append("RCL  FIX-5  MATH  ");
+    s.append(calcAngle==0?"DEG":calcAngle==1?"RAD":"GRAD").append("I");
+    if(calcHyp)s.append("  hyp");if(calcEng)s.append("  ENG");if(calcFrac)s.append("  a/b");
+    calcStatusView.setText(s.toString());
+  }
+  void calcRefresh(){
+    calcStatus();
+    if(calcExprView==null)return;
+    String shown=calcExpr.isEmpty()?"":calcExpr.substring(0,Math.min(calcCursor,calcExpr.length()))
+      +"│"+calcExpr.substring(Math.min(calcCursor,calcExpr.length()));
+    calcExprView.setText(shown.isEmpty()?"│":shown);
+    calcExprView.setTextSize(calcExpr.length()>26?17:calcExpr.length()>16?21:26);
+    String res=calcResult;
+    if(res.isEmpty()&&!calcExpr.isEmpty()&&!calcJustEq){
+      try{double v=evalExpr(autoClose(calcExpr));res="= "+fmtCalc(v);}catch(Exception e){res="";}}
+    calcResView.setText(res);
+    calcResView.setTextSize(res.length()>18?19:res.length()>12?24:30);
+  }
+  String autoClose(String s){
+    int open=0;for(char c:s.toCharArray()){if(c=='(')open++;else if(c==')')open--;}
+    StringBuilder b=new StringBuilder(s);for(int i=0;i<open;i++)b.append(')');
+    return b.toString();}
+  void calcInsert(String tok){
+    boolean startsNew=tok.matches("[0-9.].*")||tok.endsWith("(")||tok.equals("π")||tok.equals("e")
+      ||tok.matches("[A-FXYMT]")||tok.equals("Ans")||tok.equals("(-")||tok.equals("(");
+    if(calcJustEq){if(startsNew){calcExpr="";calcCursor=0;}
+      else if(calcExpr.isEmpty()){calcExpr="Ans";calcCursor=3;}
+      calcJustEq=false;calcResult="";}
+    calcExpr=calcExpr.substring(0,calcCursor)+tok+calcExpr.substring(calcCursor);
+    calcCursor+=tok.length();calcHistIdx=-1;calcRefresh();
+  }
+  void calcDelete(){
+    if(calcCursor<=0)return;
+    String[] toks={"sinh⁻¹(","cosh⁻¹(","tanh⁻¹(","sin⁻¹(","cos⁻¹(","tan⁻¹(","sinh(","cosh(","tanh(",
+      "sin(","cos(","tan(","cot(","log(","ln(","sqrt(","cbrt(","abs(","logb(","nPr(","nCr(","gcd(","lcm(",
+      "mod(","root(","ceil(","floor(","Ans","×10^(","(-","π"};
+    String before=calcExpr.substring(0,calcCursor);
+    int cut=1;
+    for(String t:toks)if(before.endsWith(t)){cut=t.length();break;}
+    calcExpr=calcExpr.substring(0,calcCursor-cut)+calcExpr.substring(calcCursor);
+    calcCursor-=cut;calcJustEq=false;calcResult="";calcRefresh();
+  }
+  void calcClearAll(){
+    calcExpr="";calcCursor=0;calcResult="";calcMem=0;calcVars.clear();calcHist.clear();
+    calcShift=false;calcAlpha=false;calcHyp=false;toast("সব মুছে গেছে (CLR ALL)");showCalculator();}
+  void calcCopyResult(){
+    String t=!calcResult.isEmpty()?calcResult.replace("= ",""):fmtCalc(calcAns);
+    try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+      cm.setPrimaryClip(android.content.ClipData.newPlainText("calc",t));toast("উত্তর কপি হয়েছে ✓ "+t);}
+    catch(Exception e){}}
+  String fmtCalc(double v){
+    if(Double.isNaN(v)||Double.isInfinite(v))return "Math ERROR";
+    if(calcFrac){String f=toFraction(v);if(f!=null)return f;}
+    if(calcEng&&v!=0&&Math.abs(v)>=1000||calcEng&&v!=0&&Math.abs(v)<0.01){
+      int e=(int)Math.floor(Math.log10(Math.abs(v)));int ee=e-(e%3+3)%3;
+      double m=v/Math.pow(10,ee);
+      return trimNum(m)+"×10^"+ee;}
+    return trimNum(v);
+  }
+  String trimNum(double v){
+    if(v==Math.rint(v)&&Math.abs(v)<1e15)return String.valueOf((long)v);
+    String s=String.format(Locale.ENGLISH,"%.10g",v);
+    if(s.contains("e")){String[] p=s.split("e");
+      return trimZeros(p[0])+"×10^"+Integer.parseInt(p[1]);}
+    return trimZeros(s);
+  }
+  String trimZeros(String s){
+    if(s.contains(".")){s=s.replaceAll("0+$","").replaceAll("\\.$","");}
+    return s.equals("-0")?"0":s;}
+  String toFraction(double v){
+    if(Math.abs(v)>1e9)return null;
+    long sign=v<0?-1:1;double a=Math.abs(v);
+    long whole=(long)a;double frac=a-whole;
+    if(frac<1e-10)return String.valueOf(sign*whole);
+    long n0=0,d0=1,n1=1,d1=0;double x=frac;
+    for(int i=0;i<24;i++){
+      long t=(long)Math.floor(x);long n2=t*n1+n0,d2=t*d1+d0;
+      if(d2>100000)break;n0=n1;d0=d1;n1=n2;d1=d2;
+      double err=Math.abs(frac-(double)n1/d1);
+      if(err<1e-10)break;
+      double rem=x-t;if(rem<1e-12)break;x=1/rem;}
+    if(d1==0||Math.abs(frac-(double)n1/d1)>1e-9)return null;
+    long num=whole*d1+n1;
+    return (sign<0?"-":"")+num+"/"+d1+(whole>0?"  ("+(sign<0?"-":"")+whole+" "+n1+"/"+d1+")":"");
+  }
+  void calcEquals(){
+    if(calcExpr.trim().isEmpty())return;
+    try{
+      double v=evalExpr(autoClose(calcExpr));
+      calcPreAns=calcAns;calcAns=v;
+      calcResult="= "+fmtCalc(v);calcJustEq=true;
+      calcHist.add(0,calcExpr+" = "+fmtCalc(v));
+      if(calcHist.size()>50)calcHist.remove(calcHist.size()-1);
+      logActivity("calc");
+    }catch(Exception e){calcResult="Math ERROR";calcJustEq=false;}
+    calcShift=false;calcAlpha=false;calcRefresh();
+  }
+  void calcTool(String id){
+    switch(id){
+      case "menu":calcMenu();break;
+      case "pro":calcInfo("◆ নোটখাতা PRO ক্যালকুলেটর",
+        "SHIFT চাপলে হলুদ লেখার কাজ, ALPHA চাপলে বেগুনি লেখার কাজ হয়।\n\n"
+        +"• CALC: X-এর মান দিয়ে হিসাব  • SHIFT+CALC: SOLVE (সমীকরণের মূল)\n"
+        +"• ∫dx: নির্দিষ্ট যোগজ  • SHIFT+∫dx: d/dx অন্তরজ\n"
+        +"• MODE: DEG/RAD/GRAD  • SHIFT+MODE: x! ফ্যাক্টরিয়াল\n"
+        +"• Σ / Π: যোগফল ও গুণফল  • S⇔D: দশমিক ⇄ ভগ্নাংশ\n"
+        +"• ◀ ▶: কার্সর সরাও  • ▲ ▼: আগের হিসাব  • ●: History\n"
+        +"• AC লম্বা চাপ: সব মোছো  • Ans লম্বা চাপ: উত্তর কপি\n\n"
+        +"উদাহরণ: sin(30)  •  sqrt(2)^2  •  log(100)  •  5nCr(2) এর বদলে nCr(5,2)");break;
+      case "theme":calcTheme=(calcTheme+1)%3;showCalculator();
+        toast(calcTheme==0?"কালো থিম":calcTheme==1?"নীল থিম":"মেরুন থিম");break;
+      case "hist":calcHistory();break;
+      case "set":new AlertDialog.Builder(this).setTitle("⚙ ক্যালকুলেটর সেটিংস")
+        .setItems(new String[]{"কোণ: DEG (ডিগ্রি)","কোণ: RAD (রেডিয়ান)","কোণ: GRAD","ENG notation চালু/বন্ধ",
+          "ভগ্নাংশে উত্তর চালু/বন্ধ","Memory মুছো","History মুছো"},(d,w)->{
+          if(w<3)calcAngle=w;else if(w==3)calcEng=!calcEng;else if(w==4)calcFrac=!calcFrac;
+          else if(w==5)calcMem=0;else calcHist.clear();
+          showCalculator();}).show();break;
+      case "sd":calcFrac=!calcFrac;if(calcJustEq)calcResult="= "+fmtCalc(calcAns);showCalculator();break;
+      case "share":{Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT,calcExpr+(calcResult.isEmpty()?"":" "+calcResult));
+        try{startActivity(Intent.createChooser(i,"হিসাব পাঠাও"));}catch(Exception e){}}break;
+    }
+  }
+  void calcMenu(){
+    new AlertDialog.Builder(this).setTitle("🧮 ক্যালকুলেটর")
+      .setItems(new String[]{"← টুলসে ফিরে যাও","History","উত্তর কপি করো","ধ্রুবক (CONST)","একক রূপান্তর (CONV)","সব মুছো (CLR ALL)"},
+        (d,w)->{if(w==0){tab=3;showHome();}else if(w==1)calcHistory();else if(w==2)calcCopyResult();
+          else if(w==3)calcConstants();else if(w==4)calcConvert();else calcClearAll();}).show();}
+  void calcHistory(){
+    if(calcHist.isEmpty()){toast("এখনো কোনো হিসাব নেই — = চেপে হিসাব করো");return;}
+    new AlertDialog.Builder(this).setTitle("History — চাপলে আবার বসবে")
+      .setItems(calcHist.toArray(new String[0]),(d,w)->{
+        String h=calcHist.get(w);int ix=h.lastIndexOf(" = ");
+        calcExpr=ix>0?h.substring(0,ix):h;calcCursor=calcExpr.length();
+        calcResult="";calcJustEq=false;calcRefresh();}).show();}
+  void calcInfo(String title,String msg){
+    new AlertDialog.Builder(this).setTitle(title).setMessage(msg)
+      .setPositiveButton("ঠিক আছে",null).show();}
+  void calcInput(String title,String[] labels,String[] defs,java.util.function.Consumer<String[]> ok){
+    LinearLayout box=col();pad(box,20,8,20,0);
+    EditText[] ets=new EditText[labels.length];
+    for(int i=0;i<labels.length;i++){
+      box.addView(tv(labels[i],13,MUT,true),lp(-1,-2,i==0?4:12));
+      EditText e=new EditText(this);e.setText(defs[i]);e.setTextColor(inkC());e.setTextSize(16);
+      e.setBackground(cardBg(cardC(),12));pad(e,14,10,14,10);box.addView(e,lp(-1,-2,4));ets[i]=e;}
+    new AlertDialog.Builder(this).setTitle(title).setView(box)
+      .setPositiveButton("হিসাব করো",(d,w)->{String[] v=new String[ets.length];
+        for(int i=0;i<ets.length;i++)v[i]=ets[i].getText().toString().trim();ok.accept(v);})
+      .setNegativeButton("বাদ",null).show();}
+  double calcNum(String s,double def){try{return evalExpr(s);}catch(Exception e){return def;}}
+  double calcAt(String f,double x)throws Exception{
+    Double old=calcVars.get("x");calcVars.put("x",x);
+    try{return evalExpr(autoClose(f));}
+    finally{if(old==null)calcVars.remove("x");else calcVars.put("x",old);}}
+  void calcShowResult(String label,double v){
+    calcPreAns=calcAns;calcAns=v;calcResult="= "+fmtCalc(v);calcJustEq=true;
+    calcHist.add(0,label+" = "+fmtCalc(v));calcRefresh();
+    calcInfo(label,"= "+fmtCalc(v)+"\n\nAns-এ রাখা হয়েছে — Ans চেপে পরের হিসাবে ব্যবহার করো।");}
+  void calcPress(String id){
+    boolean sh=calcShift, al=calcAlpha;
+    if(id.equals("shift")){calcShift=!calcShift;if(calcShift)calcAlpha=false;showCalculator();return;}
+    if(id.equals("alpha")){calcAlpha=!calcAlpha;if(calcAlpha)calcShift=false;showCalculator();return;}
+    if(id.startsWith("dpad-")){
+      String d=id.substring(5);
+      if(d.equals("left"))calcCursor=Math.max(0,calcCursor-1);
+      else if(d.equals("right"))calcCursor=Math.min(calcExpr.length(),calcCursor+1);
+      else if(d.equals("up")||d.equals("down")){
+        if(calcHist.isEmpty()){toast("History খালি");return;}
+        calcHistIdx=d.equals("up")?Math.min(calcHist.size()-1,calcHistIdx+1):Math.max(-1,calcHistIdx-1);
+        if(calcHistIdx>=0){String h=calcHist.get(calcHistIdx);int ix=h.lastIndexOf(" = ");
+          calcExpr=ix>0?h.substring(0,ix):h;calcCursor=calcExpr.length();calcResult="";calcJustEq=false;}
+        else{calcExpr="";calcCursor=0;}}
+      else calcHistory();
+      calcRefresh();return;}
+    calcShift=false;calcAlpha=false;
+    // alpha letters / secondary alpha actions
+    if(al){
+      switch(id){
+        case "neg":calcInsert("A");showCalculator();return;
+        case "dms":calcInsert("B");showCalculator();return;
+        case "hyp":calcInsert("C");showCalculator();return;
+        case "sin":calcInsert("D");showCalculator();return;
+        case "cos":calcInsert("E");showCalculator();return;
+        case "tan":calcInsert("F");showCalculator();return;
+        case "ln":calcInsert("T");showCalculator();return;
+        case "sd":calcInsert("Y");showCalculator();return;
+        case "mplus":calcInsert("M");showCalculator();return;
+        case "exp":calcInsert("e");showCalculator();return;
+        case "rcl":calcVars.clear();toast("সব variable মুছে গেছে (CLRv)");showCalculator();return;
+        case "eng":calcSi();showCalculator();return;
+        case "lparen":calcInsert("1×10^(308)");showCalculator();return;
+        case "sqrt":calcInsert("mod(");showCalculator();return;
+        case "frac":calcPolar();showCalculator();return;
+        case "del":calcInsert("gcd(");showCalculator();return;
+        case "ac":calcInsert("lcm(");showCalculator();return;
+        case "mul":calcInsert("ceil(");showCalculator();return;
+        case "div":calcInsert("floor(");showCalculator();return;
+        case "add":calcInsert(fmtCalc(calcPreAns));showCalculator();return;
+        case "sub":case "eq":calcHistory();showCalculator();return;
+        case "0":{try{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+          CharSequence t=cm.getPrimaryClip().getItemAt(0).coerceToText(this);
+          if(t!=null)calcInsert(t.toString().trim());}catch(Exception e){toast("Paste করার কিছু নেই");}
+          showCalculator();return;}
+        case "dot":calcInsert(String.valueOf(1+new Random().nextInt(999)));showCalculator();return;
+        case "9":calcTool("pro");showCalculator();return;
+      }
+    }
+    if(sh){
+      switch(id){
+        case "calc":calcSolve();showCalculator();return;
+        case "integral":calcDeriv();showCalculator();return;
+        case "mode":calcInsert("!");showCalculator();return;
+        case "second":calcCompare();showCalculator();return;
+        case "inv":calcSumProd(true);showCalculator();return;
+        case "logbase":calcSumProd(false);showCalculator();return;
+        case "frac":calcMixed();showCalculator();return;
+        case "sqrt":calcInsert("cbrt(");showCalculator();return;
+        case "x2":calcInsert("^3");showCalculator();return;
+        case "xy":calcInsert("root(");showCalculator();return;
+        case "log":calcInsert("10^(");showCalculator();return;
+        case "ln":calcInsert("e^(");showCalculator();return;
+        case "neg":calcAngleOf();showCalculator();return;
+        case "dms":calcInsert("!");showCalculator();return;
+        case "hyp":calcInsert("abs(");showCalculator();return;
+        case "sin":calcInsert(calcHyp?"sinh⁻¹(":"sin⁻¹(");showCalculator();return;
+        case "cos":calcInsert(calcHyp?"cosh⁻¹(":"cos⁻¹(");showCalculator();return;
+        case "tan":calcInsert(calcHyp?"tanh⁻¹(":"tan⁻¹(");showCalculator();return;
+        case "rcl":calcMem=calcAns;toast("STO: memory-তে রাখা হলো "+fmtCalc(calcMem));showCalculator();return;
+        case "eng":calcConvert();showCalculator();return;
+        case "lparen":calcLimit();showCalculator();return;
+        case "sd":calcFrac=!calcFrac;if(calcJustEq)calcResult="= "+fmtCalc(calcAns);showCalculator();return;
+        case "mplus":calcMem-=calcAns;toast("M− : memory এখন "+fmtCalc(calcMem));showCalculator();return;
+        case "7":calcMatrix();showCalculator();return;
+        case "8":calcVector();showCalculator();return;
+        case "9":calcFuncTable();showCalculator();return;
+        case "del":calcInsert("nPr(");showCalculator();return;
+        case "ac":calcInsert("nCr(");showCalculator();return;
+        case "4":calcStat();showCalculator();return;
+        case "5":calcComplex();showCalculator();return;
+        case "6":calcDistr();showCalculator();return;
+        case "mul":calcPolar();showCalculator();return;
+        case "div":calcRec();showCalculator();return;
+        case "1":case "0":calcCopyResult();showCalculator();return;
+        case "2":case "dot":calcInsert(trimNum(new Random().nextDouble()));showCalculator();return;
+        case "3":case "exp":calcInsert("π");showCalculator();return;
+      }
+    }
+    switch(id){
+      case "mode":calcAngle=(calcAngle+1)%3;toast("কোণ: "+(calcAngle==0?"DEG":calcAngle==1?"RAD":"GRAD"));showCalculator();break;
+      case "second":calcShift=true;showCalculator();break;
+      case "calc":calcCalcX();break;
+      case "integral":calcIntegral();break;
+      case "inv":calcInsert("^(-1)");break;
+      case "logbase":calcInsert("logb(");toast("logb(ভিত্তি, সংখ্যা) — যেমন logb(2,8) = 3");break;
+      case "frac":calcInsert("(/)");calcCursor-=2;calcRefresh();break;
+      case "sqrt":calcInsert("sqrt(");break;
+      case "x2":calcInsert("^2");break;
+      case "xy":calcInsert("^(");break;
+      case "log":calcInsert("log(");break;
+      case "ln":calcInsert("ln(");break;
+      case "neg":calcInsert("(-");break;
+      case "dms":calcDms();break;
+      case "hyp":calcHyp=!calcHyp;showCalculator();break;
+      case "sin":calcInsert(calcHyp?"sinh(":"sin(");break;
+      case "cos":calcInsert(calcHyp?"cosh(":"cos(");break;
+      case "tan":calcInsert(calcHyp?"tanh(":"tan(");break;
+      case "rcl":calcInsert(trimNum(calcMem));toast("RCL: "+fmtCalc(calcMem));break;
+      case "eng":calcEng=!calcEng;if(calcJustEq)calcResult="= "+fmtCalc(calcAns);showCalculator();break;
+      case "lparen":calcInsert("(");break;
+      case "rparen":calcInsert(")");break;
+      case "sd":calcFrac=!calcFrac;if(calcJustEq)calcResult="= "+fmtCalc(calcAns);showCalculator();break;
+      case "mplus":calcMem+=calcAns;toast("M+ : memory এখন "+fmtCalc(calcMem));calcRefresh();break;
+      case "del":calcDelete();break;
+      case "ac":calcExpr="";calcCursor=0;calcResult="";calcJustEq=false;calcRefresh();break;
+      case "mul":calcInsert("×");break;
+      case "div":calcInsert("÷");break;
+      case "add":calcInsert("+");break;
+      case "sub":calcInsert("−");break;
+      case "dot":calcInsert(".");break;
+      case "exp":calcInsert("×10^(");break;
+      case "ans":calcInsert("Ans");break;
+      case "eq":calcEquals();break;
+      default:calcInsert(id);break; // digits
+    }
+    if(sh||al)showCalculator();
+  }
+  void calcCalcX(){
+    calcInput("CALC — X-এর মান দিয়ে হিসাব",
+      new String[]{"রাশি f(X)","X-এর মান"},
+      new String[]{calcExpr.isEmpty()?"X^2+2X+1":calcExpr,"3"},v->{
+        try{double x=evalExpr(v[1]);calcVars.put("x",x);
+          calcShowResult(v[0]+"  (X="+fmtCalc(x)+")",evalExpr(autoClose(v[0])));}
+        catch(Exception e){toast("হিসাব হয়নি — রাশিটা দেখো");}});}
+  void calcSolve(){
+    calcInput("SOLVE — f(X)=0 এর মূল",
+      new String[]{"সমীকরণ f(X)  ( =0 ধরে)","খোঁজার শুরু","খোঁজার শেষ"},
+      new String[]{calcExpr.isEmpty()?"X^2-2":calcExpr,"-10","10"},v->{
+        try{double a=calcNum(v[1],-10),b=calcNum(v[2],10);
+          double fa=calcAt(v[0],a),prevX=a,prevF=fa;Double root=null;
+          for(int i=1;i<=400&&root==null;i++){
+            double x=a+(b-a)*i/400.0;double fx;
+            try{fx=calcAt(v[0],x);}catch(Exception e){prevX=x;prevF=Double.NaN;continue;}
+            if(fx==0)root=x;
+            else if(!Double.isNaN(prevF)&&Math.signum(fx)!=Math.signum(prevF)){
+              double lo=prevX,hi=x,flo=prevF;
+              for(int k=0;k<80;k++){double mid=(lo+hi)/2,fm=calcAt(v[0],mid);
+                if(Math.signum(fm)==Math.signum(flo)){lo=mid;flo=fm;}else hi=mid;}
+              root=(lo+hi)/2;}
+            prevX=x;prevF=fx;}
+          if(root==null)calcInfo("SOLVE","এই সীমায় মূল পাওয়া যায়নি — সীমা বদলে আবার চেষ্টা করো।");
+          else{calcVars.put("x",root);calcShowResult("SOLVE "+v[0]+"=0 → X",root);}}
+        catch(Exception e){toast("সমীকরণটা ঠিকমতো লেখা হয়নি");}});}
+  void calcIntegral(){
+    calcInput("∫dx — নির্দিষ্ট যোগজ",
+      new String[]{"f(X)","নিচের সীমা a","উপরের সীমা b"},
+      new String[]{calcExpr.isEmpty()?"X^2":calcExpr,"0","1"},v->{
+        try{double a=evalExpr(v[1]),b=evalExpr(v[2]);int n=400;double h=(b-a)/n,sum=0;
+          for(int i=0;i<=n;i++){double x=a+i*h;double w=(i==0||i==n)?1:(i%2==1?4:2);
+            sum+=w*calcAt(v[0],x);}
+          calcShowResult("∫ "+v[0]+" dx ("+v[1]+"→"+v[2]+")",sum*h/3);}
+        catch(Exception e){toast("যোগজ হয়নি — f(X) আর সীমা দেখো");}});}
+  void calcDeriv(){
+    calcInput("d/dx — অন্তরজ",
+      new String[]{"f(X)","কোন X-এ"},
+      new String[]{calcExpr.isEmpty()?"X^3":""+calcExpr,"2"},v->{
+        try{double x=evalExpr(v[1]),h=1e-6;
+          calcShowResult("d/dx ("+v[0]+") X="+fmtCalc(x),
+            (calcAt(v[0],x+h)-calcAt(v[0],x-h))/(2*h));}
+        catch(Exception e){toast("অন্তরজ হয়নি");}});}
+  void calcSumProd(boolean sum){
+    calcInput(sum?"Σ — যোগফল":"Π — গুণফল",
+      new String[]{"f(X)","X শুরু","X শেষ"},
+      new String[]{"X^2","1","10"},v->{
+        try{long a=Math.round(evalExpr(v[1])),b=Math.round(evalExpr(v[2]));
+          if(b-a>100000){toast("সীমা অনেক বড়");return;}
+          double r=sum?0:1;
+          for(long x=a;x<=b;x++){double fx=calcAt(v[0],x);r=sum?r+fx:r*fx;}
+          calcShowResult((sum?"Σ ":"Π ")+v[0]+" (X="+a+".."+b+")",r);}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcCompare(){
+    calcInput("><= — তুলনা",
+      new String[]{"বাম পাশ","ডান পাশ"},new String[]{"2^10","1000"},v->{
+        try{double a=evalExpr(v[0]),b=evalExpr(v[1]);
+          calcInfo("তুলনা",v[0]+" = "+fmtCalc(a)+"\n"+v[1]+" = "+fmtCalc(b)+"\n\n"
+            +(a>b?"বাম পাশ বড় (>)":a<b?"ডান পাশ বড় (<)":"দুই পাশ সমান (=)"));}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcMixed(){
+    calcInput("মিশ্র ভগ্নাংশ ⇄ অপ্রকৃত ভগ্নাংশ",
+      new String[]{"পূর্ণ অংশ","লব","হর"},new String[]{"1","1","2"},v->{
+        try{double w=evalExpr(v[0]),n=evalExpr(v[1]),d=evalExpr(v[2]);
+          calcShowResult(w+" "+n+"/"+d,w+n/d);}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcAngleOf(){
+    calcInput("∠ — ভেক্টরের কোণ",
+      new String[]{"x উপাংশ","y উপাংশ"},new String[]{"1","1"},v->{
+        try{double x=evalExpr(v[0]),y=evalExpr(v[1]);
+          double ang=Math.toDegrees(Math.atan2(y,x));
+          calcInfo("∠ কোণ","মান r = "+fmtCalc(Math.hypot(x,y))
+            +"\nকোণ θ = "+fmtCalc(ang)+"°  ("+fmtCalc(Math.toRadians(ang))+" rad)");}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcDms(){
+    calcInput("° ′ ″ — ডিগ্রি-মিনিট-সেকেন্ড",
+      new String[]{"দশমিক ডিগ্রি"},new String[]{calcJustEq?trimNum(calcAns):"30.5"},v->{
+        try{double a=evalExpr(v[0]);double sgn=a<0?-1:1;a=Math.abs(a);
+          long d=(long)a;double rem=(a-d)*60;long m=(long)rem;double s=(rem-m)*60;
+          calcInfo("° ′ ″",(sgn<0?"-":"")+d+"° "+m+"′ "+trimNum(s)+"″"
+            +"\nরেডিয়ানে: "+fmtCalc(Math.toRadians(sgn*a))+" rad");}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcLimit(){
+    calcInput("Limit — সীমা",
+      new String[]{"f(X)","X → কোন মানে"},new String[]{"sin(X)/X","0"},v->{
+        try{double a=evalExpr(v[1]);
+          double l=calcAt(v[0],a-1e-7),r=calcAt(v[0],a+1e-7);
+          calcInfo("Limit","বাম দিক থেকে ≈ "+fmtCalc(l)+"\nডান দিক থেকে ≈ "+fmtCalc(r)
+            +"\n\n"+(Math.abs(l-r)<1e-4?"সীমা ≈ "+fmtCalc((l+r)/2):"দুই দিক মিলছে না — সীমা নাও থাকতে পারে"));}
+        catch(Exception e){toast("সীমা বের হয়নি");}});}
+  void calcConstants(){
+    String[][] cs={{"π (পাই)","3.141592653589793"},{"e (অয়লার)","2.718281828459045"},
+      {"c — আলোর বেগ (m/s)","299792458"},{"g — অভিকর্ষ (m/s²)","9.80665"},
+      {"h — প্ল্যাঙ্ক ধ্রুবক (J·s)","6.62607015e-34"},{"k — বোল্টজম্যান (J/K)","1.380649e-23"},
+      {"R — গ্যাস ধ্রুবক (J/mol·K)","8.314462618"},{"Nᴀ — অ্যাভোগাড্রো","6.02214076e23"},
+      {"√2","1.4142135623730951"},{"φ — সোনালি অনুপাত","1.618033988749895"}};
+    String[] names=new String[cs.length];for(int i=0;i<cs.length;i++)names[i]=cs[i][0]+"  =  "+cs[i][1];
+    new AlertDialog.Builder(this).setTitle("CONST — ধ্রুবক বসাও").setItems(names,(d,w)->{
+      calcInsert("("+cs[w][1]+")");}).show();}
+  void calcSi(){
+    String[][] si={{"kilo (k) ×10³","×10^(3)"},{"mega (M) ×10⁶","×10^(6)"},{"giga (G) ×10⁹","×10^(9)"},
+      {"milli (m) ×10⁻³","×10^(-3)"},{"micro (µ) ×10⁻⁶","×10^(-6)"},{"nano (n) ×10⁻⁹","×10^(-9)"},
+      {"centi (c) ×10⁻²","×10^(-2)"},{"centi-এর উল্টো ÷100","÷100"}};
+    String[] names=new String[si.length];for(int i=0;i<si.length;i++)names[i]=si[i][0];
+    new AlertDialog.Builder(this).setTitle("SI উপসর্গ বসাও").setItems(names,(d,w)->calcInsert(si[w][1])).show();}
+  void calcConvert(){
+    calcInput("CONV — একক রূপান্তর",
+      new String[]{"মান","কোন একক থেকে (km/m/cm/mm/inch/ft, kg/g, L/ml, C/F, deg/rad)"},
+      new String[]{"1","km"},v->{
+        try{double x=evalExpr(v[0]);String u=v[1].toLowerCase(Locale.ROOT).trim();
+          String out;
+          switch(u){
+            case "km":out=fmtCalc(x*1000)+" m";break;
+            case "m":out=fmtCalc(x/1000)+" km = "+fmtCalc(x*100)+" cm";break;
+            case "cm":out=fmtCalc(x/100)+" m = "+fmtCalc(x/2.54)+" inch";break;
+            case "mm":out=fmtCalc(x/10)+" cm";break;
+            case "inch":out=fmtCalc(x*2.54)+" cm";break;
+            case "ft":out=fmtCalc(x*0.3048)+" m";break;
+            case "kg":out=fmtCalc(x*1000)+" g";break;
+            case "g":out=fmtCalc(x/1000)+" kg";break;
+            case "l":out=fmtCalc(x*1000)+" ml";break;
+            case "ml":out=fmtCalc(x/1000)+" L";break;
+            case "c":out=fmtCalc(x*9/5+32)+" °F = "+fmtCalc(x+273.15)+" K";break;
+            case "f":out=fmtCalc((x-32)*5/9)+" °C";break;
+            case "deg":out=fmtCalc(Math.toRadians(x))+" rad";break;
+            case "rad":out=fmtCalc(Math.toDegrees(x))+"°";break;
+            default:out="এই একক চিনি না — km/m/cm/mm/inch/ft, kg/g, L/ml, C/F, deg/rad দাও";}
+          calcInfo("CONV",v[0]+" "+u+" = "+out);}
+        catch(Exception e){toast("রূপান্তর হয়নি");}});}
+  void calcMatrix(){
+    calcInput("MATRIX — 2×2 ম্যাট্রিক্স [[a,b],[c,d]]",
+      new String[]{"a","b","c","d"},new String[]{"1","2","3","4"},v->{
+        try{double a=evalExpr(v[0]),b=evalExpr(v[1]),c=evalExpr(v[2]),d=evalExpr(v[3]);
+          double det=a*d-b*c;
+          String inv=det==0?"বিপরীত ম্যাট্রিক্স নেই (det = 0)"
+            :"বিপরীত = [["+fmtCalc(d/det)+", "+fmtCalc(-b/det)+"], ["+fmtCalc(-c/det)+", "+fmtCalc(a/det)+"]]";
+          calcInfo("MATRIX","det = "+fmtCalc(det)+"\nট্রেস = "+fmtCalc(a+d)+"\n"+inv);}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcVector(){
+    calcInput("VECTOR — দুই ভেক্টর",
+      new String[]{"A = (x, y) — x","A-এর y","B-এর x","B-এর y"},
+      new String[]{"3","4","1","2"},v->{
+        try{double ax=evalExpr(v[0]),ay=evalExpr(v[1]),bx=evalExpr(v[2]),by=evalExpr(v[3]);
+          double dot=ax*bx+ay*by,ma=Math.hypot(ax,ay),mb=Math.hypot(bx,by);
+          double ang=Math.toDegrees(Math.acos(Math.max(-1,Math.min(1,dot/(ma*mb)))));
+          calcInfo("VECTOR","|A| = "+fmtCalc(ma)+"   |B| = "+fmtCalc(mb)
+            +"\nডট গুণ A·B = "+fmtCalc(dot)+"\nক্রস (z) = "+fmtCalc(ax*by-ay*bx)
+            +"\nমাঝের কোণ = "+fmtCalc(ang)+"°");}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcFuncTable(){
+    calcInput("FUNC — f(X)-এর মানের তালিকা",
+      new String[]{"f(X)","X শুরু","X শেষ","ধাপ"},
+      new String[]{"X^2","0","5","1"},v->{
+        try{double a=evalExpr(v[1]),b=evalExpr(v[2]),st=evalExpr(v[3]);
+          if(st<=0||(b-a)/st>50){toast("ধাপ/সীমা ঠিক করো (সর্বোচ্চ ৫০ সারি)");return;}
+          StringBuilder sb=new StringBuilder();
+          for(double x=a;x<=b+1e-9;x+=st)
+            sb.append("X=").append(fmtCalc(x)).append("  →  ").append(fmtCalc(calcAt(v[0],x))).append("\n");
+          calcInfo("FUNC: "+v[0],sb.toString().trim());}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcStat(){
+    calcInput("STAT — পরিসংখ্যান",
+      new String[]{"সংখ্যাগুলো (কমা দিয়ে)"},new String[]{"5, 8, 8, 10, 12"},v->{
+        try{String[] ps=v[0].split(",");double[] xs=new double[ps.length];double sum=0;
+          for(int i=0;i<ps.length;i++){xs[i]=evalExpr(ps[i].trim());sum+=xs[i];}
+          double mean=sum/xs.length,var=0;for(double x:xs)var+=(x-mean)*(x-mean);
+          double[] sorted=xs.clone();java.util.Arrays.sort(sorted);
+          double med=xs.length%2==1?sorted[xs.length/2]
+            :(sorted[xs.length/2-1]+sorted[xs.length/2])/2;
+          calcInfo("STAT","n = "+xs.length+"\nগড় = "+fmtCalc(mean)+"\nমধ্যক = "+fmtCalc(med)
+            +"\nপরিসর = "+fmtCalc(sorted[0])+" … "+fmtCalc(sorted[xs.length-1])
+            +"\nভেদাঙ্ক = "+fmtCalc(var/xs.length)+"\nমানক বিচ্যুতি = "+fmtCalc(Math.sqrt(var/xs.length)));}
+        catch(Exception e){toast("সংখ্যাগুলো ঠিকমতো লেখো");}});}
+  void calcComplex(){
+    calcInput("CMPLX — জটিল সংখ্যা (a+bi) ও (c+di)",
+      new String[]{"a","b","c","d"},new String[]{"3","4","1","-2"},v->{
+        try{double a=evalExpr(v[0]),b=evalExpr(v[1]),c=evalExpr(v[2]),d=evalExpr(v[3]);
+          double den=c*c+d*d;
+          calcInfo("CMPLX","যোগ = "+fmtCalc(a+c)+" + "+fmtCalc(b+d)+"i"
+            +"\nগুণ = "+fmtCalc(a*c-b*d)+" + "+fmtCalc(a*d+b*c)+"i"
+            +(den==0?"":"\nভাগ = "+fmtCalc((a*c+b*d)/den)+" + "+fmtCalc((b*c-a*d)/den)+"i")
+            +"\n|a+bi| = "+fmtCalc(Math.hypot(a,b))
+            +"   কোণ = "+fmtCalc(Math.toDegrees(Math.atan2(b,a)))+"°");}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcDistr(){
+    calcInput("DISTR — স্বাভাবিক বণ্টন N(μ, σ)",
+      new String[]{"গড় μ","মানক বিচ্যুতি σ","X-এর মান"},new String[]{"0","1","1"},v->{
+        try{double mu=evalExpr(v[0]),sd=evalExpr(v[1]),x=evalExpr(v[2]);
+          double z=(x-mu)/sd;
+          double pdf=Math.exp(-z*z/2)/(sd*Math.sqrt(2*Math.PI));
+          // Abramowitz-Stegun erf approximation
+          double t=1/(1+0.3275911*Math.abs(z)/Math.sqrt(2));
+          double erf=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t
+            *Math.exp(-z*z/2);
+          double cdf=0.5*(1+(z<0?-erf:erf));
+          calcInfo("DISTR","z = "+fmtCalc(z)+"\nঘনত্ব f(X) = "+fmtCalc(pdf)
+            +"\nP(X ≤ "+fmtCalc(x)+") ≈ "+fmtCalc(cdf));}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcPolar(){
+    calcInput("Pol — কার্তেসীয় → পোলার",
+      new String[]{"x","y"},new String[]{"3","4"},v->{
+        try{double x=evalExpr(v[0]),y=evalExpr(v[1]);
+          calcInfo("Pol","r = "+fmtCalc(Math.hypot(x,y))
+            +"\nθ = "+fmtCalc(Math.toDegrees(Math.atan2(y,x)))+"°");}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+  void calcRec(){
+    calcInput("Rec — পোলার → কার্তেসীয়",
+      new String[]{"r","θ (ডিগ্রি)"},new String[]{"5","53.13"},v->{
+        try{double r=evalExpr(v[0]),th=Math.toRadians(evalExpr(v[1]));
+          calcInfo("Rec","x = "+fmtCalc(r*Math.cos(th))+"\ny = "+fmtCalc(r*Math.sin(th)));}
+        catch(Exception e){toast("হিসাব হয়নি");}});}
+
+
+  // ---------- v8.5.0: AI study assistant (user's own Gemini API key) ----------
+  JSONObject aiNote=null; boolean aiBusy=false;
+  java.util.List<String[]> aiChat=new ArrayList<>(); // {role user/model, text}
+  LinearLayout aiChatBox; EditText aiInput; Button aiSendBtn; TextView aiStatus;
+  String aiKey(){return prefs().getString("geminiKey","").trim();}
+  String aiModel(){String m=prefs().getString("geminiModel","gemini-2.5-flash").trim();
+    return m.isEmpty()?"gemini-2.5-flash":m;}
+  void showAiAssistant(){showAiAssistant(null,"");}
+  void showAiAssistant(JSONObject note,String preset){
+    aiNote=note;
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());sv.setVerticalScrollBarEnabled(false);
+    LinearLayout root=col();pad(root,20,24,20,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",24,NAVY,true);back.setGravity(Gravity.CENTER);
+    back.setBackground(cardBg(cardC(),22));back.setContentDescription("ফিরে যাও");
+    hr.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));
+    back.setOnClickListener(v->{if(aiNote!=null)showDetail(aiNote);else{tab=3;showHome();}});
+    TextView t=tv("🤖 AI পড়ার সহকারী",23,NAVY,true);t.setPadding(dp(14),0,0,0);hr.addView(t);
+    root.addView(tv("বাংলায় বুঝিয়ে দেবে, নোটের সারাংশ বানাবে, কুইজ নেবে — তোমার নিজের Gemini API key দিয়ে।",
+      13.5f,MUT,false),lp(-1,-2,12));
+    // key card
+    LinearLayout kc=col();kc.setBackground(cardBg(cardC(),20));pad(kc,18,16,18,16);kc.setElevation(dp(1));
+    root.addView(kc,lp(-1,-2,16));
+    kc.addView(tv("🔑 তোমার Gemini API key",16,NAVY,true));
+    aiStatus=tv("",13,MUT,false);kc.addView(aiStatus,lp(-1,-2,4));aiKeyStatus();
+    EditText keyIn=new EditText(this);
+    keyIn.setHint(aiKey().isEmpty()?"এখানে নিজের API key বসাও":"নতুন key বসালে আগেরটা বদলে যাবে");
+    keyIn.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+    keyIn.setBackground(cardBg(cardC(),14));keyIn.setTextColor(inkC());keyIn.setHintTextColor(mutC());
+    keyIn.setTextSize(14);keyIn.setSingleLine(true);pad(keyIn,14,12,14,12);
+    kc.addView(keyIn,lp(-1,-2,12));
+    LinearLayout krow=row();kc.addView(krow,lp(-1,-2,10));
+    Button saveK=btn("💾 Key সেভ করো",PURPLE,Color.WHITE);saveK.setTextSize(13.5f);
+    krow.addView(saveK,new LinearLayout.LayoutParams(0,-2,1.2f));
+    saveK.setOnClickListener(v->{String k=keyIn.getText().toString().trim();
+      if(k.length()<10){toast("Key-টা ঠিকমতো বসাও — অনেক লম্বা একটা লেখা হবে");return;}
+      prefs().edit().putString("geminiKey",k).apply();keyIn.setText("");aiKeyStatus();
+      toast("Key সেভ হয়েছে ✓ এখন প্রশ্ন করতে পারো");});
+    View kg=new View(this);krow.addView(kg,new LinearLayout.LayoutParams(dp(8),1));
+    Button testK=btn("✅ যাচাই",Color.WHITE,PURPLE);testK.setTextSize(13.5f);
+    krow.addView(testK,new LinearLayout.LayoutParams(0,-2,1f));
+    testK.setOnClickListener(v->{String k=keyIn.getText().toString().trim();
+      if(k.length()>=10)prefs().edit().putString("geminiKey",k).apply();
+      keyIn.setText("");aiKeyStatus();aiAsk("শুধু এই কথাটা বলো: ঠিক আছে, আমি তৈরি।",true);});
+    LinearLayout krow2=row();kc.addView(krow2,lp(-1,-2,8));
+    Button getK=btn("🌐 ফ্রি key কোথায় পাব",Color.WHITE,0xFF2563EB);getK.setTextSize(13);
+    krow2.addView(getK,new LinearLayout.LayoutParams(0,-2,1.4f));
+    getK.setOnClickListener(v->{
+      try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://aistudio.google.com/apikey")));}
+      catch(Exception e){toast("Browser খোলা গেল না — aistudio.google.com/apikey-তে যাও");}});
+    View kg2=new View(this);krow2.addView(kg2,new LinearLayout.LayoutParams(dp(8),1));
+    Button delK=btn("🗑️ Key মুছো",Color.WHITE,0xFFDC2626);delK.setTextSize(13);
+    krow2.addView(delK,new LinearLayout.LayoutParams(0,-2,1f));
+    delK.setOnClickListener(v->{prefs().edit().remove("geminiKey").apply();aiKeyStatus();
+      toast("Key মুছে গেছে");});
+    EditText modelIn=new EditText(this);modelIn.setText(aiModel());
+    modelIn.setHint("Model (যেমন gemini-2.5-flash)");
+    modelIn.setBackground(cardBg(cardC(),14));modelIn.setTextColor(inkC());modelIn.setHintTextColor(mutC());
+    modelIn.setTextSize(13.5f);modelIn.setSingleLine(true);pad(modelIn,14,10,14,10);
+    kc.addView(modelIn,lp(-1,-2,10));
+    modelIn.setOnFocusChangeListener((v,has)->{if(!has){
+      prefs().edit().putString("geminiModel",modelIn.getText().toString().trim()).apply();}});
+    kc.addView(tv("সৎ কথা: key অ্যাপের ভেতরে বসানো নেই — তুমি নিজে বসাবে, শুধু তোমার ফোনেই থাকবে, "
+      +"আর প্রশ্নের সময় সরাসরি Google-এর কাছে যাবে। key কারো সঙ্গে share কোরো না। "
+      +"AI ব্যবহার করলে তোমার প্রশ্ন/নোটের লেখা (ছবির নোট হলে ছবিটা) Google-এর কাছে পাঠানো হয়। "
+      +"AI ভুলও করতে পারে — বইয়ের সঙ্গে মিলিয়ে নিও।",12,MUT,false),lp(-1,-2,12));
+    // note context
+    LinearLayout nc=row();nc.setBackground(cardBg(cardC(),18));pad(nc,16,14,16,14);nc.setElevation(dp(1));
+    root.addView(nc,lp(-1,-2,16));
+    LinearLayout nt=col();nc.addView(nt,new LinearLayout.LayoutParams(0,-2,1));
+    nt.addView(tv(aiNote==null?"📝 কোনো নোট বাছা নেই":"📝 নোট: "+aiNote.optString("title"),15,NAVY,true));
+    nt.addView(tv(aiNote==null?"নোট বাছলে ব্যাখ্যা/সারাংশ/কুইজ সেই নোট থেকেই হবে"
+      :aiNote.optString("subject")+" › "+aiNote.optString("topic"),12.5f,MUT,false),lp(-1,-2,2));
+    Button pick=btn(aiNote==null?"নোট বাছো":"বদলাও",Color.WHITE,PURPLE);pick.setTextSize(13);
+    nc.addView(pick);pick.setOnClickListener(v->aiPickNote());
+    // quick actions
+    root.addView(tv("এক চাপে",15,NAVY,true),lp(-1,-2,18));
+    String[][] acts={{"💡 ব্যাখ্যা করো","explain"},{"📄 সারাংশ","summary"},{"❓ কুইজ নাও","quiz"},
+      {"🧒 সহজ করে বলো","simple"},{"✍️ উদাহরণ দাও","example"},{"🎯 পরীক্ষার টিপস","exam"}};
+    for(int i=0;i<acts.length;i+=3){
+      LinearLayout ar=row();root.addView(ar,lp(-1,-2,8));
+      for(int j=i;j<Math.min(i+3,acts.length);j++){
+        final String act=acts[j][1];
+        Button b=btn(acts[j][0],Color.WHITE,PURPLE);b.setTextSize(12.5f);
+        ar.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));
+        if(j<Math.min(i+3,acts.length)-1){View g=new View(this);
+          ar.addView(g,new LinearLayout.LayoutParams(dp(8),1));}
+        b.setOnClickListener(v->aiAction(act));}}
+    // chat
+    aiChatBox=col();root.addView(aiChatBox,lp(-1,-2,16));
+    aiRenderChat();
+    aiInput=new EditText(this);aiInput.setHint("বাংলায় প্রশ্ন লিখো… যেমন: ভেক্টরের ডট গুণ বুঝিয়ে দাও");
+    aiInput.setBackground(cardBg(cardC(),16));aiInput.setTextColor(inkC());aiInput.setHintTextColor(mutC());
+    aiInput.setTextSize(15);pad(aiInput,16,13,16,13);aiInput.setMinLines(2);aiInput.setGravity(Gravity.TOP);
+    root.addView(aiInput,lp(-1,-2,14));
+    aiSendBtn=btn("🤖 AI-কে জিজ্ঞেস করো",PURPLE,Color.WHITE);
+    root.addView(aiSendBtn,lp(-1,dp(54),10));
+    aiSendBtn.setOnClickListener(v->{String q=aiInput.getText().toString().trim();
+      if(q.isEmpty()){toast("আগে প্রশ্ন লিখো");return;}
+      aiInput.setText("");aiAsk(q,false);});
+    LinearLayout brow=row();root.addView(brow,lp(-1,-2,8));
+    Button saveAns=btn("💾 শেষ উত্তর নোটে সেভ",Color.WHITE,0xFF059669);saveAns.setTextSize(12.5f);
+    brow.addView(saveAns,new LinearLayout.LayoutParams(0,-2,1.3f));
+    saveAns.setOnClickListener(v->aiSaveAnswer());
+    View bg2=new View(this);brow.addView(bg2,new LinearLayout.LayoutParams(dp(8),1));
+    Button clearC=btn("🧹 কথা মুছো",Color.WHITE,NAVY);clearC.setTextSize(12.5f);
+    brow.addView(clearC,new LinearLayout.LayoutParams(0,-2,1f));
+    clearC.setOnClickListener(v->{aiChat.clear();aiRenderChat();toast("কথা মুছে গেছে");});
+    root.addView(tv("Internet লাগবে। উত্তর আসতে কয়েক সেকেন্ড লাগতে পারে।",12,MUT,false),lp(-1,-2,12));
+    setContentView(sv);
+    if(preset!=null&&!preset.isEmpty()){
+      if(aiKey().isEmpty())toast("আগে নিজের Gemini API key বসাও, তারপর আবার চাপ দাও");
+      else aiAction(preset);}
+  }
+  void aiKeyStatus(){
+    if(aiStatus==null)return;
+    String k=aiKey();
+    aiStatus.setText(k.isEmpty()?"এখনো key বসানো হয়নি — নিচে বসাও, ফ্রি key Google AI Studio থেকে পাওয়া যায়।"
+      :"Key বসানো আছে ✓ (••••"+k.substring(Math.max(0,k.length()-4))+")  •  Model: "+aiModel());
+  }
+  void aiPickNote(){
+    java.util.List<JSONObject> ns=list();
+    if(ns.isEmpty()){toast("আগে একটা নোট বানাও");return;}
+    String[] names=new String[ns.size()+1];names[0]="— কোনো নোট নয় —";
+    for(int i=0;i<ns.size();i++)names[i+1]=ns.get(i).optString("title")
+      +"  ("+ns.get(i).optString("subject")+")";
+    new AlertDialog.Builder(this).setTitle("কোন নোট নিয়ে কাজ করবে?")
+      .setItems(names,(d,w)->{aiNote=w==0?null:ns.get(w-1);showAiAssistant(aiNote,"");}).show();}
+  String aiNoteText(){
+    if(aiNote==null)return "";
+    StringBuilder sb=new StringBuilder();
+    sb.append("বই: ").append(aiNote.optString("book"))
+      .append("\nবিষয়: ").append(aiNote.optString("subject"))
+      .append("\nটপিক: ").append(aiNote.optString("topic"))
+      .append("\nশিরোনাম: ").append(aiNote.optString("title")).append("\n\n");
+    String body=aiNote.optString("body"),ocr=aiNote.optString("ocrText");
+    if(!body.isEmpty())sb.append(body).append("\n");
+    if(!ocr.isEmpty())sb.append("\nছবি থেকে নেওয়া লেখা:\n").append(ocr);
+    String s=sb.toString();
+    return s.length()>12000?s.substring(0,12000):s;
+  }
+  void aiAction(String act){
+    String note=aiNoteText();
+    String base=note.isEmpty()?"":"আমার নোটটা হলো:\n"+note+"\n\n";
+    String q;
+    switch(act){
+      case "explain":q=base+(note.isEmpty()
+        ?"আমাকে একটা টপিক বুঝিয়ে দাও — আগে জিজ্ঞেস করো কোন টপিক, নাকি আমি নিচে লিখব। সহজ বাংলায় ধাপে ধাপে বুঝিও।"
+        :"এই নোটটা সহজ বাংলায় ধাপে ধাপে বুঝিয়ে দাও। কঠিন শব্দের মানে বলো, মূল সূত্র/ধারণা আলাদা করে দেখাও, শেষে ৩ লাইনে মনে রাখার কৌশল দাও।");break;
+      case "summary":q=base+(note.isEmpty()
+        ?"আমি যে টপিক বলব তার ছোট সারাংশ বানিয়ে দেবে — আগে টপিকটা জিজ্ঞেস করো।"
+        :"এই নোটের ছোট সারাংশ বানাও: মূল পয়েন্ট bullet-এ, দরকারি সূত্র/সংজ্ঞা, আর পরীক্ষায় আসতে পারে এমন জায়গা চিহ্নিত করো।");break;
+      case "quiz":q=base+(note.isEmpty()
+        ?"আমাকে কুইজ নাও — আগে কোন বিষয়/টপিক জিজ্ঞেস করো, তারপর একটা করে MCQ দাও, আমি উত্তর দিলে যাচাই করে পরেরটা দাও।"
+        :"এই নোট থেকে আমাকে কুইজ নাও: একটা করে MCQ দাও (৪টা option), আমি উত্তর দিলে ঠিক/ভুল বলে ব্যাখ্যা দিয়ে পরের প্রশ্ন দাও। মোট ৫টা প্রশ্ন, শেষে score বলো। প্রথম প্রশ্নটা এখনই দাও।");break;
+      case "simple":q=base+"এটা একদম সহজ ভাষায়, ছোট বাচ্চাকে বোঝানোর মতো করে, দৈনন্দিন জীবনের উদাহরণ দিয়ে বুঝিয়ে দাও।";break;
+      case "example":q=base+"এই টপিকের ৩টা অনুশীলনী উদাহরণ ধাপে ধাপে সমাধানসহ দাও — সহজ থেকে কঠিন।";break;
+      default:q=base+"পরীক্ষার জন্য এই টপিক থেকে কী কী আসতে পারে, কীভাবে উত্তর সাজালে নম্বর পাব, আর সাধারণ ভুলগুলো কী — বাংলায় টিপস দাও।";break;
+    }
+    aiAsk(q,false);
+  }
+  void aiRenderChat(){
+    if(aiChatBox==null)return;
+    aiChatBox.removeAllViews();
+    if(aiChat.isEmpty()){
+      aiChatBox.addView(tv("👋 প্রশ্ন করো, বা উপরের বোতামে নোটের ব্যাখ্যা/সারাংশ/কুইজ নাও।",
+        13.5f,MUT,false),lp(-1,-2,4));return;}
+    for(String[] m:aiChat){
+      boolean me=m[0].equals("user");
+      LinearLayout bubble=col();
+      bubble.setBackground(me?grad(PURPLE,BLUE,18):cardBg(cardC(),18));
+      pad(bubble,16,13,16,13);bubble.setElevation(dp(1));
+      bubble.addView(tv(me?"🧑 তুমি":"🤖 AI সহকারী",12,me?0xFFE0E7FF:PURPLE,true));
+      TextView body=tv(m[1],15,me?Color.WHITE:NAVY,false);
+      bubble.addView(body,lp(-1,-2,5));
+      if(!me){
+        LinearLayout br=row();bubble.addView(br,lp(-1,-2,10));
+        Button cp=btn("📋 কপি",Color.WHITE,NAVY);cp.setTextSize(12);
+        br.addView(cp,new LinearLayout.LayoutParams(0,-2,1));
+        final String txt=m[1];
+        cp.setOnClickListener(v->{android.content.ClipboardManager cm=
+          (android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+          cm.setPrimaryClip(ClipData.newPlainText("ai",txt));toast("উত্তর কপি হয়েছে ✓");});
+        View g=new View(this);br.addView(g,new LinearLayout.LayoutParams(dp(8),1));
+        Button sp=btn("🔊 শুনো",Color.WHITE,0xFF059669);sp.setTextSize(12);
+        br.addView(sp,new LinearLayout.LayoutParams(0,-2,1));
+        sp.setOnClickListener(v->speakText(txt));}
+      LinearLayout.LayoutParams bp=lp(-1,-2,10);
+      if(me)bp.leftMargin=dp(36);else bp.rightMargin=dp(20);
+      aiChatBox.addView(bubble,bp);}
+  }
+  void speakText(String t){
+    try{
+      if(tts==null){tts=new TextToSpeech(this,st->{ttsReady=st==TextToSpeech.SUCCESS;
+        if(ttsReady){try{tts.setLanguage(new Locale("bn","BD"));}catch(Exception e){}
+          tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"ai");}});}
+      else if(ttsReady){try{tts.setLanguage(new Locale("bn","BD"));}catch(Exception e){}
+        tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"ai");}
+      else toast("ভয়েস তৈরি হচ্ছে — একটু পরে আবার চাপ দাও");
+    }catch(Exception e){toast("শোনা গেল না");}
+  }
+  void aiSaveAnswer(){
+    String last=null;
+    for(int i=aiChat.size()-1;i>=0;i--)if(aiChat.get(i)[0].equals("model")){last=aiChat.get(i)[1];break;}
+    if(last==null){toast("আগে AI-এর উত্তর নাও");return;}
+    try{
+      JSONObject o=new JSONObject();
+      o.put("id",UUID.randomUUID().toString());
+      o.put("book",aiNote!=null?aiNote.optString("book"):"AI সহকারী");
+      o.put("subject",aiNote!=null?aiNote.optString("subject"):"AI");
+      o.put("topic",aiNote!=null?aiNote.optString("topic"):"প্রশ্ন-উত্তর");
+      o.put("title","🤖 "+(aiNote!=null?aiNote.optString("title")+" — AI উত্তর":"AI উত্তর"));
+      o.put("body",last);o.put("img","");o.put("ts",System.currentTimeMillis());
+      notes.put(o);save();logActivity("ai");
+      toast("নোটে সেভ হয়েছে ✓");
+      new AlertDialog.Builder(this).setTitle("💾 সেভ হয়েছে")
+        .setMessage("AI-এর উত্তরটা নতুন নোট হিসেবে রাখা হয়েছে।")
+        .setPositiveButton("নোটটা খুলো",(d,w)->showDetail(o))
+        .setNegativeButton("এখানেই থাকো",null).show();
+    }catch(Exception e){toast("সেভ হয়নি");}
+  }
+  void aiAsk(String question,boolean isTest){
+    if(aiBusy){toast("আগের উত্তর আসছে — একটু অপেক্ষা করো");return;}
+    String key=aiKey();
+    if(key.isEmpty()){toast("আগে নিজের Gemini API key বসাও 🔑");return;}
+    aiBusy=true;
+    if(aiSendBtn!=null){aiSendBtn.setEnabled(false);aiSendBtn.setText("⏳ AI ভাবছে…");}
+    if(!isTest){aiChat.add(new String[]{"user",question});aiRenderChat();}
+    final String model=aiModel();
+    final JSONObject note=aiNote;
+    new Thread(()->{
+      String answer=null,error=null;
+      try{
+        JSONObject payload=new JSONObject();
+        JSONObject sys=new JSONObject();
+        sys.put("parts",new JSONArray().put(new JSONObject().put("text",
+          "তুমি বাংলাদেশের একজন ছাত্রের পড়ার সহকারী। ছাত্রের level: "+levelName()
+          +"। সবসময় সহজ, পরিষ্কার বাংলায় উত্তর দাও (দরকারি English term রাখতে পারো)। "
+          +"ধাপে ধাপে বুঝাও, উদাহরণ দাও, পরীক্ষায় কাজে লাগে এমনভাবে সাজাও। "
+          +"নিশ্চিত না হলে বলো নিশ্চিত নও। উত্তর খুব লম্বা কোরো না।")));
+        payload.put("systemInstruction",sys);
+        JSONArray contents=new JSONArray();
+        // recent history for follow-ups / quiz answers
+        int from=Math.max(0,aiChat.size()-10);
+        for(int i=from;i<aiChat.size();i++){
+          String[] m=aiChat.get(i);
+          if(isTest)break;
+          JSONObject c=new JSONObject();c.put("role",m[0]);
+          c.put("parts",new JSONArray().put(new JSONObject().put("text",m[1])));
+          contents.put(c);}
+        if(isTest||contents.length()==0){
+          JSONObject c=new JSONObject();c.put("role","user");
+          JSONArray parts=new JSONArray();
+          parts.put(new JSONObject().put("text",question));
+          // photo note: attach first page image so AI can read the handwriting
+          if(note!=null&&!isTest){
+            java.util.List<String> pgs=pages(note);
+            if(!pgs.isEmpty()){
+              File f=new File(getFilesDir(),pgs.get(0));
+              if(f.exists()){
+                Bitmap b=decodeSampled(f,1024);
+                if(b!=null){
+                  ByteArrayOutputStream bos=new ByteArrayOutputStream();
+                  b.compress(Bitmap.CompressFormat.JPEG,80,bos);
+                  JSONObject inline=new JSONObject();
+                  inline.put("mimeType","image/jpeg");
+                  inline.put("data",Base64.encodeToString(bos.toByteArray(),Base64.NO_WRAP));
+                  parts.put(new JSONObject().put("inlineData",inline));}}}}
+          c.put("parts",parts);contents.put(c);}
+        payload.put("contents",contents);
+        JSONObject gen=new JSONObject();
+        gen.put("temperature",0.7);gen.put("maxOutputTokens",2048);
+        payload.put("generationConfig",gen);
+        URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/"
+          +model+":generateContent");
+        HttpURLConnection con=(HttpURLConnection)url.openConnection();
+        con.setRequestMethod("POST");con.setConnectTimeout(20000);con.setReadTimeout(60000);
+        con.setDoOutput(true);
+        con.setRequestProperty("Content-Type","application/json");
+        con.setRequestProperty("x-goog-api-key",key);
+        OutputStream os=con.getOutputStream();
+        os.write(payload.toString().getBytes("UTF-8"));os.close();
+        int code=con.getResponseCode();
+        InputStream in=code>=200&&code<300?con.getInputStream():con.getErrorStream();
+        String resp=in!=null?readAll(in):"";
+        if(code>=200&&code<300){
+          JSONObject r=new JSONObject(resp);
+          JSONArray cand=r.optJSONArray("candidates");
+          if(cand!=null&&cand.length()>0){
+            JSONArray parts=cand.getJSONObject(0).optJSONObject("content")!=null
+              ?cand.getJSONObject(0).getJSONObject("content").optJSONArray("parts"):null;
+            StringBuilder sb=new StringBuilder();
+            if(parts!=null)for(int i=0;i<parts.length();i++)
+              sb.append(parts.getJSONObject(i).optString("text"));
+            answer=sb.toString().trim();}
+          if(answer==null||answer.isEmpty())
+            error="AI উত্তর দিতে পারেনি (হয়তো প্রশ্নটা আটকে গেছে) — অন্যভাবে লিখে আবার চেষ্টা করো।";
+        }else if(code==400)error="অনুরোধ ঠিক হয়নি (400) — model-এর নামটা দেখো: "+model;
+        else if(code==401||code==403)error="API key কাজ করছে না ("+code+") — key-টা ঠিকমতো বসানো হয়েছে কিনা দেখো, দরকার হলে AI Studio থেকে নতুন key নাও।";
+        else if(code==404)error="এই model পাওয়া যাচ্ছে না (404): "+model+" — model বদলে gemini-2.5-flash দাও।";
+        else if(code==429)error="ফ্রি quota শেষ / বেশি অনুরোধ (429) — কিছুক্ষণ পরে আবার চেষ্টা করো।";
+        else error="Google থেকে উত্তর এলো না ("+code+") — internet দেখে আবার চেষ্টা করো।";
+      }catch(java.net.UnknownHostException e){error="Internet নেই — net চালু করে আবার চেষ্টা করো।";}
+      catch(java.net.SocketTimeoutException e){error="সময় বেশি লাগছে — আবার চেষ্টা করো।";}
+      catch(Exception e){error="কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।";}
+      final String fa=answer,fe=error;
+      runOnUiThread(()->{
+        aiBusy=false;
+        if(aiSendBtn!=null){aiSendBtn.setEnabled(true);aiSendBtn.setText("🤖 AI-কে জিজ্ঞেস করো");}
+        if(isTest){
+          if(fa!=null)toast("✅ Key ঠিক আছে — AI তৈরি!");
+          else new AlertDialog.Builder(this).setTitle("Key যাচাই").setMessage(fe)
+            .setPositiveButton("ঠিক আছে",null).show();
+          return;}
+        aiChat.add(new String[]{"model",fa!=null?fa:"⚠️ "+fe});
+        aiRenderChat();logActivity("ai");
+      });
+    }).start();
+  }
+
 
   TextView rulerOut;
   class RulerView extends View{
@@ -6715,6 +7788,7 @@ public class MainActivity extends Activity {
     return r.toArray(new Object[0][]);
   }
   Object[][] allRevisionModules(){return new Object[][]{
+    {"ai-assistant","🤖 AI পড়ার সহকারী","বাংলায় ব্যাখ্যা, নোটের সারাংশ ও কুইজ — নিজের Gemini API key দিয়ে","পড়ার সরঞ্জাম",0xFF7C3AED,(Runnable)this::showAiAssistant},
     {"calculator","🧮 ক্যালকুলেটর","বৈজ্ঞানিক হিসাব — sin/cos/tan, log, sqrt, pi","শিক্ষা সরঞ্জাম",0xFF4F46E5,(Runnable)this::showCalculator},
     {"ruler","📏 স্কেল / রুলার","পর্দায় cm ও inch স্কেল, দুই চিহ্নের দূরত্ব মাপা","শিক্ষা সরঞ্জাম",0xFF0D9488,(Runnable)this::showRuler},
     {"slide-rule","🎚️ স্লাইড রুল","C/D log স্কেল টেনে গুণ-ভাগ অনুশীলন","শিক্ষা সরঞ্জাম",0xFFB45309,(Runnable)this::showSlideRule},
