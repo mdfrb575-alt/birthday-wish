@@ -492,6 +492,10 @@ public class MainActivity extends Activity {
     body.addView(agB,lp(-1,dp(50),10));agB.setOnClickListener(v->showAgriculture());
     Button hsB=btn("🏠 গার্হস্থ্য বিজ্ঞান — খাদ্য, পুষ্টি, শিশু, গৃহ এক জায়গায়",Color.WHITE,0xFFBE185D);
     body.addView(hsB,lp(-1,dp(50),10));hsB.setOnClickListener(v->showHomeScience());
+    Button stB=btn("📊 পরিসংখ্যান — গড়, বিস্তার, সম্ভাবনা, বিন্যাস এক জায়গায়",Color.WHITE,0xFF1D4ED8);
+    body.addView(stB,lp(-1,dp(50),10));stB.setOnClickListener(v->showStatistics());
+    Button peB=btn("🏃 শারীরিক শিক্ষা ও ক্রীড়া — ব্যায়াম, খেলা, প্রশিক্ষণ, প্রাথমিক চিকিৎসা এক জায়গায়",Color.WHITE,0xFFEA580C);
+    body.addView(peB,lp(-1,dp(50),10));peB.setOnClickListener(v->showPhysicalEd());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2280,7 +2284,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.3.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.5.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2336,6 +2340,8 @@ public class MainActivity extends Activity {
         +"• 🤝 সমাজকর্ম: ব্যক্তি-দল-সমষ্টি পদ্ধতি, দারিদ্র্য-বেকারত্ব-মাদক-বাল্যবিবাহ, শিশু-নারী কল্যাণ, সামাজিক নিরাপত্তা ও ক্ষুদ্রঋণের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🌾 কৃষি শিক্ষা: মাটি ও সার, ধান-গম-ভুট্টাসহ ফসল, সেচ, বালাই ব্যবস্থাপনা, পশু-মাছের খামার ও কৃষি অর্থনীতির quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🏠 গার্হস্থ্য বিজ্ঞান: খাদ্য ও পুষ্টি, শিশু বিকাশ, বস্ত্র-পোশাক, গৃহ ব্যবস্থাপনা ও পারিবারিক স্বাস্থ্যের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 📊 পরিসংখ্যান: কেন্দ্রীয় প্রবণতা, বিস্তার, সম্ভাবনা, দ্বিপদ-পয়সন-পরিমিত বিন্যাস, সহসম্বন্ধ ও নমুনায়নের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🏃 শারীরিক শিক্ষা ও ক্রীড়া: সক্ষমতা, ব্যায়াম ও পুষ্টি, খেলার নিয়ম, প্রশিক্ষণ, আঘাতের প্রাথমিক চিকিৎসা ও ক্রীড়া নৈতিকতার quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -5843,6 +5849,211 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
 
+
+  // ---------- v6.4.0: পরিসংখ্যান quick revision ----------
+  static final String[][] STATISTICS={
+    {"ভিত্তি ও তথ্য", "পরিসংখ্যান কাকে বলে", "তথ্য সংগ্রহ, সাজানো, বিশ্লেষণ ও ব্যাখ্যা করে সিদ্ধান্ত নেওয়ার বিজ্ঞানই পরিসংখ্যান। বর্ণনামূলক পরিসংখ্যান তথ্যের সারসংক্ষেপ দেয়, আর অনুমানমূলক পরিসংখ্যান নমুনা থেকে সমগ্রক সম্পর্কে ধারণা দেয়।"},
+    {"ভিত্তি ও তথ্য", "চলক ও তার ধরন", "যে বৈশিষ্ট্য এক ব্যক্তি/বস্তু থেকে অন্যটিতে বদলায় তাকে চলক বলে। গুণগত চলক (রক্তের গ্রুপ, পছন্দের বিষয়) শ্রেণিতে মাপা হয়; পরিমাণগত চলক সংখ্যায় মাপা হয় — বিচ্ছিন্ন (শিক্ষার্থী সংখ্যা) ও অবিচ্ছিন্ন (উচ্চতা, ওজন)।"},
+    {"ভিত্তি ও তথ্য", "সমগ্রক ও নমুনা", "যাদের সম্পর্কে জানতে চাই তাদের পুরো দল সমগ্রক, আর সেখান থেকে বেছে নেওয়া অংশ নমুনা। নমুনা প্রতিনিধিত্বশীল না হলে ফল পক্ষপাতদুষ্ট হয়; বড় ও এলোমেলো নমুনা সাধারণত বেশি নির্ভরযোগ্য।"},
+    {"ভিত্তি ও তথ্য", "তথ্য সাজানো: সারণি ও লেখচিত্র", "গণসংখ্যা সারণিতে শ্রেণি অনুযায়ী তথ্য সাজানো হয়। দণ্ডচিত্র শ্রেণিভিত্তিক তুলনায়, হিস্টোগ্রাম অবিচ্ছিন্ন তথ্যের বিন্যাসে, বৃত্তচিত্র অংশের অনুপাতে আর রেখাচিত্র সময়ের পরিবর্তন দেখাতে ভালো।"},
+    {"কেন্দ্রীয় প্রবণতা", "গাণিতিক গড়", "সব মানের যোগফলকে মানের সংখ্যা দিয়ে ভাগ করলে গাণিতিক গড় পাওয়া যায়: x̄ = Σx/n। গড় সব মান ব্যবহার করে, কিন্তু একটি চরম বড়/ছোট মান (outlier) গড়কে জোরে টেনে নিতে পারে।"},
+    {"কেন্দ্রীয় প্রবণতা", "মধ্যক (Median)", "মানগুলো ছোট থেকে বড় সাজালে মাঝখানের মান মধ্যক; জোড় সংখ্যক মান থাকলে মাঝের দুটির গড়। চরম মানের প্রভাব মধ্যকে কম পড়ে, তাই আয়-জাতীয় বাঁকা তথ্যে মধ্যক বেশি উপযোগী।"},
+    {"কেন্দ্রীয় প্রবণতা", "প্রচুরক (Mode)", "যে মান সবচেয়ে বেশিবার আসে সেটি প্রচুরক। একাধিক প্রচুরক থাকতে পারে, আবার নাও থাকতে পারে। পোশাকের আকার বা জনপ্রিয় পছন্দের মতো গুণগত তথ্যেও প্রচুরক ব্যবহার করা যায়।"},
+    {"কেন্দ্রীয় প্রবণতা", "ভারযুক্ত গড়", "সব মানের গুরুত্ব সমান না হলে ভারযুক্ত গড় = Σ(wx)/Σw, যেখানে w হলো ভার। GPA হিসাব, পরীক্ষার বিভিন্ন অংশের ওজন বা মূল্যসূচকে ভারযুক্ত গড় কাজে লাগে।"},
+    {"বিস্তার", "পরিসর (Range)", "সর্বোচ্চ মান − সর্বনিম্ন মান = পরিসর। হিসাব সহজ, কিন্তু শুধু দুটি চরম মানের ওপর নির্ভর করে বলে তথ্যের ভেতরের ছড়ানো সম্পর্কে পুরো ধারণা দেয় না।"},
+    {"বিস্তার", "গড় বিচ্যুতি", "প্রতিটি মান গড়/মধ্যক থেকে গড়ে কত দূরে, তার পরম মানের গড়ই গড় বিচ্যুতি। পরম মান নেওয়ায় ধনাত্মক-ঋণাত্মক বিচ্যুতি কাটাকাটি হয় না; একক মূল তথ্যের এককেই থাকে।"},
+    {"বিস্তার", "ভেদাঙ্ক ও পরিমিত ব্যবধান", "ভেদাঙ্ক হলো গড় থেকে বিচ্যুতির বর্গের গড়; তার বর্গমূল পরিমিত ব্যবধান (σ)। σ বড় মানে মানগুলো বেশি ছড়ানো, σ ছোট মানে গড়ের কাছাকাছি জড়ো। নমুনার ক্ষেত্রে সাধারণত n−1 দিয়ে ভাগ করা হয়।"},
+    {"বিস্তার", "ভেদাঙ্ক সহগ (CV)", "CV = (পরিমিত ব্যবধান/গড়) × 100%। ভিন্ন একক বা ভিন্ন গড়ের দুটি তথ্যদলের আপেক্ষিক ছড়ানো তুলনা করতে CV ব্যবহার হয়; CV কম মানে তুলনামূলকভাবে বেশি সামঞ্জস্যপূর্ণ।"},
+    {"সম্ভাবনা", "সম্ভাবনার মূল ধারণা", "সম্ভাবনা P(A) = অনুকূল ফলাফল/মোট সমসম্ভাব্য ফলাফল; মান সবসময় 0 থেকে 1-এর মধ্যে। নিশ্চিত ঘটনার সম্ভাবনা 1, অসম্ভব ঘটনার 0, আর P(A নয়) = 1 − P(A)।"},
+    {"সম্ভাবনা", "যোগ ও গুণ সূত্র", "P(A বা B) = P(A)+P(B)−P(A ও B)। স্বাধীন ঘটনায় P(A ও B)=P(A)×P(B) — একটির ফল অন্যটিকে প্রভাবিত করে না। পরস্পর বর্জনশীল ঘটনায় একসঙ্গে দুটোই ঘটতে পারে না।"},
+    {"সম্ভাবনা", "শর্তাধীন সম্ভাবনা", "B ঘটেছে জানা থাকলে A-এর সম্ভাবনা P(A|B)=P(A ও B)/P(B), যেখানে P(B)>0। নতুন তথ্য পেলে সম্ভাবনা বদলে যায় — এটাই শর্তাধীন সম্ভাবনার মূল কথা।"},
+    {"সম্ভাবনা", "বিন্যাস-সমাবেশের ব্যবহার", "ক্রম গুরুত্বপূর্ণ হলে বিন্যাস nPr = n!/(n−r)!, ক্রম গুরুত্বপূর্ণ না হলে সমাবেশ nCr = n!/(r!(n−r)!)। সম্ভাবনার অঙ্কে মোট ও অনুকূল ফলাফল গুনতে এই দুটি সবচেয়ে বেশি লাগে।"},
+    {"সম্ভাবনা বিন্যাস", "দ্বিপদ বিন্যাস", "নির্দিষ্ট n বার স্বাধীন চেষ্টা, প্রতিবার সাফল্যের সম্ভাবনা p একই থাকলে সাফল্যের সংখ্যা দ্বিপদ বিন্যাস মানে: P(X=r)=nCr·p^r·(1−p)^(n−r)। গড় np, ভেদাঙ্ক np(1−p)।"},
+    {"সম্ভাবনা বিন্যাস", "পয়সন বিন্যাস", "নির্দিষ্ট সময়/জায়গায় বিরল ঘটনা কতবার ঘটে তা পয়সন বিন্যাসে মাপা হয়: P(X=r)=e^(−λ)·λ^r/r!, যেখানে λ গড় ঘটনাসংখ্যা। এখানে গড় ও ভেদাঙ্ক দুটোই λ।"},
+    {"সম্ভাবনা বিন্যাস", "পরিমিত বিন্যাস", "ঘণ্টা-আকৃতির, গড়ের দুই পাশে প্রতিসম বিন্যাসই পরিমিত (normal) বিন্যাস। প্রায় 68% মান গড়±1σ, 95% গড়±2σ আর 99.7% গড়±3σ-এর মধ্যে থাকে — এটাই empirical rule।"},
+    {"সম্ভাবনা বিন্যাস", "প্রমিত স্কোর (z-score)", "z = (x − গড়)/σ — একটি মান গড় থেকে কত পরিমিত ব্যবধান দূরে তা বলে। z ধনাত্মক মানে গড়ের ওপরে, ঋণাত্মক মানে নিচে; ভিন্ন পরীক্ষার ফল তুলনা করতে z-score কাজে লাগে।"},
+    {"সহসম্বন্ধ ও নমুনায়ন", "সহসম্বন্ধ (Correlation)", "দুটি চলক একসঙ্গে বাড়ে/কমে কিনা তা সহসম্বন্ধ সহগ r দিয়ে মাপা হয়; r-এর মান −1 থেকে +1। r ধনাত্মক হলে একই দিকে, ঋণাত্মক হলে বিপরীত দিকে সম্পর্ক; কিন্তু সহসম্বন্ধ মানেই কারণ-ফল নয়।"},
+    {"সহসম্বন্ধ ও নমুনায়ন", "নির্ভরণ (Regression)", "একটি চলক থেকে অন্যটির মান অনুমান করতে নির্ভরণ রেখা ব্যবহার হয়, যেমন ŷ = a + bx। ঢাল b বলে x এক একক বাড়লে y গড়ে কত বদলায়; তথ্যের সীমার বাইরে অনুমান (extrapolation) ঝুঁকিপূর্ণ।"},
+    {"সহসম্বন্ধ ও নমুনায়ন", "নমুনায়ন পদ্ধতি", "সরল এলোমেলো নমুনায় সবার সমান সুযোগ থাকে; স্তরিত নমুনায় দল ভাগ করে প্রতিটি থেকে নেওয়া হয়; গুচ্ছ নমুনায় পুরো দল বেছে নেওয়া হয়। সুবিধামতো নমুনা সহজ হলেও পক্ষপাতের ঝুঁকি বেশি।"},
+    {"সহসম্বন্ধ ও নমুনায়ন", "প্রকল্প যাচাই ও p-value", "শূন্য প্রকল্প ধরে নিয়ে পর্যবেক্ষিত ফল বা তার চেয়ে চরম ফল পাওয়ার সম্ভাবনাই p-value। p ছোট (সাধারণত 0.05-এর কম) হলে ফল তাৎপর্যপূর্ণ বলা হয়; তবে p-value প্রকল্প সত্য হওয়ার সম্ভাবনা নয়।"}
+  };
+  String statCat="সব", statQuery=""; boolean statAnswer=false; int statQuiz=-1;
+  void showStatistics(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📊 পরিসংখ্যান",22,NAVY,true));
+    root.addView(tv("কেন্দ্রীয় প্রবণতা, বিস্তার, সম্ভাবনা, বিন্যাস, সহসম্বন্ধ ও নমুনায়নের মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 গড়, মধ্যক, সম্ভাবনা, দ্বিপদ, সহসম্বন্ধ… খুঁজুন");
+    search.setText(statQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){statQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showStatistics());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:STATISTICS)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(statCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(statCat)?grad(0xFF1D4ED8,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{statCat=c;showStatistics();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF1D4ED8,0xFF172554,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(statQuiz>=0){String[] g=STATISTICS[statQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(statAnswer)q.addView(tv(g[2],14,0xFFDBEAFE,false),lp(-1,-2,8));
+      Button ans=btn(statAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF1D4ED8);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{statAnswer=!statAnswer;showStatistics();});}
+    Button rnd=btn(statQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF1D4ED8);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{statQuiz=new Random().nextInt(STATISTICS.length);statAnswer=false;showStatistics();});
+    int shown=0;
+    for(String[] g:STATISTICS){
+      if(!statCat.equals("সব")&&!g[0].equals(statCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:statQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF1D4ED8,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","পরিসংখ্যান");
+        n.put("subject","পরিসংখ্যান");n.put("topic",g[0]);n.put("title","📊 "+g[1]);
+        n.put("body",g[2]);n.put("tags","পরিসংখ্যান,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF1D4ED8);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("statistics",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("statistics",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — সূত্রের শর্ত ও হিসাবের ধাপের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+
+
+
+  // ---------- v6.5.0: শারীরিক শিক্ষা ও ক্রীড়া quick revision ----------
+  static final String[][] PHYSICAL_ED={
+    {"ভিত্তি ও স্বাস্থ্য", "শারীরিক শিক্ষা কাকে বলে", "শরীরকে সুস্থ, সবল ও কর্মক্ষম রাখতে পরিকল্পিত শারীরিক কার্যক্রমের মাধ্যমে জ্ঞান, দক্ষতা ও অভ্যাস গড়ে তোলাই শারীরিক শিক্ষা। এর লক্ষ্য শুধু খেলা নয় — শারীরিক, মানসিক ও সামাজিক বিকাশ একসঙ্গে।"},
+    {"ভিত্তি ও স্বাস্থ্য", "শারীরিক সক্ষমতার উপাদান", "স্বাস্থ্য-সম্পর্কিত সক্ষমতার পাঁচ উপাদান: হৃদ্‌-শ্বসন সহনশীলতা, পেশির শক্তি, পেশির সহনশীলতা, নমনীয়তা ও দেহের গঠন। দক্ষতা-সম্পর্কিত উপাদানে আছে গতি, ক্ষিপ্রতা, ভারসাম্য, সমন্বয় ও প্রতিক্রিয়া সময়।"},
+    {"ভিত্তি ও স্বাস্থ্য", "ব্যায়ামের উপকারিতা", "নিয়মিত ব্যায়ামে হৃদ্‌যন্ত্র ও ফুসফুস শক্তিশালী হয়, ওজন নিয়ন্ত্রণে থাকে, হাড়-পেশি মজবুত হয়, ঘুম ও মন ভালো থাকে এবং ডায়াবেটিস-উচ্চ রক্তচাপের ঝুঁকি কমে। কিশোরদের জন্য প্রতিদিন অন্তত ৬০ মিনিট সক্রিয় থাকা ভালো।"},
+    {"ভিত্তি ও স্বাস্থ্য", "ওয়ার্ম-আপ ও কুল-ডাউন", "খেলা/ব্যায়ামের আগে হালকা দৌড় ও স্ট্রেচিংয়ে শরীর গরম করলে আঘাতের ঝুঁকি কমে ও কর্মক্ষমতা বাড়ে। শেষে ধীরে গতি কমিয়ে স্ট্রেচিং করলে পেশির ব্যথা ও শক্তভাব কম হয় — এটাই কুল-ডাউন।"},
+    {"শরীর ও পুষ্টি", "পেশি ও হাড়ের কাজ", "হাড় শরীরের কাঠামো ধরে রাখে ও ভেতরের অঙ্গ রক্ষা করে; পেশির সংকোচন-প্রসারণে নড়াচড়া হয়। নিয়মিত ব্যায়ামে হাড়ের ঘনত্ব ও পেশির শক্তি দুটোই বাড়ে, বয়সে হাড় ক্ষয়ের ঝুঁকি কমে।"},
+    {"শরীর ও পুষ্টি", "হৃদ্‌স্পন্দন ও ব্যায়ামের মাত্রা", "ব্যায়ামের সময় হৃদ্‌স্পন্দন বেড়ে পেশিতে বেশি অক্সিজেন পৌঁছায়। সর্বোচ্চ হৃদ্‌স্পন্দনের আনুমানিক হিসাব ২২০ − বয়স; মাঝারি মাত্রার ব্যায়ামে এর প্রায় ৫০–৭০% লক্ষ্য রাখা হয়। বুকে ব্যথা/মাথা ঘুরলে থামতে হবে।"},
+    {"শরীর ও পুষ্টি", "খেলোয়াড়ের খাদ্য", "শক্তির জন্য শর্করা (ভাত, রুটি), পেশি গঠনে প্রোটিন (ডিম, মাছ, ডাল, দুধ), সঙ্গে শাকসবজি-ফল ও পর্যাপ্ত পানি দরকার। খেলার আগে ভারী খাবার নয়; ঘামে হারানো পানি ও লবণ পূরণে পানি পান জরুরি।"},
+    {"শরীর ও পুষ্টি", "পানিশূন্যতা ও সতর্কতা", "ঘামে শরীরের পানি কমলে ক্লান্তি, মাথাব্যথা ও পেশিতে টান ধরে; গুরুতর হলে হিট স্ট্রোক হতে পারে। গরমে খেললে ছায়ায় বিরতি ও অল্প অল্প করে পানি খেতে হবে, তৃষ্ণা পাওয়ার আগেই পান করা ভালো।"},
+    {"খেলাধুলার নিয়ম", "ফুটবলের মূল নিয়ম", "প্রতি দলে ১১ জন; হাত দিয়ে বল ধরা শুধু গোলরক্ষকের কাজ (নিজের বক্সে)। অফসাইড, ফাউল, পেনাল্টি, কর্নার ও থ্রো-ইন খেলার মূল নিয়ম; ম্যাচ সাধারণত ৪৫ মিনিটের দুই অর্ধে হয়।"},
+    {"খেলাধুলার নিয়ম", "ক্রিকেটের মূল নিয়ম", "প্রতি দলে ১১ জন; এক ওভারে ৬টি বৈধ বল। ব্যাটসম্যান আউট হয় বোল্ড, ক্যাচ, LBW, রান আউট ইত্যাদিতে; নো-বল ও ওয়াইডে অতিরিক্ত রান হয়। ফরম্যাট অনুযায়ী টেস্ট, ওয়ানডে (৫০ ওভার) ও টি-টোয়েন্টি (২০ ওভার) হয়।"},
+    {"খেলাধুলার নিয়ম", "ভলিবল ও ব্যাডমিন্টন", "ভলিবলে প্রতি দলে ৬ জন, বল মাটিতে পড়ার আগেই সর্বোচ্চ তিন ছোঁয়ায় প্রতিপক্ষের কোর্টে পাঠাতে হয়। ব্যাডমিন্টনে শাটল নেটের ওপর দিয়ে প্রতিপক্ষের কোর্টে ফেলতে হয়; একক ও দ্বৈত দুইভাবেই খেলা হয়।"},
+    {"খেলাধুলার নিয়ম", "অ্যাথলেটিকসের ইভেন্ট", "দৌড় (স্প্রিন্ট, মধ্য ও দীর্ঘ দূরত্ব, হার্ডলস, রিলে), লাফ (লং জাম্প, হাই জাম্প, ট্রিপল জাম্প) ও নিক্ষেপ (শট পুট, ডিসকাস, জ্যাভেলিন) — এই তিন ভাগে অ্যাথলেটিকসের ইভেন্টগুলো পড়ে।"},
+    {"প্রশিক্ষণ ও দক্ষতা", "প্রশিক্ষণের নীতি", "ধীরে ধীরে ভার বাড়ানো (overload), নির্দিষ্ট দক্ষতার জন্য নির্দিষ্ট অনুশীলন, বিশ্রাম ও পুনরুদ্ধার, আর নিয়মিততা — এই নীতিগুলো মেনে প্রশিক্ষণ দিলে উন্নতি হয় ও আঘাত কমে। হঠাৎ অতিরিক্ত চাপ দিলে ক্ষতি হয়।"},
+    {"প্রশিক্ষণ ও দক্ষতা", "সহনশীলতা বাড়ানো", "লম্বা সময় ধরে মাঝারি গতির দৌড়, সাইক্লিং বা সাঁতারে হৃদ্‌-শ্বসন সহনশীলতা বাড়ে। সপ্তাহে ধীরে ধীরে সময়/দূরত্ব বাড়াতে হয়; একদিন ভারী হলে পরদিন হালকা বা বিশ্রাম রাখা ভালো।"},
+    {"প্রশিক্ষণ ও দক্ষতা", "শক্তি ও নমনীয়তা", "নিজের শরীরের ওজন (পুশ-আপ, স্কোয়াট) বা ওজন তুলে পেশির শক্তি বাড়ে; সঠিক ভঙ্গি জরুরি। স্ট্রেচিংয়ে নমনীয়তা বাড়ে — পেশি টানটান করে ১৫–৩০ সেকেন্ড ধরে রাখতে হয়, ঝাঁকুনি দেওয়া যাবে না।"},
+    {"প্রশিক্ষণ ও দক্ষতা", "দক্ষতা শেখার ধাপ", "প্রথমে দেখে-শুনে বোঝা, তারপর ধীরে অনুশীলন, ভুল শুধরে বারবার চর্চা, শেষে খেলার চাপের মধ্যে প্রয়োগ — এভাবেই দক্ষতা পাকা হয়। ছোট ছোট অংশে ভাগ করে শিখলে কঠিন দক্ষতাও সহজ হয়।"},
+    {"আঘাত ও প্রাথমিক চিকিৎসা", "মচকানো ও টান (RICE)", "মচকানো/পেশিতে টান লাগলে RICE: বিশ্রাম (Rest), বরফ (Ice), চাপ দিয়ে বাঁধা (Compression) ও উঁচু করে রাখা (Elevation)। প্রথম ২৪–৪৮ ঘণ্টা গরম সেঁক বা মালিশ নয়; ব্যথা বেশি হলে চিকিৎসকের কাছে যেতে হবে।"},
+    {"আঘাত ও প্রাথমিক চিকিৎসা", "রক্তপাত ও ক্ষত", "ক্ষত থেকে রক্ত পড়লে পরিষ্কার কাপড়ে সরাসরি চাপ দিয়ে ধরে রাখতে হবে, আহত অংশ উঁচুতে রাখলে রক্ত কমে। ক্ষত পরিষ্কার পানিতে ধুয়ে ঢেকে দিতে হয়; গভীর ক্ষত বা রক্ত না থামলে হাসপাতালে নিতে হবে।"},
+    {"আঘাত ও প্রাথমিক চিকিৎসা", "অজ্ঞান ও CPR-এর ধারণা", "কেউ অজ্ঞান হলে নিরাপদ জায়গায় শুইয়ে শ্বাস-প্রশ্বাস দেখতে হয়, জোরে সাহায্য ডাকতে হয়। শ্বাস না থাকলে প্রশিক্ষিত ব্যক্তির CPR (বুকে চাপ) জীবন বাঁচাতে পারে — এজন্য প্রশিক্ষণ নেওয়া জরুরি।"},
+    {"আঘাত ও প্রাথমিক চিকিৎসা", "খেলায় নিরাপত্তা", "সঠিক জুতা ও সুরক্ষা সরঞ্জাম, সমান ও পরিষ্কার মাঠ, নিয়ম মেনে খেলা এবং নিজের সামর্থ্য বুঝে চাপ নেওয়া — এগুলো আঘাত কমায়। অসুস্থ শরীরে বা প্রচণ্ড গরমে জোর করে খেলা ঠিক নয়।"},
+    {"খেলাধুলা ও সমাজ", "খেলাধুলার সামাজিক মূল্য", "দলগত খেলায় সহযোগিতা, নেতৃত্ব, শৃঙ্খলা ও হার-জিত মেনে নেওয়ার মানসিকতা গড়ে ওঠে। খেলাধুলা বিভিন্ন সম্প্রদায়ের মানুষকে এক করে এবং মাদক ও অপরাধ থেকে তরুণদের দূরে রাখতে সাহায্য করে।"},
+    {"খেলাধুলা ও সমাজ", "ফেয়ার প্লে ও ক্রীড়া নৈতিকতা", "নিয়ম মেনে, প্রতিপক্ষকে সম্মান করে ও প্রতারণা ছাড়া খেলাই ফেয়ার প্লে। ডোপিং (নিষিদ্ধ ওষুধে শক্তি বাড়ানো) ক্রীড়া নৈতিকতার বিরুদ্ধে এবং স্বাস্থ্যের জন্য ক্ষতিকর; ধরা পড়লে নিষেধাজ্ঞা হয়।"},
+    {"খেলাধুলা ও সমাজ", "অলিম্পিক ও বড় আসর", "আধুনিক অলিম্পিক প্রতি চার বছরে হয়; পাঁচটি বলয় পাঁচ মহাদেশের ঐক্য বোঝায়। ফুটবল বিশ্বকাপ, ক্রিকেট বিশ্বকাপ ও এশিয়ান গেমসও বড় আন্তর্জাতিক আসর; বাংলাদেশ ক্রিকেটসহ নানা খেলায় অংশ নেয়।"},
+    {"খেলাধুলা ও সমাজ", "নারী ও প্রতিবন্ধী ক্রীড়া", "নারীদের খেলাধুলায় অংশগ্রহণ বাড়ছে এবং তা স্বাস্থ্য ও আত্মবিশ্বাস দুটোই বাড়ায়। প্রতিবন্ধী ক্রীড়াবিদদের জন্য প্যারালিম্পিক হয় — সবার জন্য খেলার সুযোগই অন্তর্ভুক্তিমূলক ক্রীড়ার মূল কথা।"}
+  };
+  String peCat="সব", peQuery=""; boolean peAnswer=false; int peQuiz=-1;
+  void showPhysicalEd(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🏃 শারীরিক শিক্ষা ও ক্রীড়া",22,NAVY,true));
+    root.addView(tv("সক্ষমতা, ব্যায়াম, খেলার নিয়ম, প্রশিক্ষণ, আঘাতের প্রাথমিক চিকিৎসা ও ক্রীড়া নৈতিকতার মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 ব্যায়াম, ফুটবল, RICE, অলিম্পিক… খুঁজুন");
+    search.setText(peQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){peQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showPhysicalEd());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:PHYSICAL_ED)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(peCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(peCat)?grad(0xFFEA580C,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{peCat=c;showPhysicalEd();});}
+    LinearLayout q=col();q.setBackground(grad(0xFFEA580C,0xFF7C2D12,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(peQuiz>=0){String[] g=PHYSICAL_ED[peQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(peAnswer)q.addView(tv(g[2],14,0xFFFFEDD5,false),lp(-1,-2,8));
+      Button ans=btn(peAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFFEA580C);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{peAnswer=!peAnswer;showPhysicalEd();});}
+    Button rnd=btn(peQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFFEA580C);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{peQuiz=new Random().nextInt(PHYSICAL_ED.length);peAnswer=false;showPhysicalEd();});
+    int shown=0;
+    for(String[] g:PHYSICAL_ED){
+      if(!peCat.equals("সব")&&!g[0].equals(peCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:peQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFFEA580C,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","শারীরিক শিক্ষা ও ক্রীড়া");
+        n.put("subject","শারীরিক শিক্ষা ও ক্রীড়া");n.put("topic",g[0]);n.put("title","🏃 "+g[1]);
+        n.put("body",g[2]);n.put("tags","শারীরিক শিক্ষা,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFFEA580C);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("physicaled",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("physicaled",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — নিয়ম ও বিস্তারিতের জন্য বোর্ড বই মিলিয়ে নাও; আঘাত গুরুতর হলে চিকিৎসকের কাছে যাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
 
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
