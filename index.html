@@ -1840,5 +1840,98 @@ body.r7-party-on{animation:r7disco 1.2s linear infinite}
  paintLang();
 })();
 </script>
+
+<style>
+.r10-sec{margin:24px auto;max-width:460px;padding:26px 18px;border-radius:30px;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 24px 54px rgba(0,0,0,.42);overflow:hidden;position:relative}
+.r10-star-sec{background:radial-gradient(420px 240px at 50% -10%,rgba(255,213,74,.45),transparent 65%),linear-gradient(165deg,#0d1b4c,#311b92 58%,#12002e)}
+.r10-cut-sec{background:radial-gradient(420px 240px at 50% -10%,rgba(255,138,101,.5),transparent 65%),linear-gradient(165deg,#880e4f,#4a148c 58%,#1a0533)}
+.r10-sec h3{margin:0 0 6px;font-size:28px}.r10-sec p{margin:0 0 16px;opacity:.95}
+.r10-sky{position:relative;height:190px;border-radius:22px;background:radial-gradient(300px 150px at 70% 20%,rgba(255,255,255,.18),transparent 60%),linear-gradient(180deg,#050816,#101a4a);overflow:hidden;cursor:pointer}
+.r10-sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.85;animation:twinkle 2s ease-in-out infinite alternate}
+.r10-shoot{position:absolute;left:-15%;top:22%;width:110px;height:4px;border-radius:99px;background:linear-gradient(90deg,transparent,#ffe082,#fff);filter:drop-shadow(0 0 10px #ffd54a);opacity:0;transform:rotate(-18deg)}
+.r10-shoot.go{animation:r10shoot 1.5s ease-out}
+@keyframes r10shoot{0%{left:-15%;top:18%;opacity:0}15%{opacity:1}100%{left:88%;top:58%;opacity:0}}
+.r10-wishinput{margin-top:14px}
+.r10-btn{margin-top:16px;padding:15px 30px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffd54a,#ff7043);color:#2b1600;font:inherit;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 16px 36px rgba(0,0,0,.38)}
+.r10-result{min-height:52px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#ffe082;margin-top:12px}
+.r10-cakewrap{position:relative;height:220px;display:grid;place-items:center}
+.r10-bigcake{font-size:150px;line-height:1;filter:drop-shadow(0 24px 28px rgba(0,0,0,.5));transition:transform .6s}
+.r10-slice{position:absolute;font-size:84px;right:12%;bottom:18px;opacity:0;transform:translate(-70px,-30px) rotate(-18deg);transition:.8s cubic-bezier(.2,.9,.3,1.2)}
+.r10-cut-sec.cut .r10-slice{opacity:1;transform:translate(0,0) rotate(8deg)}
+.r10-cut-sec.cut .r10-bigcake{transform:scale(.94) rotate(-2deg)}
+.r10-knife{position:absolute;font-size:64px;left:8%;top:6px;transform:rotate(-24deg);transition:.7s}
+.r10-cut-sec.cut .r10-knife{transform:translate(120px,70px) rotate(18deg)}
+.r10-gen{margin:18px 0;padding:20px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(0,0,0,.22));border:1px solid rgba(255,255,255,.45);color:#fff}
+.r10-gen h3{margin:0 0 6px;font-size:22px}.r10-gen p{margin:0 0 12px;opacity:.95}
+.r10-rel{display:flex;gap:8px;flex-wrap:wrap}
+.r10-rel button{flex:1;padding:12px 6px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.28);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.r10-rel button.on{background:linear-gradient(135deg,#ffd54a,#ff7043);color:#2b1600;border-color:#ffd54a}
+</style>
+<script>
+(function(){
+ var bn=function(){return document.documentElement.lang!=='en'};
+ /* creator message generator */
+ var msg=document.getElementById('f-msg')||document.querySelector('textarea');
+ if(msg&&!document.querySelector('.r10-gen')){
+  var box=document.createElement('div');box.className='r10-gen';
+  box.innerHTML='<h3 class="r10-g-h">✍️ মেসেজ বানিয়ে দিই?</h3><p class="r10-g-p">সম্পর্কটা বেছে নাও — নামসহ সুন্দর শুভেচ্ছা মেসেজ তৈরি হয়ে যাবে।</p><div class="r10-rel"><button type="button" data-r="friend">🤝 বন্ধু</button><button type="button" data-r="family">👨‍👩‍👧 পরিবার</button><button type="button" data-r="love">❤️ প্রিয়জন</button></div>';
+  msg.parentNode.insertBefore(box,msg);
+  var tpl={
+   friend:{bn:'শুভ জন্মদিন {n}! 🎉 তোর জীবন হোক হাসি, আড্ডা আর সাফল্যে ভরা। আজকের দিনটা শুধু তোরই — মজা কর, কেক খা, আর সবসময় এমনই হাসিখুশি থাক! 🎂',en:'Happy Birthday {n}! 🎉 May your life be full of laughter, friendship and success. Today is all yours — enjoy, eat cake, and keep smiling always! 🎂'},
+   family:{bn:'শুভ জন্মদিন {n}! 🎂 আল্লাহ তোমাকে সুস্থ, সুখী ও দীর্ঘ জীবন দান করুন। তোমার প্রতিটি স্বপ্ন পূরণ হোক, পরিবারের সবাইকে নিয়ে হাসিমুখে থাকো সবসময়। ❤️',en:'Happy Birthday {n}! 🎂 May you be blessed with health, happiness and a long life. May every dream of yours come true, surrounded by family and love. ❤️'},
+   love:{bn:'শুভ জন্মদিন {n}! ❤️ তুমি আমার জীবনের সবচেয়ে সুন্দর উপহার। তোমার হাসি যেন কখনো না থামে, আর প্রতিটা দিন হোক আজকের মতোই বিশেষ। ভালোবাসা রইলো সবসময়। 🌹',en:'Happy Birthday {n}! ❤️ You are the most beautiful gift in my life. May your smile never fade, and may every day feel as special as today. Love always. 🌹'}
+  };
+  box.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+   box.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+   var nameEl=document.getElementById('f-name');var n=(nameEl&&nameEl.value.trim())||(bn()?'বন্ধু':'Friend');
+   msg.value=tpl[b.dataset.r][bn()?'bn':'en'].replace('{n}',n);
+   msg.dispatchEvent(new Event('input',{bubbles:true}));
+   try{toast(bn()?'মেসেজ তৈরি ✍️':'Message ready ✍️')}catch(e){}
+  }});
+ }
+ /* celebration sections */
+ var cel=document.getElementById('celebrate');
+ if(cel&&!document.querySelector('.r10-star-sec')){
+  var star=document.createElement('div');star.className='r10-sec r10-star-sec';
+  var dots='';for(var i=0;i<42;i++)dots+='<i style="left:'+(Math.random()*97)+'%;top:'+(Math.random()*92)+'%;animation-delay:'+(Math.random()*2)+'s"></i>';
+  star.innerHTML='<h3 class="r10-s-h">🌠 তারা দেখে wish করো</h3><p class="r10-s-p">মনে মনে একটা wish ভাবো, তারপর আকাশে ট্যাপ করো!</p><div class="r10-sky">'+dots+'<div class="r10-shoot"></div></div><input class="r10-wishinput" maxlength="80" placeholder="তোমার wish লিখো (ইচ্ছে হলে)"><button type="button" class="r10-btn r10-wishbtn">✨ Wish পাঠাও</button><div class="r10-result r10-wishres"></div>';
+  cel.appendChild(star);
+  var shoot=star.querySelector('.r10-shoot'),wres=star.querySelector('.r10-wishres'),winput=star.querySelector('.r10-wishinput');
+  function makeWish(){
+   shoot.classList.remove('go');void shoot.offsetWidth;shoot.classList.add('go');
+   var w=winput.value.trim();
+   setTimeout(function(){wres.textContent=w?('🌟 “'+w+'” — '+(bn()?'পূরণ হোক!':'may it come true!')):(bn()?'🌟 তোমার wish তারার কাছে পৌঁছে গেছে!':'🌟 Your wish has reached the stars!');try{confettiBurst(70);firework(innerWidth/2,innerHeight*.3)}catch(e){}},900);
+  }
+  star.querySelector('.r10-sky').onclick=makeWish;
+  star.querySelector('.r10-wishbtn').onclick=makeWish;
+
+  var cut=document.createElement('div');cut.className='r10-sec r10-cut-sec';
+  cut.innerHTML='<h3 class="r10-c-h">🍰 এবার কেক কাটো!</h3><p class="r10-c-p">সবাই মিলে কেক কাটার মুহূর্ত — button-এ ট্যাপ করো।</p><div class="r10-cakewrap"><div class="r10-knife">🔪</div><div class="r10-bigcake">🎂</div><div class="r10-slice">🍰</div></div><button type="button" class="r10-btn r10-cutbtn">🍰 কেক কাটো</button><div class="r10-result r10-cutres"></div>';
+  cel.appendChild(cut);
+  var cutDone=false;
+  cut.querySelector('.r10-cutbtn').onclick=function(){
+   if(cutDone){cut.classList.remove('cut');cutDone=false;cut.querySelector('.r10-cutres').textContent='';this.textContent=bn()?'🍰 কেক কাটো':'🍰 Cut the cake';return}
+   cutDone=true;cut.classList.add('cut');this.textContent=bn()?'↩️ আবার সাজাও':'↩️ Reset';
+   setTimeout(function(){cut.querySelector('.r10-cutres').textContent=bn()?'🎉 কেক কাটা হয়ে গেছে — সবার জন্য এক টুকরো!':'🎉 Cake is cut — a slice for everyone!';try{confettiBurst(100);balloons(6);firework(innerWidth/2,innerHeight*.35)}catch(e){}},650);
+  };
+ }
+ function paintLang(){
+  var b=bn();var set=function(sel,txt){var e=document.querySelector(sel);if(e)e.textContent=txt};
+  set('.r10-g-h',b?'✍️ মেসেজ বানিয়ে দিই?':'✍️ Write the message for you?');
+  set('.r10-g-p',b?'সম্পর্কটা বেছে নাও — নামসহ সুন্দর শুভেচ্ছা মেসেজ তৈরি হয়ে যাবে।':'Pick the relationship — a beautiful message with the name will be ready.');
+  var rel=document.querySelectorAll('.r10-rel button');
+  if(rel.length===3){rel[0].textContent=b?'🤝 বন্ধু':'🤝 Friend';rel[1].textContent=b?'👨‍👩‍👧 পরিবার':'👨‍👩‍👧 Family';rel[2].textContent=b?'❤️ প্রিয়জন':'❤️ Loved one'}
+  set('.r10-s-h',b?'🌠 তারা দেখে wish করো':'🌠 Wish upon a star');
+  set('.r10-s-p',b?'মনে মনে একটা wish ভাবো, তারপর আকাশে ট্যাপ করো!':'Think of a wish, then tap the sky!');
+  set('.r10-wishbtn',b?'✨ Wish পাঠাও':'✨ Send my wish');
+  var wi=document.querySelector('.r10-wishinput');if(wi)wi.placeholder=b?'তোমার wish লিখো (ইচ্ছে হলে)':'Write your wish (optional)';
+  set('.r10-c-h',b?'🍰 এবার কেক কাটো!':'🍰 Now cut the cake!');
+  set('.r10-c-p',b?'সবাই মিলে কেক কাটার মুহূর্ত — button-এ ট্যাপ করো।':'The cake-cutting moment — tap the button.');
+  if(!document.querySelector('.r10-cut-sec.cut'))set('.r10-cutbtn',b?'🍰 কেক কাটো':'🍰 Cut the cake');
+ }
+ new MutationObserver(paintLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ paintLang();
+})();
+</script>
 </body>
 </html>
