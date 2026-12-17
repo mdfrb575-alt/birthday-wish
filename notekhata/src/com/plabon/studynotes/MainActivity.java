@@ -442,6 +442,10 @@ public class MainActivity extends Activity {
     body.addView(sylB,lp(-1,dp(50),10));sylB.setOnClickListener(v->showSyllabus());
     Button mistakeB=btn("🧯 ভুলের খাতা — ভুল ধরে ঠিক করা"+(mistakeOpenCount()>0?"  •  "+mistakeOpenCount()+"টা বাকি":""),Color.WHITE,0xFFDC2626);
     body.addView(mistakeB,lp(-1,dp(50),10));mistakeB.setOnClickListener(v->showMistakes());
+    Button examReadyB=btn("🧭 পরীক্ষার প্রস্তুতি — বাকি অধ্যায়, ভুল ও revision মিলিয়ে plan",Color.WHITE,0xFFB45309);
+    body.addView(examReadyB,lp(-1,dp(50),10));examReadyB.setOnClickListener(v->showExamReady());
+    Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
+    body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2230,7 +2234,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v3.8.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.0.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2262,6 +2266,8 @@ public class MainActivity extends Activity {
         +"• 📚 HSC অধ্যায় checklist: বিষয় অনুযায়ী অধ্যায় শেষ হলে টিক দাও — মোট অগ্রগতি শতাংশে দেখায়, টিক ফোনে মনে থাকে\n"
         +"• 🧯 ভুলের খাতা: পরীক্ষা/অনুশীলনে কোথায়, কেন ভুল হলো আর সঠিক পদ্ধতি লিখে রাখো — বাকি/ঠিক-হয়ে-গেছে আলাদা দেখা, কারণ অনুযায়ী হিসাব, চাইলে নোটে সেভ করা যায়\n"
         +"• 💻 ICT টুল: binary/octal/decimal/hexadecimal রূপান্তর, 8-bit 2's complement আর AND/OR/NOT/NAND/NOR/XOR/XNOR গেটের truth table — ফল কপি ও নোটে সেভ করা যায়\n"
+        +"• 📖 বাংলা ব্যাকরণ: ধ্বনি-বর্ণ, শব্দ, সমাস, কারক, সন্ধি, উপসর্গ, প্রত্যয় ও বাক্যের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
         +"• শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই\n"
@@ -3221,6 +3227,210 @@ public class MainActivity extends Activity {
     if(shown==0)root.addView(tv(all.isEmpty()
       ?"এখনো কোনো ভুল লেখা হয়নি। মক পরীক্ষা বা অনুশীলনে ভুল হলেই এখানে লিখে রাখো — পরেরবার একই ভুল হবে না।"
       :"এই তালিকায় এখন কিছু নেই।",14,MUT,false),lp(-1,-2,16));
+    setContentView(sv);
+  }
+
+
+  // ---------- v3.9.0: exam readiness planner ----------
+  int examPlanDays=7;
+  String buildExamPlan(int days){
+    java.util.Set<String> done=sylDone();
+    List<String> remaining=new ArrayList<>();
+    for(String[] sub:SYLLABUS)for(String c:sub[1].split("\\|"))
+      if(!done.contains(sub[0]+"|"+c))remaining.add(sub[0]+" › "+c);
+    List<JSONObject> due=new ArrayList<>(),hard=new ArrayList<>();
+    long now=System.currentTimeMillis();
+    for(JSONObject o:list()){
+      if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now+86400000L)due.add(o);
+      if(o.optInt("color")==1||o.optInt("color")==5||"learning".equals(o.optString("mastery")))hard.add(o);
+    }
+    StringBuilder b=new StringBuilder();
+    b.append("🧭 ").append(days).append(" দিনের পরীক্ষার প্রস্তুতি plan\n");
+    b.append("বাকি অধ্যায়: ").append(remaining.size()).append("টা  •  বাকি ভুল: ")
+      .append(mistakeOpenCount()).append("টা  •  due revision: ").append(due.size())
+      .append("টা  •  কঠিন/গুরুত্বপূর্ণ নোট: ").append(hard.size()).append("টা\n\n");
+    int perDay=remaining.isEmpty()?0:(int)Math.ceil((double)remaining.size()/Math.max(1,days-1));
+    for(int d=1;d<=days;d++){
+      b.append("📅 দিন ").append(d).append(":\n");
+      if(d==days){
+        b.append("• হালকা revision: সূত্র, ভুলের খাতা আর কঠিন নোট শুধু চোখ বুলাও\n");
+        b.append("• মক পরীক্ষার খাতা দেখো, নতুন কঠিন অধ্যায় শুরু কোরো না\n");
+        b.append("• admit card, কলম, calculator (অনুমতি থাকলে) গুছিয়ে রাখো, তাড়াতাড়ি ঘুমাও\n");
+      }else{
+        int from=(d-1)*perDay,to=Math.min(remaining.size(),from+perDay);
+        if(from<to)for(int i=from;i<to;i++)b.append("• অধ্যায়: ").append(remaining.get(i)).append("\n");
+        else b.append("• বাকি অধ্যায় নেই — পুরোনো অধ্যায়ের MCQ/CQ অনুশীলন করো\n");
+        if(!due.isEmpty())b.append("• Revision নোট: ").append(due.get((d-1)%due.size()).optString("title")).append("\n");
+        if(!hard.isEmpty())b.append("• কঠিন নোট: ").append(hard.get((d-1)%hard.size()).optString("title")).append("\n");
+        if(mistakeOpenCount()>0)b.append("• ভুলের খাতা থেকে ").append(Math.min(3,mistakeOpenCount())).append("টা ভুল ঠিক করে আবার অনুশীলন করো\n");
+        b.append("• শেষে ২৫ মিনিট সময় ধরে MCQ বা একটি CQ লেখো\n");
+      }
+      b.append("\n");
+    }
+    b.append("মনে রাখো: plan-টা তোমার checklist, ভুলের খাতা আর নোটের অবস্থা থেকে বানানো — অধ্যায় শেষ হলে checklist-এ টিক দিলে পরের plan আরও ঠিক হবে।");
+    return b.toString();
+  }
+  void showExamReady(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🧭 পরীক্ষার প্রস্তুতি",22,NAVY,true));
+    java.util.Set<String> done=sylDone();int total=0,finished=0;
+    for(String[] sub:SYLLABUS){String[] ch=sub[1].split("\\|");total+=ch.length;
+      for(String c:ch)if(done.contains(sub[0]+"|"+c))finished++;}
+    int due=0;long now=System.currentTimeMillis();
+    for(JSONObject o:list())if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now+86400000L)due++;
+    LinearLayout sum=col();sum.setBackground(grad(0xFFB45309,AMBER,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,14));
+    sum.addView(tv("অধ্যায় শেষ: "+finished+"/"+total+"  •  বাকি ভুল: "+mistakeOpenCount()+"  •  due revision: "+due,17,Color.WHITE,true));
+    sum.addView(tv("কত দিনে প্রস্তুতি শেষ করতে চাও বেছে নাও — বাকি কাজ দিনে ভাগ করে plan বানিয়ে দিচ্ছি।",13,0xFFFFEDD5,false),lp(-1,-2,5));
+    LinearLayout dr=row();root.addView(dr,lp(-1,-2,14));
+    int[] dayOptions={3,7,14,30};
+    for(int i=0;i<dayOptions.length;i++){final int d=dayOptions[i];
+      Button b=btn(d+" দিন",examPlanDays==d?PURPLE:Color.WHITE,examPlanDays==d?Color.WHITE:NAVY);
+      dr.addView(b,new LinearLayout.LayoutParams(0,dp(50),1));
+      if(i<dayOptions.length-1){View g=new View(this);dr.addView(g,new LinearLayout.LayoutParams(dp(8),1));}
+      b.setOnClickListener(v->{examPlanDays=d;showExamReady();});}
+    String plan=buildExamPlan(examPlanDays);
+    TextView planView=tv(plan,14,NAVY,false);planView.setBackground(cardBg(cardC(),16));pad(planView,16,14,16,14);
+    planView.setTextIsSelectable(true);root.addView(planView,lp(-1,-2,14));
+    LinearLayout actions=row();root.addView(actions,lp(-1,-2,12));
+    Button savePlan=btn("📝 plan নোটে সেভ",PURPLE,Color.WHITE);savePlan.setTextSize(13);
+    actions.addView(savePlan,new LinearLayout.LayoutParams(0,dp(52),1));
+    savePlan.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+      n.put("id",UUID.randomUUID().toString());n.put("book","পরীক্ষার প্রস্তুতি");
+      n.put("subject","সাধারণ");n.put("topic",examPlanDays+" দিনের plan");
+      n.put("title","🧭 "+examPlanDays+" দিনের revision plan");n.put("body",plan);
+      n.put("tags","পরীক্ষা,revision plan");n.put("img","");n.put("ts",t);n.put("createdAt",t);
+      notes.put(n);logActivity("create");save();toast("plan নোটে সেভ হয়েছে 📝");showDetail(n);
+    }catch(Exception e){toast("সেভ হয়নি");}});
+    View ag=new View(this);actions.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
+    Button copyPlan=btn("📋 plan কপি",Color.WHITE,PURPLE);copyPlan.setTextSize(13);
+    actions.addView(copyPlan,new LinearLayout.LayoutParams(0,dp(52),1));
+    copyPlan.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+      cm.setPrimaryClip(ClipData.newPlainText("exam plan",plan));toast("plan কপি হয়েছে ✓");});
+    root.addView(tv("🎒 পরীক্ষার হলের checklist",19,NAVY,true),lp(-1,-2,22));
+    String[] checks={"Admit card / registration card","কালো কলম ২টা + পেনসিল, রাবার, স্কেল","Calculator — পরীক্ষায় অনুমতি থাকলেই","ঘড়ি দেখে সময় ভাগ করার plan","প্রশ্ন পেয়ে আগে পুরোটা পড়া, সহজটা আগে","OMR-এ রোল/রেজিস্ট্রেশন নম্বর মিলিয়ে ভরাট","শেষ ১০ মিনিট খাতা ও OMR আবার দেখা"};
+    java.util.Set<String> checked=new java.util.HashSet<>();
+    String raw=prefs().getString("examChecklist","");
+    if(raw!=null&&!raw.isEmpty())for(String x:raw.split(";"))if(!x.isEmpty())checked.add(x);
+    for(String item:checks){final boolean on=checked.contains(item);
+      LinearLayout rc=row();rc.setBackground(cardBg(cardC(),14));pad(rc,14,12,14,12);
+      rc.addView(tv(on?"✅":"⬜",20,NAVY,false));
+      TextView t=tv("  "+item,15,on?MUT:NAVY,!on);
+      if(on)t.setPaintFlags(t.getPaintFlags()|android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+      rc.addView(t,new LinearLayout.LayoutParams(0,-2,1));root.addView(rc,lp(-1,-2,8));
+      rc.setOnClickListener(v->{java.util.Set<String> c2=new java.util.HashSet<>();
+        String r2=prefs().getString("examChecklist","");
+        if(r2!=null&&!r2.isEmpty())for(String x:r2.split(";"))if(!x.isEmpty())c2.add(x);
+        if(c2.contains(item))c2.remove(item);else c2.add(item);
+        prefs().edit().putString("examChecklist",String.join(";",c2)).apply();showExamReady();});}
+    root.addView(tv("সৎ কথা: plan-টা তোমার দেওয়া তথ্যের ওপর দাঁড়িয়ে — checklist-এ টিক, ভুলের খাতা আর revision ঠিকমতো রাখলে plan ততই কাজের হবে। পরীক্ষার নিয়ম কলেজ/বোর্ডের নির্দেশনা অনুযায়ী মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+
+  // ---------- v4.0.0: Bangla grammar quick revision ----------
+  static final String[][] BANGLA_GRAMMAR={
+    {"ধ্বনি ও বর্ণ","স্বরধ্বনি ও ব্যঞ্জনধ্বনি","বাংলায় মৌলিক স্বরধ্বনি ৭টি: অ, আ, ই, উ, এ, ও, অ্যা। বর্ণমালায় স্বরবর্ণ ১১টি ও ব্যঞ্জনবর্ণ ৩৯টি। মনে রাখো: ধ্বনি শোনা যায়, বর্ণ লেখা হয়।"},
+    {"ধ্বনি ও বর্ণ","অঘোষ ও ঘোষ ধ্বনি","প্রতি বর্গের ১ম ও ২য় ধ্বনি অঘোষ (ক, খ), ৩য় ও ৪র্থ ঘোষ (গ, ঘ)। অল্পপ্রাণ: ১ম ও ৩য়; মহাপ্রাণ: ২য় ও ৪র্থ।"},
+    {"ধ্বনি ও বর্ণ","ণ-ত্ব ও ষ-ত্ব বিধান","ঋ, র, ষ-এর পরে সাধারণত ণ হয় (কৃষ্ণ, বর্ণ)। ই/উ-কারের পর প্রত্যয়ের স সাধারণত ষ হয় (ভবিষ্যৎ)। বিদেশি শব্দে এই বিধান খাটে না (কোরআন)।"},
+    {"শব্দ","তৎসম, তদ্ভব, দেশি, বিদেশি","তৎসম: সংস্কৃত থেকে অবিকৃত (চন্দ্র, সূর্য)। তদ্ভব: বদলে আসা (চাঁদ, হাত)। দেশি: এ দেশের (কুলা, ঢেঁকি)। বিদেশি: অন্য ভাষা থেকে (চেয়ার, কলম)।"},
+    {"শব্দ","সাধু ও চলিত রীতি","সাধুতে ক্রিয়া-সর্বনামের পূর্ণ রূপ (করিতেছে, তাহার); চলিতে সংক্ষিপ্ত রূপ (করছে, তার)। এক লেখায় দুই রীতি মেশানো যাবে না।"},
+    {"সমাস","সমাসের প্রকার","সমাস ৬ প্রকার: দ্বন্দ্ব, কর্মধারয়, তৎপুরুষ, বহুব্রীহি, দ্বিগু, অব্যয়ীভাব। ব্যাসবাক্য দিয়ে সমাস নির্ণয় করতে হয়।"},
+    {"সমাস","দ্বন্দ্ব ও কর্মধারয়","দ্বন্দ্ব: দুই পদেরই অর্থ প্রধান (মা-বাবা, দেনা-পাওনা)। কর্মধারয়: বিশেষণ+বিশেষ্য বা উপমান-উপমেয় (নীল আকাশ = নীলাকাশ; চাঁদের মতো মুখ = চাঁদমুখ)।"},
+    {"সমাস","তৎপুরুষ ও বহুব্রীহি","তৎপুরুষে পূর্বপদের বিভক্তি লোপ পায় (গাছ থেকে পড়া = গাছপড়া)। বহুব্রীহিতে অন্য অর্থ প্রধান (দশ আনন যার = দশানন)।"},
+    {"সমাস","দ্বিগু ও অব্যয়ীভাব","দ্বিগু: সংখ্যাবাচক পূর্বপদ + সমাহার (ত্রিভুজ, সপ্তাহ)। অব্যয়ীভাব: অব্যয় পূর্বে থেকে নতুন অর্থ (উপকূল, প্রতিদিন)।"},
+    {"কারক","কারক ও বিভক্তি","কারক ৬ প্রকার: কর্তা, কর্ম, করণ, সম্প্রদান, অপাদান, অধিকরণ। সম্বন্ধ ও সম্বোধন কারক নয়, পদ। কে/কার দ্বারা/কাকে/কোথা থেকে/কোথায় — প্রশ্নে কারক চেনা যায়।"},
+    {"কারক","করণ ও অপাদান","করণ: যার দ্বারা কাজ হয় (কলম দিয়ে লিখি)। অপাদান: যা থেকে বিচ্যুতি/শুরু (গাছ থেকে ফল পড়ে)।"},
+    {"কারক","সম্প্রদান ও অধিকরণ","সম্প্রদান: স্বত্ব ত্যাগ করে দান (ভিক্ষুককে ভিক্ষা দাও)। অধিকরণ: আধার/সময়/বিষয় (ঘরে থাকি, সকালে উঠি, গণিতে ভালো)।"},
+    {"সন্ধি","স্বরসন্ধি","অ/আ + অ/আ = আ (বিদ্যা+আলয়=বিদ্যালয়); ই/ঈ + ই/ঈ = ঈ; উ/ঊ + উ/ঊ = ঊ; অ/আ + ই/ঈ = এ (দেব+ইন্দ্র=দেবেন্দ্র); অ/আ + উ/ঊ = ও।"},
+    {"সন্ধি","ব্যঞ্জনসন্ধি","দিক্+অন্ত=দিগন্ত; সৎ+জন=সজ্জন; উৎ+চারণ=উচ্চারণ। নিয়ম: ক্,ট্,ত্,প্-এর পর ঘোষ ধ্বনি এলে তারা গ্,ড্,দ্,ব্ হয়।"},
+    {"সন্ধি","বিসর্গসন্ধি","নিঃ+চয়=নিশ্চয়; দুঃ+খ=দুঃখ (বিসর্গ থাকে); মনঃ+যোগ=মনোযোগ। বিসর্গের পর ক/খ/প/ফ থাকলে বিসর্গ সাধারণত থাকে।"},
+    {"উপসর্গ","বাংলা উপসর্গ","বাংলা উপসর্গ ২১টি: অ, আ, আন, আব, ইতি, উন, কদ, কু, নি, পাতি, বি, ভর, রাম, স, সা, সু, হা ইত্যাদি। যেমন: কু+কাজ=কুকাজ, সু+দিন=সুদিন।"},
+    {"উপসর্গ","তৎসম উপসর্গ","তৎসম উপসর্গ ২০টি: প্র, পরা, অপ, সম্, নি, অনু, অব, নির্, দুর্, বি, অধি, সু, উৎ, পরি, প্রতি, অভি, অতি, অপি, উপ, আ। যেমন: প্র+হার=প্রহার, উপ+কার=উপকার।"},
+    {"প্রত্যয়","কৃৎ ও তদ্ধিত প্রত্যয়","ধাতুর পরে কৃৎ প্রত্যয় (কর্+অনীয়=করণীয়); শব্দের পরে তদ্ধিত প্রত্যয় (বাংলা+আলি=বাঙালি)। প্রত্যয়ে নতুন শব্দ গঠিত হয়।"},
+    {"বাক্য","বাক্যের প্রকার","অর্থ অনুযায়ী বাক্য ৫ প্রকার: বিবৃতিমূলক, প্রশ্নবাচক, অনুজ্ঞাবাচক, ইচ্ছাবাচক, বিস্ময়বাচক। গঠন অনুযায়ী: সরল, জটিল, যৌগিক।"},
+    {"বাক্য","উদ্দেশ্য ও বিধেয়","বাক্যে যার সম্পর্কে বলা হয় = উদ্দেশ্য; উদ্দেশ্য সম্পর্কে যা বলা হয় = বিধেয়। ‘পাখি আকাশে ওড়ে’ — পাখি উদ্দেশ্য, আকাশে ওড়ে বিধেয়।"},
+    {"বাক্য","শুদ্ধ বাক্য","একই অর্থের শব্দ দুবার নয় (সকল ছাত্ররা নয়, সকল ছাত্র); কর্তা-ক্রিয়ার মিল রাখতে হয়; সাধু-চলিত মেশানো যাবে না।"},
+    {"শব্দভাণ্ডার","সমার্থক ও বিপরীত শব্দ","সমার্থক: আকাশ = গগন, অম্বর, ব্যোম। বিপরীত: আলো–অন্ধকার, সুখ–দুঃখ। পরীক্ষায় বাক্যে প্রয়োগসহ আসতে পারে।"},
+    {"শব্দভাণ্ডার","পারিভাষিক শব্দ","Parliament = সংসদ, Constitution = সংবিধান, Democracy = গণতন্ত্র, University = বিশ্ববিদ্যালয়, Editor = সম্পাদক।"},
+    {"শব্দভাণ্ডার","এক কথায় প্রকাশ","যা আগে দেখা যায়নি = অদৃষ্টপূর্ব; যার কোনো শত্রু নেই = অজাতশত্রু; যে উপকারীর উপকার স্বীকার করে = কৃতজ্ঞ।"}
+  };
+  String grammarCat="সব", grammarQuery=""; boolean grammarAnswer=false; int grammarQuiz=-1;
+  void showBanglaGrammar(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📖 বাংলা ব্যাকরণ",22,NAVY,true));
+    root.addView(tv("HSC বাংলা ২য় পত্রের দরকারি নিয়ম এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 সমাস, কারক, সন্ধি… খুঁজুন");
+    search.setText(grammarQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){grammarQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showBanglaGrammar());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:BANGLA_GRAMMAR)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(grammarCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(grammarCat)?grad(0xFF9D174D,PURPLE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{grammarCat=c;showBanglaGrammar();});}
+    // self-check quiz
+    LinearLayout q=col();q.setBackground(grad(0xFF9D174D,0xFF7C3AED,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(grammarQuiz>=0){String[] g=BANGLA_GRAMMAR[grammarQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — নিয়মটা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(grammarAnswer)q.addView(tv(g[2],14,0xFFFFE4E6,false),lp(-1,-2,8));
+      Button ans=btn(grammarAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF9D174D);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{grammarAnswer=!grammarAnswer;showBanglaGrammar();});}
+    Button rnd=btn(grammarQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF9D174D);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{grammarQuiz=new Random().nextInt(BANGLA_GRAMMAR.length);grammarAnswer=false;showBanglaGrammar();});
+    int shown=0;
+    for(String[] g:BANGLA_GRAMMAR){
+      if(!grammarCat.equals("সব")&&!g[0].equals(grammarCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:grammarQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF9D174D,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","বাংলা ব্যাকরণ");
+        n.put("subject","বাংলা");n.put("topic",g[0]);n.put("title","📖 "+g[1]);
+        n.put("body",g[2]);n.put("tags","বাংলা,ব্যাকরণ,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF9D174D);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("bangla grammar",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("bangla grammar",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — বিস্তারিত ও ব্যতিক্রমের জন্য বোর্ড বই/ব্যাকরণ বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
 
