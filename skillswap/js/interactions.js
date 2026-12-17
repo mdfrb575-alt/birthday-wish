@@ -39,7 +39,7 @@ renderCarousel(){
  document.querySelectorAll("[data-car]").forEach(b=>b.onclick=()=>{this.carIndex=+b.dataset.car;this.renderCarousel();this.autoCar()});
 },
 autoCar(){clearInterval(this.carTimer);this.carTimer=setInterval(()=>{this.carIndex=(this.carIndex+1)%window.DATA.testimonials.length;this.renderCarousel()},6000)},
-setLang(l){this.lang=l;localStorage.setItem("skillswap-lang",l);this.render();const q=document.getElementById("searchInput").value.trim();if(q)this.doSearch(q,false)},
+setLang(l){this.lang=l;localStorage.setItem("skillswap-lang",l);this.render();document.dispatchEvent(new CustomEvent("skillswap-lang"));const q=document.getElementById("searchInput").value.trim();if(q)this.doSearch(q,false)},
 doSearch(q,scroll=true){
  const query=q.trim().toLowerCase(),res=document.getElementById("searchResult");
  document.getElementById("suggestions").hidden=true;

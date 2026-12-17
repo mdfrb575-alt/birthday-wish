@@ -23,8 +23,8 @@
  document.getElementById("searchForm").onsubmit=e=>{e.preventDefault();SS.doSearch(input.value)};
  document.getElementById("carPrev").onclick=()=>{SS.carIndex=(SS.carIndex-1+window.DATA.testimonials.length)%window.DATA.testimonials.length;SS.renderCarousel();SS.autoCar()};
  document.getElementById("carNext").onclick=()=>{SS.carIndex=(SS.carIndex+1)%window.DATA.testimonials.length;SS.renderCarousel();SS.autoCar()};
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
- document.querySelectorAll(".reveal").forEach(el=>io.observe(el));setTimeout(()=>document.querySelectorAll(".hero .reveal").forEach(el=>el.classList.add("in")),150);
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:0,rootMargin:"140px 0px"});
+ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));document.querySelectorAll(".hero .reveal").forEach(el=>el.classList.add("in"));
  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
  let deferred=null;const ib=document.getElementById("installBtn");
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;ib.hidden=false});

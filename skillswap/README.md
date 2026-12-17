@@ -23,6 +23,14 @@ Open `index.html` in a browser, or serve the folder:
 4. Your site appears at `https://<username>.github.io/skillswap/` within a minute or two.
 
 ## Notes
-- Profiles, statistics, testimonials and skill counts are clearly marked sample/demo data.
-- Log In / Join / profile actions show a "coming soon" notice — no fake backend.
-- Ready for future Supabase integration (auth, profiles, matching).
+- Sample profiles, statistics, testimonials and skill counts are clearly marked sample/demo data.
+- Real platform features (js/app.js + js/catalog.js): email/password signup & login
+  (PBKDF2-hashed passwords), profiles with teach/learn skills, 48-skill searchable
+  catalog with examples, real-member explore with match %, swap requests, messaging,
+  session scheduling/completion, skill credits (50 welcome, 10 per session), trust
+  score from reviews, learning passport, and notifications.
+- Storage is the existing Firebase RTDB (secret-hangout) using derived
+  `sh-<hash>` topics. PROTOTYPE SECURITY: records sit at predictable paths, so
+  anyone who knows an email could read its password hash or overwrite a record.
+  Do not reuse important passwords. Before public launch, move to Firebase Auth
+  with security rules (or Supabase) — the UI/data model here carries over.

@@ -6,7 +6,7 @@
  if(cv&&!reduced){
   const ctx=cv.getContext("2d");let W,H,pts=[],run=true;
   function size(){W=cv.width=hero.offsetWidth;H=cv.height=hero.offsetHeight;
-   const n=Math.min(90,Math.max(26,Math.floor(W/16)));
+   const n=Math.min(48,Math.max(18,Math.floor(W/26)));
    pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.9+.7}));}
   size();addEventListener("resize",size,{passive:true});
   new IntersectionObserver(e=>run=e[0].isIntersecting).observe(hero);
@@ -54,7 +54,7 @@
    const raw=el.textContent,target=parseInt(raw.replace(/[^0-9]/g,""),10),suffix=raw.replace(/[0-9,]/g,"");
    if(reduced||!target)return;
    const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();
-    const t0=performance.now(),dur=1700;
+    const t0=performance.now(),dur=900;
     (function tick(t){const p=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-p,4);
      el.textContent=Math.round(target*ease).toLocaleString("en-US")+suffix;
      if(p<1)requestAnimationFrame(tick);})(t0);
@@ -65,16 +65,14 @@
  /* --- GSAP entrance + ScrollTrigger --- */
  if(window.gsap&&!reduced){
   gsap.registerPlugin(ScrollTrigger);
-  gsap.from(".hero-copy > *",{y:44,opacity:0,duration:1,stagger:.13,ease:"power3.out",delay:.1});
-  gsap.from(".float-card,.match-card,.swap-badge",{y:60,opacity:0,scale:.92,duration:1.1,stagger:.16,ease:"back.out(1.5)",delay:.45,clearProps:"opacity,scale"});
+  gsap.from(".hero-copy > *",{y:20,opacity:0,duration:.45,stagger:.05,ease:"power2.out"});
+  gsap.from(".float-card,.match-card,.swap-badge",{y:24,opacity:0,scale:.97,duration:.5,stagger:.06,ease:"power2.out",clearProps:"opacity,scale"});
   gsap.utils.toArray(".section-head,.cta-inner").forEach(el=>{
-   gsap.from(el,{y:52,opacity:0,duration:1,ease:"power3.out",
-    scrollTrigger:{trigger:el,start:"top 86%"}});});
+   gsap.from(el,{y:18,opacity:0,duration:.4,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 94%"}});});
   [".cat-grid",".steps",".partner-grid",".feat-grid"].forEach(sel=>{
    const grid=document.querySelector(sel);if(!grid)return;
-   gsap.from(grid.children,{y:56,opacity:0,duration:.9,stagger:.09,ease:"power3.out",
-    scrollTrigger:{trigger:grid,start:"top 88%"},clearProps:"transform,opacity"});});
-  gsap.to(".orb.o1",{y:90,scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:1.2}});
-  gsap.to(".hero-visual",{y:-46,scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:1.2}});
+   gsap.from(grid.children,{y:16,opacity:0,duration:.35,stagger:.03,ease:"power2.out",scrollTrigger:{trigger:grid,start:"top 96%"},clearProps:"transform,opacity"});});
+  gsap.to(".orb.o1",{y:90,scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:.4}});
+  gsap.to(".hero-visual",{y:-46,scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:.4}});
  }
 })();
