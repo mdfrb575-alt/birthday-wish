@@ -167,3 +167,5 @@ Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34
 - **সবার জন্য level (v8.2.0):** 🎓 প্রথমবার ঢুকলেই level বাছতে হয় — প্রাথমিক (১ম–৫ম), ষষ্ঠ–অষ্টম/JSC, SSC, HSC, বিশ্ববিদ্যালয়, চাকরি/ভর্তি প্রস্তুতি। ভেতরের হোম, Revision Library, সব খুঁজুন আর উদাহরণ নোট সেই level অনুযায়ী সাজানো থাকে (যেমন প্রাথমিকে HSC-র রসায়ন/উচ্চতর গণিত দেখায় না, HSC checklist শুধু HSC-তে); হোমের level কার্ড থেকে যেকোনো সময় বদলানো যায়, নিজের নোট মুছে যায় না
 
 - **Scientific calculator + AI সহকারী (v8.5.0):** পূর্ণ বৈজ্ঞানিক ক্যালকুলেটর — বড় display, SHIFT/ALPHA/MODE, D-pad কার্সর, trig/log, SOLVE, ∫dx, d/dx, Σ/Π, MATRIX/VECTOR/STAT/CMPLX, S⇔D ভগ্নাংশ, history। 🤖 AI পড়ার সহকারী — ব্যবহারকারীর নিজের Gemini API key (অ্যাপে কোনো key বসানো নেই, key শুধু ফোনে থাকে), বাংলায় ব্যাখ্যা, নোটের সারাংশ, কুইজ, ছবির নোটও পড়তে পারে।
+
+- **AI model auto-fix (v8.5.1):** Gemini model এখন `auto` — অ্যাপ key দিয়ে Google-এর ListModels দেখে ওই key-তে চলতি model বেছে নেয় (নতুন key-তে পুরোনো `gemini-2.5-flash` 404 দিত), একটা model 404 দিলে পরেরটা নিজে try করে, যেটা চলল সেটা মনে রাখে।

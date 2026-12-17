@@ -806,7 +806,7 @@ public class MainActivity extends Activity {
     section(body,"সেটিংস",null);
     body.addView(wideCard(dark()?"☀️":"🌙",dark()?"হালকা মোড":"রাতের মোড","চোখের আরামের জন্য রং বদলাও",PURPLE,
       ()->{prefs().edit().putBoolean("dark",!dark()).apply();showHome();}),lp(-1,-2,12));
-    body.addView(wideCard("🤖","AI পড়ার সহকারী (Gemini key)",aiKey().isEmpty()?"নিজের key বসাও — অ্যাপে কোনো key নেই":"Key বসানো আছে ✓ • "+aiModel(),0xFF7C3AED,()->showAiAssistant()),lp(-1,-2,12));
+    body.addView(wideCard("🤖","AI পড়ার সহকারী (Gemini key)",aiKey().isEmpty()?"নিজের key বসাও — অ্যাপে কোনো key নেই":"Key বসানো আছে ✓ • "+aiModelLabel(),0xFF7C3AED,()->showAiAssistant()),lp(-1,-2,12));
     body.addView(wideCard("🔐",prefs().getString("pinHash","").isEmpty()?"অ্যাপ lock (PIN)":"অ্যাপ lock চালু ✓",
       "৪ সংখ্যার PIN দিয়ে নোট সুরক্ষিত রাখো",0xFF111827,()->showPinSettings()),lp(-1,-2,12));
     body.addView(wideCard("💾","Backup","নোট Drive-এ সুরক্ষিত রাখো",0xFF059669,()->exportBackup()),lp(-1,-2,12));
@@ -3184,8 +3184,15 @@ public class MainActivity extends Activity {
   java.util.List<String[]> aiChat=new ArrayList<>(); // {role user/model, text}
   LinearLayout aiChatBox; EditText aiInput; Button aiSendBtn; TextView aiStatus;
   String aiKey(){return prefs().getString("geminiKey","").trim();}
-  String aiModel(){String m=prefs().getString("geminiModel","gemini-2.5-flash").trim();
-    return m.isEmpty()?"gemini-2.5-flash":m;}
+  // v8.5.1: "auto" = ask Google (ListModels) which models this key can use, then
+  // try them in preference order. A stored gemini-2.5-flash is the old default and
+  // new keys get 404 on it, so treat it as auto too.
+  String aiModel(){String m=prefs().getString("geminiModel","auto").trim();
+    if(m.startsWith("models/"))m=m.substring(7);
+    if(m.isEmpty()||m.equalsIgnoreCase("gemini-2.5-flash"))return "auto";
+    return m;}
+  String aiModelLabel(){String m=aiModel();
+    return m.equals("auto")?"auto (অ্যাপ নিজে চলতি model খুঁজে নেবে)":m;}
   void showAiAssistant(){showAiAssistant(null,"");}
   void showAiAssistant(JSONObject note,String preset){
     aiNote=note;
@@ -3235,7 +3242,7 @@ public class MainActivity extends Activity {
     delK.setOnClickListener(v->{prefs().edit().remove("geminiKey").apply();aiKeyStatus();
       toast("Key মুছে গেছে");});
     EditText modelIn=new EditText(this);modelIn.setText(aiModel());
-    modelIn.setHint("Model (যেমন gemini-2.5-flash)");
+    modelIn.setHint("Model: auto রাখো — অ্যাপ নিজে চলতি model খুঁজে নেবে");
     modelIn.setBackground(cardBg(cardC(),14));modelIn.setTextColor(inkC());modelIn.setHintTextColor(mutC());
     modelIn.setTextSize(13.5f);modelIn.setSingleLine(true);pad(modelIn,14,10,14,10);
     kc.addView(modelIn,lp(-1,-2,10));
@@ -3297,7 +3304,7 @@ public class MainActivity extends Activity {
     if(aiStatus==null)return;
     String k=aiKey();
     aiStatus.setText(k.isEmpty()?"এখনো key বসানো হয়নি — নিচে বসাও, ফ্রি key Google AI Studio থেকে পাওয়া যায়।"
-      :"Key বসানো আছে ✓ (••••"+k.substring(Math.max(0,k.length()-4))+")  •  Model: "+aiModel());
+      :"Key বসানো আছে ✓ (••••"+k.substring(Math.max(0,k.length()-4))+")  •  Model: "+aiModelLabel());
   }
   void aiPickNote(){
     java.util.List<JSONObject> ns=list();
@@ -3400,6 +3407,66 @@ public class MainActivity extends Activity {
         .setNegativeButton("এখানেই থাকো",null).show();
     }catch(Exception e){toast("সেভ হয়নি");}
   }
+
+  // Preferred order: newest stable Flash first, then lite, then older Flash.
+  // Anything Google lists for this key that is not here is appended after.
+  static final String[] AI_PREFERRED={
+    "gemini-3.8-flash","gemini-3.7-flash","gemini-3.6-flash","gemini-3.5-flash",
+    "gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3-flash-preview",
+    "gemini-2.5-flash-lite","gemini-2.5-flash"};
+  boolean aiModelUsable(String m){
+    if(m==null||!m.startsWith("gemini-"))return false;
+    String[] bad={"tts","live","image","imagen","veo","embedding","audio",
+      "robotics","computer-use","aqa","native-audio"};
+    for(String b:bad)if(m.contains(b))return false;
+    return true;}
+  // Ask Google which models this key can actually use (GET v1beta/models).
+  // Returns candidates in try-order; falls back to the preferred list if the
+  // list call itself fails (the generate call will then surface the real error).
+  java.util.List<String> aiCandidates(String key,String chosen){
+    java.util.List<String> out=new ArrayList<>();
+    java.util.List<String> available=new ArrayList<>();
+    try{
+      URL u=new URL("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000");
+      HttpURLConnection c=(HttpURLConnection)u.openConnection();
+      c.setRequestMethod("GET");c.setConnectTimeout(15000);c.setReadTimeout(30000);
+      c.setRequestProperty("x-goog-api-key",key);
+      int code=c.getResponseCode();
+      InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();
+      String resp=in!=null?readAll(in):"";
+      if(code>=200&&code<300){
+        JSONArray ms=new JSONObject(resp).optJSONArray("models");
+        if(ms!=null)for(int i=0;i<ms.length();i++){
+          JSONObject mo=ms.getJSONObject(i);
+          String name=mo.optString("name");
+          if(name.startsWith("models/"))name=name.substring(7);
+          JSONArray methods=mo.optJSONArray("supportedGenerationMethods");
+          boolean gen=false;
+          if(methods!=null)for(int j=0;j<methods.length();j++)
+            if(methods.optString(j).equals("generateContent"))gen=true;
+          if(gen&&aiModelUsable(name)&&!available.contains(name))available.add(name);}}
+    }catch(Exception e){/* fall through to preferred list */}
+    if(!chosen.equals("auto")&&aiModelUsable(chosen)
+        &&(available.isEmpty()||available.contains(chosen)))out.add(chosen);
+    if(available.isEmpty()){
+      for(String m:AI_PREFERRED)if(!out.contains(m))out.add(m);
+    }else{
+      for(String m:AI_PREFERRED)
+        if(available.contains(m)&&!out.contains(m))out.add(m);
+      // then any other listed Flash (newest-looking first), then the rest
+      java.util.List<String> rest=new ArrayList<>();
+      for(String m:available)if(!out.contains(m))rest.add(m);
+      Collections.sort(rest,(a,b)->{
+        int fa=a.contains("flash")?0:1,fb=b.contains("flash")?0:1;
+        if(fa!=fb)return fa-fb;
+        int pa=a.contains("preview")?1:0,pb=b.contains("preview")?1:0;
+        if(pa!=pb)return pa-pb;
+        return b.compareTo(a);});
+      for(String m:rest)out.add(m);
+    }
+    if(out.size()>12)out=new ArrayList<>(out.subList(0,12));
+    return out;
+  }
   void aiAsk(String question,boolean isTest){
     if(aiBusy){toast("আগের উত্তর আসছে — একটু অপেক্ষা করো");return;}
     String key=aiKey();
@@ -3407,10 +3474,11 @@ public class MainActivity extends Activity {
     aiBusy=true;
     if(aiSendBtn!=null){aiSendBtn.setEnabled(false);aiSendBtn.setText("⏳ AI ভাবছে…");}
     if(!isTest){aiChat.add(new String[]{"user",question});aiRenderChat();}
-    final String model=aiModel();
+    final String chosen=aiModel();
     final JSONObject note=aiNote;
     new Thread(()->{
-      String answer=null,error=null;
+      String answer=null,error=null,usedModel=null;
+      StringBuilder tried=new StringBuilder();
       try{
         JSONObject payload=new JSONObject();
         JSONObject sys=new JSONObject();
@@ -3452,44 +3520,66 @@ public class MainActivity extends Activity {
         JSONObject gen=new JSONObject();
         gen.put("temperature",0.7);gen.put("maxOutputTokens",2048);
         payload.put("generationConfig",gen);
-        URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/"
-          +model+":generateContent");
-        HttpURLConnection con=(HttpURLConnection)url.openConnection();
-        con.setRequestMethod("POST");con.setConnectTimeout(20000);con.setReadTimeout(60000);
-        con.setDoOutput(true);
-        con.setRequestProperty("Content-Type","application/json");
-        con.setRequestProperty("x-goog-api-key",key);
-        OutputStream os=con.getOutputStream();
-        os.write(payload.toString().getBytes("UTF-8"));os.close();
-        int code=con.getResponseCode();
-        InputStream in=code>=200&&code<300?con.getInputStream():con.getErrorStream();
-        String resp=in!=null?readAll(in):"";
-        if(code>=200&&code<300){
-          JSONObject r=new JSONObject(resp);
-          JSONArray cand=r.optJSONArray("candidates");
-          if(cand!=null&&cand.length()>0){
-            JSONArray parts=cand.getJSONObject(0).optJSONObject("content")!=null
-              ?cand.getJSONObject(0).getJSONObject("content").optJSONArray("parts"):null;
-            StringBuilder sb=new StringBuilder();
-            if(parts!=null)for(int i=0;i<parts.length();i++)
-              sb.append(parts.getJSONObject(i).optString("text"));
-            answer=sb.toString().trim();}
-          if(answer==null||answer.isEmpty())
-            error="AI উত্তর দিতে পারেনি (হয়তো প্রশ্নটা আটকে গেছে) — অন্যভাবে লিখে আবার চেষ্টা করো।";
-        }else if(code==400)error="অনুরোধ ঠিক হয়নি (400) — model-এর নামটা দেখো: "+model;
-        else if(code==401||code==403)error="API key কাজ করছে না ("+code+") — key-টা ঠিকমতো বসানো হয়েছে কিনা দেখো, দরকার হলে AI Studio থেকে নতুন key নাও।";
-        else if(code==404)error="এই model পাওয়া যাচ্ছে না (404): "+model+" — model বদলে gemini-2.5-flash দাও।";
-        else if(code==429)error="ফ্রি quota শেষ / বেশি অনুরোধ (429) — কিছুক্ষণ পরে আবার চেষ্টা করো।";
-        else error="Google থেকে উত্তর এলো না ("+code+") — internet দেখে আবার চেষ্টা করো।";
+        // Try each candidate model; 404 (model not available to this key)
+        // moves on to the next one instead of failing the whole request.
+        for(String model:aiCandidates(key,chosen)){
+          if(tried.length()>0)tried.append(", ");
+          tried.append(model);
+          URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/"
+            +model+":generateContent");
+          HttpURLConnection con=(HttpURLConnection)url.openConnection();
+          con.setRequestMethod("POST");con.setConnectTimeout(20000);con.setReadTimeout(60000);
+          con.setDoOutput(true);
+          con.setRequestProperty("Content-Type","application/json");
+          con.setRequestProperty("x-goog-api-key",key);
+          OutputStream os=con.getOutputStream();
+          os.write(payload.toString().getBytes("UTF-8"));os.close();
+          int code=con.getResponseCode();
+          InputStream in=code>=200&&code<300?con.getInputStream():con.getErrorStream();
+          String resp=in!=null?readAll(in):"";
+          if(code>=200&&code<300){
+            JSONObject r=new JSONObject(resp);
+            JSONArray cand=r.optJSONArray("candidates");
+            if(cand!=null&&cand.length()>0){
+              JSONArray parts=cand.getJSONObject(0).optJSONObject("content")!=null
+                ?cand.getJSONObject(0).getJSONObject("content").optJSONArray("parts"):null;
+              StringBuilder sb=new StringBuilder();
+              if(parts!=null)for(int i=0;i<parts.length();i++)
+                sb.append(parts.getJSONObject(i).optString("text"));
+              answer=sb.toString().trim();}
+            if(answer==null||answer.isEmpty()){
+              error="AI উত্তর দিতে পারেনি (হয়তো প্রশ্নটা আটকে গেছে) — অন্যভাবে লিখে আবার চেষ্টা করো।";
+              answer=null;
+            }else{
+              usedModel=model;
+              // Remember the model that worked so the status line shows it.
+              prefs().edit().putString("geminiModel",model).apply();
+            }
+            break;
+          }else if(code==404){
+            continue; // this key cannot use that model — try the next candidate
+          }else if(code==400&&(resp.contains("NOT_FOUND")||resp.contains("not found")
+              ||resp.contains("is not supported"))){
+            continue;
+          }else if(code==400){error="অনুরোধ ঠিক হয়নি (400) — প্রশ্নটা অন্যভাবে লিখে আবার চেষ্টা করো।";break;}
+          else if(code==401||code==403){error="API key কাজ করছে না ("+code+") — key-টা ঠিকমতো বসানো হয়েছে কিনা দেখো, দরকার হলে AI Studio থেকে নতুন key নাও।";break;}
+          else if(code==429){error="ফ্রি quota শেষ / বেশি অনুরোধ (429) — কিছুক্ষণ পরে আবার চেষ্টা করো।";break;}
+          else{error="Google থেকে উত্তর এলো না ("+code+") — internet দেখে আবার চেষ্টা করো।";break;}
+        }
+        if(answer==null&&error==null)
+          error="তোমার key দিয়ে কোনো model-ই চলল না (404)। চেষ্টা করা হয়েছে: "
+            +tried+"। AI Studio থেকে নতুন key নিয়ে আবার বসাও, "
+            +"আর model-এর ঘরে auto রাখো।";
       }catch(java.net.UnknownHostException e){error="Internet নেই — net চালু করে আবার চেষ্টা করো।";}
       catch(java.net.SocketTimeoutException e){error="সময় বেশি লাগছে — আবার চেষ্টা করো।";}
       catch(Exception e){error="কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।";}
-      final String fa=answer,fe=error;
+      final String fa=answer,fe=error,fm=usedModel;
       runOnUiThread(()->{
         aiBusy=false;
         if(aiSendBtn!=null){aiSendBtn.setEnabled(true);aiSendBtn.setText("🤖 AI-কে জিজ্ঞেস করো");}
+        aiKeyStatus();
         if(isTest){
-          if(fa!=null)toast("✅ Key ঠিক আছে — AI তৈরি!");
+          if(fa!=null)toast("✅ Key ঠিক আছে — AI তৈরি! Model: "+fm);
           else new AlertDialog.Builder(this).setTitle("Key যাচাই").setMessage(fe)
             .setPositiveButton("ঠিক আছে",null).show();
           return;}
