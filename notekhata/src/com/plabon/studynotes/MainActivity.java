@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
   void pad(View v,int a,int b,int c,int d){v.setPadding(dp(a),dp(b),dp(c),dp(d));}
   LinearLayout.LayoutParams lp(int w,int h,int mt){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h);p.topMargin=dp(mt);return p;}
 
-  @Override protected void onCreate(Bundle s){super.onCreate(s);load();
+  @Override protected void onCreate(Bundle s){super.onCreate(s);load();touchStreak();updateWidget();
     Uri data=getIntent().getData();
     for(JSONObject o:list())if(o.optLong("remindAt")>System.currentTimeMillis())scheduleReminder(o);
     if(data!=null && data.getQueryParameter("n")!=null){showHome();importCode(data.getQueryParameter("n"));}
@@ -172,6 +172,20 @@ public class MainActivity extends Activity {
     stats.addView(statCard("📝",list().size()+"","নোট"),new LinearLayout.LayoutParams(0,-2,1));
     View g2=new View(this);stats.addView(g2,new LinearLayout.LayoutParams(dp(10),1));
     stats.addView(statCard("💾",storageText(),"ফোনে জায়গা"),new LinearLayout.LayoutParams(0,-2,1));
+
+    // streak + study tools
+    LinearLayout streakCard=row();streakCard.setBackground(grad(0xFFEA580C,AMBER,16));pad(streakCard,16,14,16,14);
+    body.addView(streakCard,lp(-1,-2,12));
+    streakCard.addView(tv("🔥",30,Color.WHITE,false));
+    LinearLayout stx=col();stx.setPadding(dp(10),0,0,0);streakCard.addView(stx,new LinearLayout.LayoutParams(0,-2,1));
+    stx.addView(tv(streakDays()+" দিনের streak!",18,Color.WHITE,true));
+    stx.addView(tv("সেরা: "+prefs().getInt("bestStreak",streakDays())+" দিন  •  প্রতিদিন একটু পড়লেই streak বাড়বে",12,Color.WHITE,false));
+    LinearLayout studyRow=row();body.addView(studyRow,lp(-1,-2,10));
+    Button flashB=btn("🃏 Flashcard",PURPLE,Color.WHITE);studyRow.addView(flashB,new LinearLayout.LayoutParams(0,-2,1));
+    flashB.setOnClickListener(v->showFlashcards());
+    View sg=new View(this);studyRow.addView(sg,new LinearLayout.LayoutParams(dp(10),1));
+    Button quizB=btn("❓ Quiz খেলো",Color.WHITE,PURPLE);studyRow.addView(quizB,new LinearLayout.LayoutParams(0,-2,1));
+    quizB.setOnClickListener(v->startQuiz());
 
     // book chips
     HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
@@ -1051,6 +1065,7 @@ public class MainActivity extends Activity {
         +"• নিজের Google Drive-এও রাখা যায় (15 GB ফ্রি)\n"
         +"• এক নোটে অনেক পৃষ্ঠা, বিষয় অনুযায়ী filter, dark mode (🌙) আর revision reminder আছে\n"
         +"• 🏷️ tag, ⭐ প্রিয় নোট আর 📊 পড়ার হিসাব আছে\n"
+        +"• 🃏 Flashcard, ❓ Quiz, 🔥 streak আর home screen widget আছে\n"
         +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
         +"• শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই\n"
@@ -1136,6 +1151,7 @@ public class MainActivity extends Activity {
     root.addView(info,lp(-1,-2,14));
     info.addView(tv("📚 বই "+books().size()+"টা  •  🎓 বিষয় "+subjects().size()+"টা  •  🏷️ tag "+allTags().size()+"টা  •  📌 pin "+pins+"টা",14,NAVY,true));
     info.addView(tv("🗓️ গত ৭ দিনে নতুন নোট: "+thisWeek+"টা",14,MUT,false),lp(-1,-2,6));
+    info.addView(tv("🔥 Streak: "+streakDays()+" দিন (সেরা "+prefs().getInt("bestStreak",streakDays())+" দিন)  •  🃏 Flashcard "+allCards().size()+"টা",14,MUT,false),lp(-1,-2,6));
     if(most!=null&&most.optInt("views")>0)
       info.addView(tv("🔥 সবচেয়ে বেশি খোলা: "+most.optString("title")+" ("+most.optInt("views")+" বার)",14,MUT,false),lp(-1,-2,6));
     root.addView(tv("📈 গত ৭ দিনের পড়া (নোট খোলা + revision)",15,PURPLE,true),lp(-1,-2,20));
@@ -1172,6 +1188,157 @@ public class MainActivity extends Activity {
       r.addView(tv("  "+en.getValue(),13,MUT,true));
     }
     if(bySubject.isEmpty())root.addView(tv("এখনো নোট নেই।",14,MUT,false),lp(-1,-2,12));
+    setContentView(sv);
+  }
+
+  // ---------- streak / widget ----------
+  String dayKey(long t){return new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH).format(new Date(t));}
+  void touchStreak(){try{
+    String today=dayKey(System.currentTimeMillis());
+    String last=prefs().getString("lastStudyDay","");
+    int cur=prefs().getInt("streak",0);
+    if(!today.equals(last)){
+      String yesterday=dayKey(System.currentTimeMillis()-86400000L);
+      cur=yesterday.equals(last)?cur+1:1;
+      int best=Math.max(prefs().getInt("bestStreak",0),cur);
+      prefs().edit().putString("lastStudyDay",today).putInt("streak",cur).putInt("bestStreak",best).apply();
+    }}catch(Exception e){}}
+  int streakDays(){touchStreak();return Math.max(1,prefs().getInt("streak",1));}
+  void updateWidget(){try{
+    android.appwidget.AppWidgetManager mgr=android.appwidget.AppWidgetManager.getInstance(this);
+    int[] ids=mgr.getAppWidgetIds(new ComponentName(this,NoteWidgetProvider.class));
+    if(ids.length>0){Intent i=new Intent(this,NoteWidgetProvider.class);
+      i.setAction(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+      i.putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS,ids);sendBroadcast(i);}
+  }catch(Exception e){}}
+
+  // ---------- flashcards ----------
+  JSONArray flashCards(){try{return new JSONArray(prefs().getString("flashcards","[]"));}catch(Exception e){return new JSONArray();}}
+  void saveFlashCards(JSONArray a){prefs().edit().putString("flashcards",a.toString()).apply();}
+  List<String[]> allCards(){
+    List<String[]> r=new ArrayList<>();
+    JSONArray a=flashCards();
+    for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);
+      if(o!=null)r.add(new String[]{o.optString("q"),o.optString("a"),o.optString("subject","আমার card")});}
+    for(JSONObject o:list()){
+      String body=o.optString("body").trim();
+      if(body.isEmpty())continue;
+      String back=body.length()>320?body.substring(0,320)+"…":body;
+      r.add(new String[]{o.optString("title")+" — মনে আছে?",back,o.optString("subject")+" › "+o.optString("topic")});
+    }
+    return r;
+  }
+  void showFlashcards(){
+    List<String[]> cards=allCards();
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🃏 Flashcard",22,NAVY,true));
+    root.addView(tv("Card-এ চাপ দিলে উত্তর দেখা যাবে। নিজের card বানাতে পারো, নোট থেকেও card তৈরি হয়।",13,MUT,false),lp(-1,-2,8));
+    Button add=btn("＋ নিজের card বানাও",PURPLE,Color.WHITE);root.addView(add,lp(-1,dp(50),14));
+    add.setOnClickListener(v->addFlashDialog());
+    if(cards.isEmpty()){root.addView(tv("এখনো card নেই — নোটে লেখা যোগ করো বা নিজের card বানাও।",15,MUT,false),lp(-1,-2,24));setContentView(sv);return;}
+    Button study=btn("▶️ পড়া শুরু করো ("+cards.size()+" card)",Color.WHITE,PURPLE);
+    root.addView(study,lp(-1,dp(52),12));
+    study.setOnClickListener(v->{List<String[]> sh=new ArrayList<>(cards);Collections.shuffle(sh);studyCard(sh,0,0);});
+    for(String[] c:cards){
+      LinearLayout card=col();card.setBackground(cardBg(Color.WHITE,16));pad(card,16,14,16,14);root.addView(card,lp(-1,-2,10));
+      card.addView(tv(c[2],12,PURPLE,true));
+      card.addView(tv(c[0],16,NAVY,true),lp(-1,-2,4));
+    }
+    setContentView(sv);
+  }
+  void addFlashDialog(){
+    LinearLayout box=col();pad(box,18,8,18,4);
+    EditText q=new EditText(this);q.setHint("প্রশ্ন, যেমন: ডট গুণের সূত্র কী?");box.addView(q);
+    EditText a=new EditText(this);a.setHint("উত্তর");a.setMinLines(3);a.setGravity(Gravity.TOP);box.addView(a,lp(-1,-2,10));
+    new AlertDialog.Builder(this).setTitle("🃏 নতুন Flashcard").setView(box)
+      .setPositiveButton("সেভ করো",(d,w)->{
+        String qq=q.getText().toString().trim(),aa=a.getText().toString().trim();
+        if(qq.isEmpty()||aa.isEmpty()){toast("প্রশ্ন আর উত্তর দুটোই দাও");return;}
+        try{JSONArray arr=flashCards();JSONObject o=new JSONObject();
+          o.put("q",qq);o.put("a",aa);o.put("subject","আমার card");arr.put(o);saveFlashCards(arr);
+          toast("Card সেভ হয়েছে ✓");showFlashcards();}catch(Exception e){}})
+      .setNegativeButton("বাতিল",null).show();
+  }
+  void studyCard(List<String[]> cards,int idx,int known){
+    if(idx>=cards.size()){
+      logActivity("flash");touchStreak();updateWidget();
+      new AlertDialog.Builder(this).setTitle("🎉 পড়া শেষ!")
+        .setMessage(cards.size()+"টা card-এর মধ্যে "+known+"টা জানতে।\n🔥 Streak: "+streakDays()+" দিন")
+        .setPositiveButton("ঠিক আছে",(d,w)->showFlashcards()).show();return;
+    }
+    String[] c=cards.get(idx);
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);hr.addView(back);back.setOnClickListener(v->showFlashcards());
+    hr.addView(tv("  🃏 "+(idx+1)+" / "+cards.size(),16,NAVY,true));
+    LinearLayout card=col();card.setBackground(grad(0xFF4C1D95,BLUE,22));pad(card,22,34,22,34);
+    card.setGravity(Gravity.CENTER);root.addView(card,lp(-1,dp(300),20));
+    card.addView(tv(c[2],13,0xFFDDD6FE,true));
+    TextView main=tv(c[0],22,Color.WHITE,true);main.setGravity(Gravity.CENTER);card.addView(main,lp(-1,-2,14));
+    TextView hint=tv("👆 চাপ দিলে উত্তর",13,0xFFDDD6FE,false);hint.setGravity(Gravity.CENTER);card.addView(hint,lp(-1,-2,18));
+    boolean[] flipped={false};
+    card.setOnClickListener(v->{if(!flipped[0]){flipped[0]=true;main.setText(c[1]);main.setTextSize(18);hint.setText("কেমন হলো? নিচে বলো 👇");}});
+    LinearLayout r=row();root.addView(r,lp(-1,-2,18));
+    Button no=btn("😅 জানি না",Color.WHITE,0xFFDC2626);r.addView(no,new LinearLayout.LayoutParams(0,dp(54),1));
+    no.setOnClickListener(v->studyCard(cards,idx+1,known));
+    View g=new View(this);r.addView(g,new LinearLayout.LayoutParams(dp(10),1));
+    Button yes=btn("✅ জানি",PURPLE,Color.WHITE);r.addView(yes,new LinearLayout.LayoutParams(0,dp(54),1));
+    yes.setOnClickListener(v->studyCard(cards,idx+1,known+1));
+    setContentView(sv);
+  }
+
+  // ---------- quiz ----------
+  void startQuiz(){
+    List<JSONObject> ns=new ArrayList<>();
+    for(JSONObject o:list())if(!o.optString("title").isEmpty())ns.add(o);
+    if(ns.size()<2){toast("Quiz-এর জন্য অন্তত ২টা নোট লাগবে");return;}
+    Collections.shuffle(ns);
+    List<JSONObject> qs=ns.subList(0,Math.min(10,ns.size()));
+    quizStep(new ArrayList<>(qs),0,0);
+  }
+  void quizStep(List<JSONObject> qs,int idx,int score){
+    if(idx>=qs.size()){
+      logActivity("quiz");touchStreak();updateWidget();
+      String msg=score==qs.size()?"সব ঠিক! অসাধারণ 🏆":score>=qs.size()*0.6?"ভালো হয়েছে! 🎉":"আরেকটু পড়লেই হবে 💪";
+      new AlertDialog.Builder(this).setTitle("❓ Quiz শেষ")
+        .setMessage("Score: "+score+" / "+qs.size()+"\n"+msg+"\n🔥 Streak: "+streakDays()+" দিন")
+        .setPositiveButton("আবার খেলো",(d,w)->startQuiz())
+        .setNegativeButton("বাড়ি যাও",(d,w)->showHome()).show();return;
+    }
+    JSONObject o=qs.get(idx);
+    boolean askSubject=new Random().nextBoolean();
+    String correct=askSubject?o.optString("subject"):o.optString("topic");
+    LinkedHashSet<String> opts=new LinkedHashSet<>();opts.add(correct);
+    List<JSONObject> pool=list();Collections.shuffle(pool);
+    for(JSONObject x:pool){String v=askSubject?x.optString("subject"):x.optString("topic");
+      if(!v.isEmpty())opts.add(v);if(opts.size()>=4)break;}
+    String[] fallbacks=askSubject?new String[]{"পদার্থবিজ্ঞান","রসায়ন","উচ্চতর গণিত","জীববিজ্ঞান"}
+      :new String[]{"ভেক্টর","ম্যাট্রিক্স","পর্যায় সারণি","ক্যালকুলাস"};
+    for(String f:fallbacks){if(opts.size()>=4)break;opts.add(f);}
+    List<String> options=new ArrayList<>(opts);Collections.shuffle(options);
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  ❓ Quiz  "+(idx+1)+" / "+qs.size()+"   ⭐ "+score,16,NAVY,true));
+    LinearLayout card=col();card.setBackground(grad(0xFF4C1D95,BLUE,20));pad(card,20,24,20,24);root.addView(card,lp(-1,-2,18));
+    card.addView(tv("“"+o.optString("title")+"” নোটটা কোন "+(askSubject?"বিষয়ের":"টপিকের")+"?",20,Color.WHITE,true));
+    if(!o.optString("body").isEmpty()){
+      String hint=o.optString("body");if(hint.length()>110)hint=hint.substring(0,110)+"…";
+      card.addView(tv("💡 "+hint,13,0xFFDDD6FE,false),lp(-1,-2,10));}
+    boolean[] answered={false};
+    for(String opt:options){
+      Button b=btn(opt,Color.WHITE,NAVY);root.addView(b,lp(-1,dp(54),12));
+      b.setOnClickListener(v->{if(answered[0])return;answered[0]=true;
+        boolean ok=opt.equals(correct);
+        b.setBackground(grad(ok?0xFF059669:0xFFDC2626,ok?0xFF10B981:0xFFF87171,14));b.setTextColor(Color.WHITE);
+        b.setText((ok?"✅ ":"❌ ")+opt+(ok?"":"  (ঠিক: "+correct+")"));
+        root.postDelayed(()->quizStep(qs,idx+1,score+(ok?1:0)),1100);});
+    }
     setContentView(sv);
   }
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}

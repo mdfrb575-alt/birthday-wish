@@ -20,13 +20,15 @@
 - **Tags + Favorites + Study stats (v1.3.0):** নোটে 🏷️ tag (কমা দিয়ে), tag chip filter, ⭐ প্রিয় নোট filter; 📊 পড়ার হিসাব — মোট নোট/পৃষ্ঠা/প্রিয়, নোট খোলা, revision শেষ, আজকের revision, গত ৭ দিনের bar chart, বিষয় অনুযায়ী হিসাব
 - **OCR assist (v1.3.0):** নোট থেকে 🔤 ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায়; OCR লেখা search/share/backup-এ থাকে। সৎ সীমা: বাংলা on-device OCR এই build-এ নেই (ML Kit-এ বাংলা নেই)
 
+- **Flashcard + Quiz + Streak + Widget (v1.4.0):** 🃏 নোট থেকে auto flashcard + নিজের card, চাপ দিলে উত্তর, জানি/জানি না হিসাব; ❓ নোট থেকে MCQ quiz (বিষয়/টপিক), score; 🔥 প্রতিদিনের streak (সেরা streak-সহ, হোম ও stats-এ); home screen widget — streak, নোট সংখ্যা, আজকের revision, চাপ দিলে অ্যাপ খোলে
+
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
 - ফ্রি cloud storage সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.3.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.4.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34
