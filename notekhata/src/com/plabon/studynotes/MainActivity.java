@@ -3467,6 +3467,18 @@ public class MainActivity extends Activity {
     if(out.size()>12)out=new ArrayList<>(out.subList(0,12));
     return out;
   }
+
+  // v8.5.2: transient Gemini errors (503 overloaded, 429, 5xx) must not kill
+  // the request: try the next model, back off, then a second pass, and if all
+  // fail show Google's real error message instead of a generic line.
+  String aiErrDetail(String resp){
+    try{JSONObject e=new JSONObject(resp).optJSONObject("error");
+      if(e!=null){String m=e.optString("message").trim();String st=e.optString("status").trim();
+        if(!m.isEmpty())return st.isEmpty()?m:m+" ("+st+")";}}catch(Exception ignored){}
+    String t=resp==null?"":resp.trim();
+    return t.length()>300?t.substring(0,300)+"…":t;}
+  void aiProgress(String msg){runOnUiThread(()->{if(aiSendBtn!=null)aiSendBtn.setText(msg);});}
+  void aiSleep(long ms){try{Thread.sleep(ms);}catch(InterruptedException e){Thread.currentThread().interrupt();}}
   void aiAsk(String question,boolean isTest){
     if(aiBusy){toast("আগের উত্তর আসছে — একটু অপেক্ষা করো");return;}
     String key=aiKey();
@@ -3520,59 +3532,108 @@ public class MainActivity extends Activity {
         JSONObject gen=new JSONObject();
         gen.put("temperature",0.7);gen.put("maxOutputTokens",2048);
         payload.put("generationConfig",gen);
-        // Try each candidate model; 404 (model not available to this key)
-        // moves on to the next one instead of failing the whole request.
-        for(String model:aiCandidates(key,chosen)){
-          if(tried.length()>0)tried.append(", ");
-          tried.append(model);
-          URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/"
-            +model+":generateContent");
-          HttpURLConnection con=(HttpURLConnection)url.openConnection();
-          con.setRequestMethod("POST");con.setConnectTimeout(20000);con.setReadTimeout(60000);
-          con.setDoOutput(true);
-          con.setRequestProperty("Content-Type","application/json");
-          con.setRequestProperty("x-goog-api-key",key);
-          OutputStream os=con.getOutputStream();
-          os.write(payload.toString().getBytes("UTF-8"));os.close();
-          int code=con.getResponseCode();
-          InputStream in=code>=200&&code<300?con.getInputStream():con.getErrorStream();
-          String resp=in!=null?readAll(in):"";
-          if(code>=200&&code<300){
-            JSONObject r=new JSONObject(resp);
-            JSONArray cand=r.optJSONArray("candidates");
-            if(cand!=null&&cand.length()>0){
-              JSONArray parts=cand.getJSONObject(0).optJSONObject("content")!=null
-                ?cand.getJSONObject(0).getJSONObject("content").optJSONArray("parts"):null;
-              StringBuilder sb=new StringBuilder();
-              if(parts!=null)for(int i=0;i<parts.length();i++)
-                sb.append(parts.getJSONObject(i).optString("text"));
-              answer=sb.toString().trim();}
-            if(answer==null||answer.isEmpty()){
-              error="AI উত্তর দিতে পারেনি (হয়তো প্রশ্নটা আটকে গেছে) — অন্যভাবে লিখে আবার চেষ্টা করো।";
-              answer=null;
-            }else{
-              usedModel=model;
-              // Remember the model that worked so the status line shows it.
-              prefs().edit().putString("geminiModel",model).apply();
+        // Try each candidate model. 404 = key cannot use it; 429/500/502/
+        // 503/504 = quota or Google overloaded -> back off and try the NEXT
+        // model (a different model is often not overloaded / has own quota),
+        // then one second pass over the first few. Only key/auth and real
+        // bad-request errors stop immediately. Real Google error is kept.
+        java.util.List<String> cands=aiCandidates(key,chosen);
+        String lastDetail="";int lastCode=0;boolean sawTransient=false,sawQuota=false;
+        for(int pass=0;pass<2&&answer==null&&error==null;pass++){
+          java.util.List<String> order=pass==0?cands
+            :new ArrayList<>(cands.subList(0,Math.min(4,cands.size())));
+          if(pass==1){
+            if(!sawTransient&&!sawQuota)break;
+            aiProgress("⏳ Google ব্যস্ত — আবার চেষ্টা করছি…");aiSleep(3000);}
+          for(int mi=0;mi<order.size()&&answer==null&&error==null;mi++){
+            String model=order.get(mi);
+            if(pass==0){if(tried.length()>0)tried.append(", ");tried.append(model);}
+            if(mi>0||pass>0)aiProgress("⏳ অন্য model চেষ্টা করছি ("+model+")…");
+            int code=0;String resp="";long retryAfterMs=0;
+            try{
+              URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/"
+                +model+":generateContent");
+              HttpURLConnection con=(HttpURLConnection)url.openConnection();
+              con.setRequestMethod("POST");con.setConnectTimeout(20000);con.setReadTimeout(60000);
+              con.setDoOutput(true);
+              con.setRequestProperty("Content-Type","application/json");
+              con.setRequestProperty("x-goog-api-key",key);
+              OutputStream os=con.getOutputStream();
+              os.write(payload.toString().getBytes("UTF-8"));os.close();
+              code=con.getResponseCode();
+              String ra=con.getHeaderField("Retry-After");
+              if(ra!=null)try{retryAfterMs=Math.min(15000,
+                Long.parseLong(ra.trim())*1000);}catch(Exception ignored){}
+              InputStream in=code>=200&&code<300?con.getInputStream():con.getErrorStream();
+              resp=in!=null?readAll(in):"";
+            }catch(java.net.UnknownHostException e){
+              lastCode=0;lastDetail="Internet নেই / host পাওয়া যাচ্ছে না";
+              if(mi==order.size()-1&&pass==1)error="Internet নেই — net চালু করে আবার চেষ্টা করো।";
+              aiSleep(1000L*(mi+1));continue;
+            }catch(java.io.IOException e){
+              // timeout / connection reset: transient, next model
+              lastCode=0;lastDetail=e.getClass().getSimpleName()
+                +(e.getMessage()!=null?": "+e.getMessage():"");
+              sawTransient=true;aiSleep(1000L*(mi+1));continue;
             }
-            break;
-          }else if(code==404){
-            continue; // this key cannot use that model — try the next candidate
-          }else if(code==400&&(resp.contains("NOT_FOUND")||resp.contains("not found")
-              ||resp.contains("is not supported"))){
-            continue;
-          }else if(code==400){error="অনুরোধ ঠিক হয়নি (400) — প্রশ্নটা অন্যভাবে লিখে আবার চেষ্টা করো।";break;}
-          else if(code==401||code==403){error="API key কাজ করছে না ("+code+") — key-টা ঠিকমতো বসানো হয়েছে কিনা দেখো, দরকার হলে AI Studio থেকে নতুন key নাও।";break;}
-          else if(code==429){error="ফ্রি quota শেষ / বেশি অনুরোধ (429) — কিছুক্ষণ পরে আবার চেষ্টা করো।";break;}
-          else{error="Google থেকে উত্তর এলো না ("+code+") — internet দেখে আবার চেষ্টা করো।";break;}
+            if(code>=200&&code<300){
+              JSONObject r=new JSONObject(resp);
+              JSONArray cand=r.optJSONArray("candidates");
+              if(cand!=null&&cand.length()>0){
+                JSONArray parts=cand.getJSONObject(0).optJSONObject("content")!=null
+                  ?cand.getJSONObject(0).getJSONObject("content").optJSONArray("parts"):null;
+                StringBuilder sb=new StringBuilder();
+                if(parts!=null)for(int i=0;i<parts.length();i++)
+                  sb.append(parts.getJSONObject(i).optString("text"));
+                answer=sb.toString().trim();}
+              if(answer!=null&&!answer.isEmpty()){
+                usedModel=model;
+                prefs().edit().putString("geminiModel",model).apply();
+              }else{
+                answer=null;lastCode=code;
+                JSONObject pf=r.optJSONObject("promptFeedback");
+                lastDetail=pf!=null?"promptFeedback: "+pf.toString():"খালি উত্তর";
+                sawTransient=true; // another model may answer
+              }
+            }else{
+              lastCode=code;lastDetail=aiErrDetail(resp);
+              boolean notFound=code==404||(code==400&&(resp.contains("NOT_FOUND")
+                ||resp.contains("not found")||resp.contains("is not supported")));
+              if(notFound){
+                // key cannot use this model: next, no wait
+              }else if(code==429){
+                sawQuota=true;
+                aiSleep(retryAfterMs>0?retryAfterMs:Math.min(6000,1200L*(mi+1)));
+              }else if(code==500||code==502||code==503||code==504){
+                sawTransient=true;
+                aiSleep(retryAfterMs>0?retryAfterMs:Math.min(6000,1000L*(mi+1)));
+              }else if(code==401||code==403){
+                error="API key কাজ করছে না ("+code+") — key-টা ঠিকমতো বসানো হয়েছে কিনা দেখো, "
+                  +"দরকার হলে AI Studio থেকে নতুন key নাও।\n\nGoogle-এর আসল error: "+lastDetail;
+              }else if(code==400){
+                error="অনুরোধ ঠিক হয়নি (400) — প্রশ্নটা অন্যভাবে লিখে আবার চেষ্টা করো।"
+                  +"\n\nGoogle-এর আসল error: "+lastDetail;
+              }else{
+                sawTransient=true;aiSleep(1000L*(mi+1));
+              }
+            }
+          }
         }
-        if(answer==null&&error==null)
-          error="তোমার key দিয়ে কোনো model-ই চলল না (404)। চেষ্টা করা হয়েছে: "
-            +tried+"। AI Studio থেকে নতুন key নিয়ে আবার বসাও, "
-            +"আর model-এর ঘরে auto রাখো।";
+        if(answer==null&&error==null){
+          if(sawQuota&&!sawTransient)
+            error="সব model-এই ফ্রি quota শেষ / বেশি অনুরোধ (429) — কিছুক্ষণ পরে আবার চেষ্টা করো।";
+          else if(sawTransient)
+            error="Google-এর সার্ভার এখন ব্যস্ত ("+lastCode+") — সব model চেষ্টা করেও উত্তর এলো না। "
+              +"এক-দুই মিনিট পরে আবার চেষ্টা করো, internet ঠিক থাকলেও এটা হতে পারে।";
+          else
+            error="তোমার key দিয়ে কোনো model-ই চলল না (404)। AI Studio থেকে নতুন key নিয়ে "
+              +"আবার বসাও, আর model-এর ঘরে auto রাখো।";
+          error+="\n\nচেষ্টা করা model: "+tried
+            +(lastDetail.isEmpty()?"":"\n\nGoogle-এর আসল error ("+lastCode+"): "+lastDetail);
+        }
       }catch(java.net.UnknownHostException e){error="Internet নেই — net চালু করে আবার চেষ্টা করো।";}
       catch(java.net.SocketTimeoutException e){error="সময় বেশি লাগছে — আবার চেষ্টা করো।";}
-      catch(Exception e){error="কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।";}
+      catch(Exception e){error="কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করো।\n\nআসল error: "+e.getClass().getSimpleName()+(e.getMessage()!=null?": "+e.getMessage():"");}
       final String fa=answer,fe=error,fm=usedModel;
       runOnUiThread(()->{
         aiBusy=false;
