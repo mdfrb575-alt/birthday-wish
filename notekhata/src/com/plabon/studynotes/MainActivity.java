@@ -450,6 +450,10 @@ public class MainActivity extends Activity {
     body.addView(globalB,lp(-1,dp(50),10));globalB.setOnClickListener(v->showGlobalSearch());
     Button randomB=btn("🎲 এলোমেলো revision — দুর্বল নোট আর মডিউল মিলিয়ে একটা করে",Color.WHITE,0xFFBE123C);
     body.addView(randomB,lp(-1,dp(50),10));randomB.setOnClickListener(v->showRandomRevision());
+    Button weakB=btn("🎯 দুর্বল জায়গা — কোন বিষয়/টপিকে বেশি মনোযোগ দরকার",Color.WHITE,0xFF9A3412);
+    body.addView(weakB,lp(-1,dp(50),10));weakB.setOnClickListener(v->showWeakSpots());
+    Button diaryB=btn("📔 পড়ার ডায়েরি — আজ কী পড়লে, কত মিনিট, কেমন বুঝলে",Color.WHITE,0xFF0E7490);
+    body.addView(diaryB,lp(-1,dp(50),10));diaryB.setOnClickListener(v->showStudyDiary());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
     body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
@@ -2292,7 +2296,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.9.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.1.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2355,6 +2359,8 @@ public class MainActivity extends Activity {
         +"• 🔎 সব খুঁজুন: এক search-এ নিজের নোট (শিরোনাম/বই/বিষয়/টপিক/tag/লেখা/OCR) আর সব পড়ার মডিউল একসাথে পাওয়া যায়; সাম্প্রতিক খোঁজাও মনে থাকে\n"
         +"• 🎲 এলোমেলো revision: due, কঠিন, গুরুত্বপূর্ণ ও অনেকদিন না-পড়া নোটকে বেশি সুযোগ দিয়ে একটা নোট আর একটা পড়ার মডিউল সাজিয়ে দেয়; আজ কয়টা এলোমেলো revision খুললে তাও মনে থাকে\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
+        +"• 📔 পড়ার ডায়েরি: আজ কী পড়লে, কত মিনিট, কেমন বুঝলে (😕/😐/😊) লিখে রাখা যায় — আজ/সপ্তাহের মোট মিনিট, বিষয় অনুযায়ী হিসাব, আগের লেখা মোছা আর ডায়েরি নোটে সেভ করা যায়\n"
+        +"• 🎯 দুর্বল জায়গা: কোন বিষয়/টপিকে due, কঠিন, শিখছি ও অনেকদিন না-পড়া নোট জমেছে তা পয়েন্ট অনুযায়ী সাজিয়ে দেখায় — চাপ দিলেই সেই নোটগুলো পড়া যায়\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
         +"• শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই\n"
@@ -6176,6 +6182,8 @@ public class MainActivity extends Activity {
   Object[][] revisionModules(){return new Object[][]{
     {"global-search","🔎 সব খুঁজুন","নিজের নোট আর সব পড়ার মডিউল এক search-এ","পড়ার সরঞ্জাম",0xFF0F766E,(Runnable)this::showGlobalSearch},
     {"random-revision","🎲 এলোমেলো revision","Due/কঠিন/গুরুত্বপূর্ণ নোট ও মডিউল থেকে একটা করে","পড়ার সরঞ্জাম",0xFFBE123C,(Runnable)this::showRandomRevision},
+    {"weak-spots","🎯 দুর্বল জায়গা","কোন বিষয়/টপিকে due, কঠিন ও শিখছি নোট জমেছে","পড়ার সরঞ্জাম",0xFF9A3412,(Runnable)this::showWeakSpots},
+    {"study-diary","📔 পড়ার ডায়েরি","প্রতিদিনের পড়া, মিনিট ও আত্মবিশ্বাসের হিসাব","পড়ার সরঞ্জাম",0xFF0E7490,(Runnable)this::showStudyDiary},
     {"today","🎯 আজকের পড়া","Due revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
     {"flashcard","🃏 Flashcard","নোট থেকে auto card ও নিজের প্রশ্ন-উত্তর card","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showFlashcards},
     {"quiz","❓ Quiz","নিজের নোট থেকে MCQ অনুশীলন ও score","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::startQuiz},
@@ -6491,6 +6499,221 @@ public class MainActivity extends Activity {
     root.addView(again,lp(-1,dp(54),14));again.setOnClickListener(v->showRandomRevision());
     setContentView(sv);
   }
+
+  // ---------- v7.0.0: Weak spots (where to focus next) ----------
+  int weakScore(JSONObject o){
+    int sc=0;long now=System.currentTimeMillis();
+    if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now)sc+=5;
+    int c=o.optInt("color");if(c==5)sc+=4;if(c==1)sc+=3;if(c==2)sc+=2;if(c==4)sc+=1;
+    if("learning".equals(o.optString("mastery")))sc+=3;
+    if("mastered".equals(o.optString("mastery")))sc-=4;
+    long last=o.optLong("lastOpened");
+    if(last==0)sc+=2;else if(now-last>14L*86400000L)sc+=3;else if(now-last>7L*86400000L)sc+=2;
+    return Math.max(0,sc);
+  }
+  void showWeakSpots(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🎯 দুর্বল জায়গা",22,NAVY,true));
+    root.addView(tv("কোন বিষয় আর টপিকে বেশি মনোযোগ দরকার, নিজের নোট থেকেই হিসাব করা। Due revision, কঠিন/গুরুত্বপূর্ণ label, শিখছি অবস্থা আর অনেকদিন না-পড়া নোটে পয়েন্ট বেশি; শেখা হয়ে গেলে পয়েন্ট কমে।",13,MUT,false),lp(-1,-2,8));
+    // aggregate subject -> [score,notes,due,hard,learning,stale]
+    Map<String,int[]> bySubject=new LinkedHashMap<>(),byTopic=new LinkedHashMap<>();
+    Map<String,List<JSONObject>> topicNotes=new LinkedHashMap<>();
+    int totalScore=0,weakNotes=0;
+    for(JSONObject o:list()){
+      int sc=weakScore(o);if(sc<=0)continue;
+      weakNotes++;totalScore+=sc;
+      String subj=o.optString("subject").isEmpty()?"(বিষয় নেই)":o.optString("subject");
+      String topic=subj+" › "+(o.optString("topic").isEmpty()?"(টপিক নেই)":o.optString("topic"));
+      long now=System.currentTimeMillis();
+      for(Map.Entry<String,int[]> e:new Map.Entry[]{
+          new AbstractMap.SimpleEntry<>(subj,bySubject.computeIfAbsent(subj,k->new int[6])),
+          new AbstractMap.SimpleEntry<>(topic,byTopic.computeIfAbsent(topic,k->new int[6]))}){
+        int[] a=e.getValue();a[0]+=sc;a[1]++;
+        if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now)a[2]++;
+        if(o.optInt("color")==5||o.optInt("color")==1)a[3]++;
+        if("learning".equals(o.optString("mastery")))a[4]++;
+        long last=o.optLong("lastOpened");
+        if(last==0||now-last>7L*86400000L)a[5]++;
+      }
+      topicNotes.computeIfAbsent(topic,k->new ArrayList<>()).add(o);
+    }
+    LinearLayout summary=row();summary.setBackground(grad(0xFF9A3412,0xFFBE123C,16));pad(summary,16,14,16,14);
+    root.addView(summary,lp(-1,-2,14));
+    summary.addView(tv("🎯 "+weakNotes+"টা নোটে মনোযোগ দরকার",16,Color.WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
+    summary.addView(tv(totalScore+" পয়েন্ট",14,Color.WHITE,true));
+    if(weakNotes==0){
+      LinearLayout empty=col();empty.setBackground(cardBg(cardC(),16));pad(empty,18,18,18,18);
+      root.addView(empty,lp(-1,-2,12));
+      empty.addView(tv(list().isEmpty()?"এখনো কোনো নোট নেই":"🎉 দুর্বল জায়গা নেই",16,NAVY,true));
+      empty.addView(tv(list().isEmpty()?"নোট বানালে এখানে হিসাব আসবে।":"সব নোট শেখা/হালনাগাদ আছে। এলোমেলো revision দিয়ে ঝালিয়ে নিতে পারো।",13,MUT,false),lp(-1,-2,5));
+      Button go=btn(list().isEmpty()?"হোমে যাও":"🎲 এলোমেলো revision",PURPLE,Color.WHITE);
+      empty.addView(go,lp(-1,dp(50),12));
+      go.setOnClickListener(v->{if(list().isEmpty())showHome();else showRandomRevision();});
+      setContentView(sv);return;
+    }
+    root.addView(tv("📚 বিষয় অনুযায়ী",16,NAVY,true),lp(-1,-2,18));
+    List<Map.Entry<String,int[]>> subs=new ArrayList<>(bySubject.entrySet());
+    Collections.sort(subs,(a,b)->Integer.compare(b.getValue()[0],a.getValue()[0]));
+    int maxSub=subs.get(0).getValue()[0];
+    for(Map.Entry<String,int[]> e:subs){
+      int[] a=e.getValue();
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      LinearLayout top=row();card.addView(top);
+      top.addView(tv(e.getKey(),17,NAVY,true),new LinearLayout.LayoutParams(0,-2,1));
+      top.addView(tv(a[0]+" পয়েন্ট",14,0xFFBE123C,true));
+      // bar
+      LinearLayout barBg=row();barBg.setBackground(cardBg(0xFFE5E7EB,8));pad(barBg,0,0,0,0);
+      card.addView(barBg,lp(-1,dp(10),10));
+      View fill=new View(this);fill.setBackground(grad(0xFFF59E0B,0xFFBE123C,8));
+      barBg.addView(fill,new LinearLayout.LayoutParams(0,dp(10),Math.max(1,a[0]*100/Math.max(1,maxSub))));
+      barBg.addView(new View(this),new LinearLayout.LayoutParams(0,dp(10),Math.max(0,100-a[0]*100/Math.max(1,maxSub))));
+      card.addView(tv(a[1]+"টা নোট  •  ⏰ due "+a[2]+"  •  🔴 কঠিন/গুরুত্বপূর্ণ "+a[3]+"  •  📖 শিখছি "+a[4]+"  •  🕘 অনেকদিন পড়া হয়নি "+a[5],12,MUT,false),lp(-1,-2,8));
+    }
+    root.addView(tv("🎯 টপিক অনুযায়ী — চাপ দিলে নোট পড়ো",16,NAVY,true),lp(-1,-2,18));
+    List<Map.Entry<String,int[]>> tops=new ArrayList<>(byTopic.entrySet());
+    Collections.sort(tops,(a,b)->Integer.compare(b.getValue()[0],a.getValue()[0]));
+    int shown=0;
+    for(Map.Entry<String,int[]> e:tops){
+      if(shown++>=12)break;
+      int[] a=e.getValue();
+      List<JSONObject> ns=new ArrayList<>(topicNotes.get(e.getKey()));
+      Collections.sort(ns,(x,y)->Integer.compare(weakScore(y),weakScore(x)));
+      JSONObject first=ns.get(0);
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      LinearLayout top=row();card.addView(top);
+      top.addView(tv(shown+". "+e.getKey(),16,NAVY,true),new LinearLayout.LayoutParams(0,-2,1));
+      top.addView(tv(a[0]+" পয়েন্ট",13,0xFFBE123C,true));
+      card.addView(tv(a[1]+"টা নোট  •  ⏰ due "+a[2]+"  •  📖 শিখছি "+a[4]+"  •  সবচেয়ে দুর্বল: "+(first.optString("title").isEmpty()?"(শিরোনাম নেই)":first.optString("title")),12,MUT,false),lp(-1,-2,6));
+      Button open=btn("সবচেয়ে দুর্বল নোটটা পড়ো →",Color.WHITE,0xFF9A3412);
+      card.addView(open,lp(-1,dp(48),10));open.setOnClickListener(v->showDetail(first));
+      card.setOnClickListener(v->showDetail(first));
+    }
+    Button today=btn("🎯 আজকের পড়া queue খোলো",PURPLE,Color.WHITE);
+    root.addView(today,lp(-1,dp(52),14));today.setOnClickListener(v->showTodayQueue());
+    setContentView(sv);
+  }
+
+
+  // ---------- v7.1.0: Study diary ----------
+  JSONArray diaryEntries(){try{return new JSONArray(prefs().getString("studyDiary","[]"));}catch(Exception e){return new JSONArray();}}
+  void saveDiary(JSONArray a){prefs().edit().putString("studyDiary",a.toString()).apply();}
+  void showStudyDiary(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📔 পড়ার ডায়েরি",22,NAVY,true));
+    root.addView(tv("পড়া শেষে এক লাইনে লিখে রাখো — কী পড়লে, কত মিনিট, কেমন বুঝলে। কয়েকদিন পরেই দেখতে পাবে কোন বিষয়ে সময় কম যাচ্ছে।",13,MUT,false),lp(-1,-2,8));
+    JSONArray entries=diaryEntries();
+    long now=System.currentTimeMillis();int todayMin=0,weekMin=0;
+    Map<String,Integer> bySubj=new LinkedHashMap<>();
+    for(int i=0;i<entries.length();i++){JSONObject e=entries.optJSONObject(i);if(e==null)continue;
+      int m=e.optInt("minutes");long t=e.optLong("ts");
+      if(now-t<86400000L)todayMin+=m;
+      if(now-t<7L*86400000L){weekMin+=m;String sb=e.optString("subject").isEmpty()?"(বিষয় নেই)":e.optString("subject");
+        bySubj.put(sb,bySubj.getOrDefault(sb,0)+m);}}
+    LinearLayout summary=row();summary.setBackground(grad(0xFF0E7490,0xFF155E75,16));pad(summary,16,14,16,14);
+    root.addView(summary,lp(-1,-2,14));
+    summary.addView(tv("📔 আজ "+todayMin+" মিনিট",16,Color.WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
+    summary.addView(tv("সপ্তাহে "+weekMin+" মিনিট",14,Color.WHITE,true));
+    LinearLayout form=col();form.setBackground(cardBg(cardC(),16));pad(form,16,16,16,16);
+    root.addView(form,lp(-1,-2,12));
+    form.addView(tv("✍️ আজকের পড়া লেখো",16,NAVY,true));
+    EditText subj=new EditText(this);subj.setHint("বিষয় (যেমন: পদার্থবিজ্ঞান)");form.addView(subj,lp(-1,dp(52),10));
+    EditText what=new EditText(this);what.setHint("কী পড়লে (যেমন: ভেক্টরের অঙ্ক)");form.addView(what,lp(-1,dp(52),8));
+    LinearLayout mr=row();form.addView(mr,lp(-1,-2,8));
+    final int[] mins={25};
+    TextView minTv=tv("⏱️ 25 মিনিট",15,NAVY,true);mr.addView(minTv,new LinearLayout.LayoutParams(0,-2,1));
+    for(int mm:new int[]{15,25,45,60,90}){Button b=btn(mm+"",Color.WHITE,0xFF0E7490);
+      mr.addView(b);b.setOnClickListener(v->{mins[0]=mm;minTv.setText("⏱️ "+mm+" মিনিট");});}
+    final int[] conf={2};
+    LinearLayout cr=row();form.addView(cr,lp(-1,-2,10));
+    String[] faces={"😕 কঠিন লেগেছে","😐 মোটামুটি","😊 ভালো বুঝেছি"};
+    Button[] cbs=new Button[3];
+    for(int i=0;i<3;i++){final int idx=i;cbs[i]=btn(faces[i],Color.WHITE,NAVY);
+      cr.addView(cbs[i],new LinearLayout.LayoutParams(0,dp(50),1));
+      cbs[i].setOnClickListener(v->{conf[0]=idx+1;
+        for(int j=0;j<3;j++)cbs[j].setBackground(cardBg(j==idx?0xFFCFFAFE:cardC(),12));});}
+    cbs[1].setBackground(cardBg(0xFFCFFAFE,12));
+    Button add=btn("📔 ডায়েরিতে রাখো",0xFF0E7490,Color.WHITE);
+    form.addView(add,lp(-1,dp(52),12));
+    add.setOnClickListener(v->{
+      String w=what.getText().toString().trim();
+      if(w.isEmpty()){toast("কী পড়লে সেটা লেখো");return;}
+      try{JSONObject e=new JSONObject();e.put("subject",subj.getText().toString().trim());
+        e.put("what",w);e.put("minutes",mins[0]);e.put("conf",conf[0]);e.put("ts",System.currentTimeMillis());
+        JSONArray a=diaryEntries();JSONArray na=new JSONArray();na.put(e);
+        for(int i=0;i<a.length()&&i<199;i++)na.put(a.optJSONObject(i));
+        saveDiary(na);toast("ডায়েরিতে রাখা হয়েছে 📔");showStudyDiary();
+      }catch(Exception ex){toast("রাখা যায়নি");}
+    });
+    if(!bySubj.isEmpty()){
+      root.addView(tv("📊 এই সপ্তাহে বিষয় অনুযায়ী",16,NAVY,true),lp(-1,-2,18));
+      List<Map.Entry<String,Integer>> ss=new ArrayList<>(bySubj.entrySet());
+      Collections.sort(ss,(a,b)->Integer.compare(b.getValue(),a.getValue()));
+      int max=ss.get(0).getValue();
+      for(Map.Entry<String,Integer> e:ss){
+        LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,12,16,12);
+        root.addView(card,lp(-1,-2,8));
+        LinearLayout top=row();card.addView(top);
+        top.addView(tv(e.getKey(),15,NAVY,true),new LinearLayout.LayoutParams(0,-2,1));
+        top.addView(tv(e.getValue()+" মিনিট",13,0xFF0E7490,true));
+        LinearLayout barBg=row();barBg.setBackground(cardBg(0xFFE5E7EB,8));card.addView(barBg,lp(-1,dp(10),8));
+        View fill=new View(this);fill.setBackground(grad(0xFF22D3EE,0xFF0E7490,8));
+        int pct=Math.max(2,e.getValue()*100/Math.max(1,max));
+        barBg.addView(fill,new LinearLayout.LayoutParams(0,dp(10),pct));
+        barBg.addView(new View(this),new LinearLayout.LayoutParams(0,dp(10),Math.max(0,100-pct)));
+      }
+    }
+    root.addView(tv("🕘 আগের লেখা",16,NAVY,true),lp(-1,-2,18));
+    if(entries.length()==0){
+      LinearLayout empty=col();empty.setBackground(cardBg(cardC(),16));pad(empty,18,18,18,18);
+      root.addView(empty,lp(-1,-2,10));
+      empty.addView(tv("এখনো ডায়েরিতে কিছু নেই",15,NAVY,true));
+      empty.addView(tv("আজকের পড়াটা উপরে লিখে রাখো।",13,MUT,false),lp(-1,-2,5));
+    }
+    java.text.SimpleDateFormat fmt=new java.text.SimpleDateFormat("d MMM, h:mm a",java.util.Locale.ENGLISH);
+    for(int i=0;i<entries.length()&&i<30;i++){JSONObject e=entries.optJSONObject(i);if(e==null)continue;
+      final int idx=i;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,12,16,12);
+      root.addView(card,lp(-1,-2,8));
+      String face=e.optInt("conf")==1?"😕":e.optInt("conf")==3?"😊":"😐";
+      card.addView(tv(face+" "+e.optString("what"),15,NAVY,true));
+      card.addView(tv((e.optString("subject").isEmpty()?"":e.optString("subject")+"  •  ")
+        +"⏱️ "+e.optInt("minutes")+" মিনিট  •  "+fmt.format(new java.util.Date(e.optLong("ts"))),12,MUT,false),lp(-1,-2,5));
+      Button del=btn("মুছে ফেলো",Color.WHITE,0xFFDC2626);
+      card.addView(del,lp(-1,dp(44),8));
+      del.setOnClickListener(v->{JSONArray a=diaryEntries();JSONArray na=new JSONArray();
+        for(int j=0;j<a.length();j++)if(j!=idx)na.put(a.optJSONObject(j));
+        saveDiary(na);showStudyDiary();});
+    }
+    if(entries.length()>0){
+      Button saveNote=btn("📝 ডায়েরি নোটে সেভ করো",PURPLE,Color.WHITE);
+      root.addView(saveNote,lp(-1,dp(52),14));
+      saveNote.setOnClickListener(v->{
+        StringBuilder sb=new StringBuilder();
+        for(int i=0;i<entries.length();i++){JSONObject e=entries.optJSONObject(i);if(e==null)continue;
+          sb.append("• ").append(fmt.format(new java.util.Date(e.optLong("ts")))).append(" — ")
+            .append(e.optString("subject")).append(": ").append(e.optString("what"))
+            .append(" (").append(e.optInt("minutes")).append(" মিনিট)\n");}
+        try{JSONObject o=new JSONObject();o.put("id",UUID.randomUUID().toString());
+          o.put("book","আমার বই");o.put("subject","পড়ার ডায়েরি");o.put("topic","ডায়েরি");
+          o.put("title","📔 পড়ার ডায়েরি");o.put("tags","ডায়েরি");o.put("body",sb.toString());
+          o.put("ts",System.currentTimeMillis());o.put("createdAt",System.currentTimeMillis());
+          notes.put(o);save();logActivity("create");toast("নোটে সেভ হয়েছে ✓");showDetail(o);
+        }catch(Exception ex){toast("সেভ করা গেল না");}
+      });
+    }
+    setContentView(sv);
+  }
+
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
