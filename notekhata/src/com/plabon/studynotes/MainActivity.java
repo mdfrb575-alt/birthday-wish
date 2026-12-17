@@ -454,6 +454,10 @@ public class MainActivity extends Activity {
     body.addView(weakB,lp(-1,dp(50),10));weakB.setOnClickListener(v->showWeakSpots());
     Button diaryB=btn("📔 পড়ার ডায়েরি — আজ কী পড়লে, কত মিনিট, কেমন বুঝলে",Color.WHITE,0xFF0E7490);
     body.addView(diaryB,lp(-1,dp(50),10));diaryB.setOnClickListener(v->showStudyDiary());
+    Button weekB=btn("🗓️ সাপ্তাহিক পড়ার লক্ষ্য — এই সপ্তাহে কত মিনিট হলো, কত বাকি",Color.WHITE,0xFF155E75);
+    body.addView(weekB,lp(-1,dp(50),10));weekB.setOnClickListener(v->showWeeklyGoal());
+    Button monthB=btn("📈 মাসিক পড়ার report — শেষ ৩০ দিনের ধারাবাহিকতা ও বিষয় হিসাব",Color.WHITE,0xFF0369A1);
+    body.addView(monthB,lp(-1,dp(50),10));monthB.setOnClickListener(v->showMonthlyReport());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
     body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
@@ -2296,7 +2300,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.1.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.3.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2359,6 +2363,8 @@ public class MainActivity extends Activity {
         +"• 🔎 সব খুঁজুন: এক search-এ নিজের নোট (শিরোনাম/বই/বিষয়/টপিক/tag/লেখা/OCR) আর সব পড়ার মডিউল একসাথে পাওয়া যায়; সাম্প্রতিক খোঁজাও মনে থাকে\n"
         +"• 🎲 এলোমেলো revision: due, কঠিন, গুরুত্বপূর্ণ ও অনেকদিন না-পড়া নোটকে বেশি সুযোগ দিয়ে একটা নোট আর একটা পড়ার মডিউল সাজিয়ে দেয়; আজ কয়টা এলোমেলো revision খুললে তাও মনে থাকে\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
+        +"• 🗓️ সাপ্তাহিক পড়ার লক্ষ্য: ডায়েরিতে লেখা মিনিট থেকে এই সপ্তাহের (সোম–রবি) অগ্রগতি, বাকি দিনে প্রতিদিন কত মিনিট লাগবে আর শেষ ৭ দিনের হিসাব দেখায়\n"
+        +"• 📈 মাসিক পড়ার report: শেষ ৩০ দিনের মোট মিনিট, সক্রিয় দিন, সবচেয়ে লম্বা ধারাবাহিকতা, বিষয় অনুযায়ী হিসাব ও ৩০ দিনের রঙিন ছক — report কপি, পাঠানো বা নোটে সেভ করা যায়\n"
         +"• 📔 পড়ার ডায়েরি: আজ কী পড়লে, কত মিনিট, কেমন বুঝলে (😕/😐/😊) লিখে রাখা যায় — আজ/সপ্তাহের মোট মিনিট, বিষয় অনুযায়ী হিসাব, আগের লেখা মোছা আর ডায়েরি নোটে সেভ করা যায়\n"
         +"• 🎯 দুর্বল জায়গা: কোন বিষয়/টপিকে due, কঠিন, শিখছি ও অনেকদিন না-পড়া নোট জমেছে তা পয়েন্ট অনুযায়ী সাজিয়ে দেখায় — চাপ দিলেই সেই নোটগুলো পড়া যায়\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
@@ -6184,6 +6190,8 @@ public class MainActivity extends Activity {
     {"random-revision","🎲 এলোমেলো revision","Due/কঠিন/গুরুত্বপূর্ণ নোট ও মডিউল থেকে একটা করে","পড়ার সরঞ্জাম",0xFFBE123C,(Runnable)this::showRandomRevision},
     {"weak-spots","🎯 দুর্বল জায়গা","কোন বিষয়/টপিকে due, কঠিন ও শিখছি নোট জমেছে","পড়ার সরঞ্জাম",0xFF9A3412,(Runnable)this::showWeakSpots},
     {"study-diary","📔 পড়ার ডায়েরি","প্রতিদিনের পড়া, মিনিট ও আত্মবিশ্বাসের হিসাব","পড়ার সরঞ্জাম",0xFF0E7490,(Runnable)this::showStudyDiary},
+    {"weekly-goal","🗓️ সাপ্তাহিক পড়ার লক্ষ্য","ডায়েরির মিনিট থেকে সপ্তাহের লক্ষ্য ও প্রতিদিন কত বাকি","পড়ার সরঞ্জাম",0xFF155E75,(Runnable)this::showWeeklyGoal},
+    {"monthly-report","📈 মাসিক পড়ার report","শেষ ৩০ দিনের মিনিট, ধারাবাহিকতা ও বিষয় অনুযায়ী হিসাব","পড়ার সরঞ্জাম",0xFF0369A1,(Runnable)this::showMonthlyReport},
     {"today","🎯 আজকের পড়া","Due revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
     {"flashcard","🃏 Flashcard","নোট থেকে auto card ও নিজের প্রশ্ন-উত্তর card","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showFlashcards},
     {"quiz","❓ Quiz","নিজের নোট থেকে MCQ অনুশীলন ও score","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::startQuiz},
@@ -6714,6 +6722,199 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
 
+
+  // ---------- v7.2.0: Weekly study goal (from diary minutes) ----------
+  void showWeeklyGoal(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🗓️ সাপ্তাহিক পড়ার লক্ষ্য",22,NAVY,true));
+    root.addView(tv("পড়ার ডায়েরিতে লেখা মিনিট থেকেই হিসাব — আলাদা করে কিছু লিখতে হয় না। সপ্তাহ ধরা হয় সোমবার থেকে রবিবার।",13,MUT,false),lp(-1,-2,8));
+    int goal=Math.max(60,prefs().getInt("weeklyGoalMin",600));
+    java.util.Calendar cal=java.util.Calendar.getInstance();
+    cal.set(java.util.Calendar.HOUR_OF_DAY,0);cal.set(java.util.Calendar.MINUTE,0);
+    cal.set(java.util.Calendar.SECOND,0);cal.set(java.util.Calendar.MILLISECOND,0);
+    int dow=cal.get(java.util.Calendar.DAY_OF_WEEK); // Sun=1..Sat=7
+    int sinceMon=(dow+5)%7; // Mon=0
+    long todayStart=cal.getTimeInMillis();
+    long weekStart=todayStart-sinceMon*86400000L;
+    long weekEnd=weekStart+7L*86400000L;
+    int[] perDay=new int[7];int weekMin=0;
+    JSONArray entries=diaryEntries();
+    for(int i=0;i<entries.length();i++){JSONObject e=entries.optJSONObject(i);if(e==null)continue;
+      long t=e.optLong("ts");int m=e.optInt("minutes");
+      if(t>=weekStart&&t<weekEnd){int d=(int)((t-weekStart)/86400000L);
+        if(d>=0&&d<7){perDay[d]+=m;weekMin+=m;}}}
+    int pct=Math.min(100,weekMin*100/Math.max(1,goal));
+    int daysLeft=7-sinceMon; // including today
+    int remain=Math.max(0,goal-weekMin);
+    int perDayNeed=remain==0?0:(int)Math.ceil((double)remain/Math.max(1,daysLeft));
+    LinearLayout summary=col();summary.setBackground(grad(0xFF155E75,0xFF0E7490,16));pad(summary,16,14,16,14);
+    root.addView(summary,lp(-1,-2,14));
+    summary.addView(tv(remain==0?"🎉 এই সপ্তাহের লক্ষ্য হয়ে গেছে!":"🗓️ এই সপ্তাহে "+weekMin+" / "+goal+" মিনিট",17,Color.WHITE,true));
+    summary.addView(tv(pct+"% শেষ  •  বাকি "+remain+" মিনিট  •  সপ্তাহের বাকি "+daysLeft+" দিনে প্রতিদিন প্রায় "+perDayNeed+" মিনিট",13,0xFFCFFAFE,false),lp(-1,-2,5));
+    LinearLayout barBg=row();barBg.setBackground(cardBg(0xFF164E63,8));
+    summary.addView(barBg,lp(-1,dp(12),10));
+    View fill=new View(this);fill.setBackground(grad(0xFF22D3EE,0xFFA5F3FC,8));
+    barBg.addView(fill,new LinearLayout.LayoutParams(0,dp(12),Math.max(1,pct)));
+    barBg.addView(new View(this),new LinearLayout.LayoutParams(0,dp(12),Math.max(0,100-pct)));
+    root.addView(tv("সাপ্তাহিক লক্ষ্য বেছে নাও",15,PURPLE,true),lp(-1,-2,18));
+    LinearLayout gr=row();root.addView(gr,lp(-1,-2,8));
+    for(int g:new int[]{300,600,900,1200}){final int gg=g;
+      Button b=btn(g+" মি.",goal==g?0xFF0E7490:Color.WHITE,goal==g?Color.WHITE:NAVY);
+      gr.addView(b,new LinearLayout.LayoutParams(0,dp(50),1));
+      b.setOnClickListener(v->{prefs().edit().putInt("weeklyGoalMin",gg).apply();
+        toast("সাপ্তাহিক লক্ষ্য: "+gg+" মিনিট 🗓️");showWeeklyGoal();});}
+    root.addView(tv("📅 এই সপ্তাহের দিন অনুযায়ী",16,NAVY,true),lp(-1,-2,18));
+    String[] dayNames={"সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার","রবিবার"};
+    int maxDay=1;for(int m:perDay)maxDay=Math.max(maxDay,m);
+    for(int d=0;d<7;d++){
+      LinearLayout card=col();card.setBackground(cardBg(d==sinceMon?0xFFCFFAFE:cardC(),14));pad(card,16,10,16,10);
+      root.addView(card,lp(-1,-2,8));
+      LinearLayout top=row();card.addView(top);
+      top.addView(tv(dayNames[d]+(d==sinceMon?"  •  আজ":""),15,NAVY,d==sinceMon),new LinearLayout.LayoutParams(0,-2,1));
+      top.addView(tv(perDay[d]+" মিনিট",13,0xFF0E7490,true));
+      LinearLayout bb=row();bb.setBackground(cardBg(0xFFE5E7EB,8));card.addView(bb,lp(-1,dp(8),7));
+      View f=new View(this);f.setBackground(grad(0xFF22D3EE,0xFF0E7490,8));
+      int pp=perDay[d]==0?0:Math.max(3,perDay[d]*100/maxDay);
+      bb.addView(f,new LinearLayout.LayoutParams(0,dp(8),pp));
+      bb.addView(new View(this),new LinearLayout.LayoutParams(0,dp(8),Math.max(0,100-pp)));
+    }
+    if(entries.length()==0){
+      LinearLayout empty=col();empty.setBackground(cardBg(cardC(),16));pad(empty,18,18,18,18);
+      root.addView(empty,lp(-1,-2,12));
+      empty.addView(tv("ডায়েরিতে এখনো পড়ার হিসাব নেই",15,NAVY,true));
+      empty.addView(tv("পড়া শেষে ডায়েরিতে মিনিট লিখলেই এখানে সপ্তাহের অগ্রগতি দেখা যাবে।",13,MUT,false),lp(-1,-2,5));
+    }
+    Button diary=btn("📔 পড়ার ডায়েরিতে আজকের পড়া লেখো",0xFF0E7490,Color.WHITE);
+    root.addView(diary,lp(-1,dp(52),14));diary.setOnClickListener(v->showStudyDiary());
+    setContentView(sv);
+  }
+
+
+
+  // ---------- v7.3.0: Monthly study report (last 30 days from diary) ----------
+  void showMonthlyReport(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📈 মাসিক পড়ার report",22,NAVY,true));
+    root.addView(tv("শেষ ৩০ দিনের হিসাব পড়ার ডায়েরি থেকেই তৈরি — কোন দিন পড়া হয়েছে, কোন বিষয়ে সময় বেশি গেছে আর ধারাবাহিকতা কেমন, এক নজরে দেখো।",13,MUT,false),lp(-1,-2,8));
+    java.util.Calendar cal=java.util.Calendar.getInstance();
+    cal.set(java.util.Calendar.HOUR_OF_DAY,0);cal.set(java.util.Calendar.MINUTE,0);
+    cal.set(java.util.Calendar.SECOND,0);cal.set(java.util.Calendar.MILLISECOND,0);
+    long todayStart=cal.getTimeInMillis();
+    long start=todayStart-29L*86400000L;
+    int[] perDay=new int[30];
+    int total=0,sessions=0,confSum=0,confCount=0;
+    Map<String,Integer> bySubj=new LinkedHashMap<>();
+    JSONArray entries=diaryEntries();
+    for(int i=0;i<entries.length();i++){JSONObject e=entries.optJSONObject(i);if(e==null)continue;
+      long t=e.optLong("ts");int m=Math.max(0,e.optInt("minutes"));
+      if(t>=start&&t<todayStart+86400000L){
+        int d=(int)((t-start)/86400000L);
+        if(d>=0&&d<30){perDay[d]+=m;total+=m;sessions++;
+          int c=e.optInt("conf");if(c>=1&&c<=3){confSum+=c;confCount++;}
+          String sb=e.optString("subject").trim();if(sb.isEmpty())sb="(বিষয় নেই)";
+          bySubj.put(sb,bySubj.getOrDefault(sb,0)+m);}}}
+    int active=0,bestDay=0,bestIdx=-1,run=0,longest=0;
+    for(int d=0;d<30;d++){
+      if(perDay[d]>0){active++;run++;longest=Math.max(longest,run);}
+      else run=0;
+      if(perDay[d]>bestDay){bestDay=perDay[d];bestIdx=d;}}
+    int avgActive=active==0?0:total/active;
+    String confText=confCount==0?"—":String.format(java.util.Locale.ENGLISH,"%.1f/3",(double)confSum/confCount);
+    java.text.SimpleDateFormat df=new java.text.SimpleDateFormat("d MMM",java.util.Locale.ENGLISH);
+    String bestText=bestIdx<0?"—":df.format(new java.util.Date(start+bestIdx*86400000L))+" ("+bestDay+" মিনিট)";
+    LinearLayout summary=col();summary.setBackground(grad(0xFF0369A1,0xFF0E7490,16));pad(summary,16,14,16,14);
+    root.addView(summary,lp(-1,-2,14));
+    summary.addView(tv("📈 শেষ ৩০ দিনে "+total+" মিনিট",18,Color.WHITE,true));
+    summary.addView(tv("সক্রিয় দিন "+active+"/30  •  পড়ার session "+sessions+"টা  •  সক্রিয় দিনে গড়ে "+avgActive+" মিনিট",13,0xFFE0F2FE,false),lp(-1,-2,5));
+    summary.addView(tv("🔥 সবচেয়ে লম্বা ধারাবাহিকতা "+longest+" দিন  •  সেরা দিন "+bestText+"  •  গড় আত্মবিশ্বাস "+confText,13,0xFFE0F2FE,false),lp(-1,-2,4));
+    root.addView(tv("🗓️ ৩০ দিনের ছক (বাম থেকে ডানে, আজ শেষ ঘরে)",16,NAVY,true),lp(-1,-2,18));
+    root.addView(tv("হালকা = কম পড়া, গাঢ় নীল = বেশি পড়া, ধূসর = ডায়েরিতে হিসাব নেই। ঘরের সংখ্যা ওই দিনের মিনিট।",12,MUT,false),lp(-1,-2,6));
+    int maxDay=Math.max(1,bestDay);
+    for(int r=0;r<5;r++){
+      LinearLayout rowL=row();root.addView(rowL,lp(-1,-2,6));
+      for(int c=0;c<6;c++){
+        int d=r*6+c;int m=perDay[d];
+        int color=m==0?0xFFE5E7EB:(m*100/maxDay<34?0xFFBAE6FD:(m*100/maxDay<67?0xFF38BDF8:0xFF0369A1));
+        TextView cell=tv(m==0?"·":String.valueOf(m),11,m*100/maxDay>=67?Color.WHITE:NAVY,true);
+        cell.setGravity(android.view.Gravity.CENTER);
+        cell.setBackground(cardBg(color,10));
+        cell.setContentDescription(df.format(new java.util.Date(start+d*86400000L))+": "+m+" মিনিট");
+        rowL.addView(cell,new LinearLayout.LayoutParams(0,dp(44),1));
+        if(c<5){View gap=new View(this);rowL.addView(gap,new LinearLayout.LayoutParams(dp(6),1));}
+      }
+    }
+    List<Map.Entry<String,Integer>> ss=new ArrayList<>(bySubj.entrySet());
+    Collections.sort(ss,(a,b)->Integer.compare(b.getValue(),a.getValue()));
+    StringBuilder report=new StringBuilder();
+    report.append("📈 নোটখাতা — মাসিক পড়ার report (শেষ ৩০ দিন)\n");
+    report.append("মোট: ").append(total).append(" মিনিট\n");
+    report.append("সক্রিয় দিন: ").append(active).append("/30\n");
+    report.append("পড়ার session: ").append(sessions).append("টা\n");
+    report.append("সক্রিয় দিনে গড়: ").append(avgActive).append(" মিনিট\n");
+    report.append("সবচেয়ে লম্বা ধারাবাহিকতা: ").append(longest).append(" দিন\n");
+    report.append("সেরা দিন: ").append(bestText).append("\n");
+    report.append("গড় আত্মবিশ্বাস: ").append(confText).append("\n");
+    if(!ss.isEmpty()){
+      root.addView(tv("📊 বিষয় অনুযায়ী সময়",16,NAVY,true),lp(-1,-2,18));
+      report.append("\nবিষয় অনুযায়ী:\n");
+      int maxSubj=Math.max(1,ss.get(0).getValue());
+      for(Map.Entry<String,Integer> e:ss){
+        int pct=e.getValue()*100/Math.max(1,total);
+        report.append("• ").append(e.getKey()).append(": ").append(e.getValue())
+          .append(" মিনিট (").append(pct).append("%)\n");
+        LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,12,16,12);
+        root.addView(card,lp(-1,-2,8));
+        LinearLayout top=row();card.addView(top);
+        top.addView(tv(e.getKey(),15,NAVY,true),new LinearLayout.LayoutParams(0,-2,1));
+        top.addView(tv(e.getValue()+" মিনিট • "+pct+"%",13,0xFF0369A1,true));
+        LinearLayout barBg=row();barBg.setBackground(cardBg(0xFFE5E7EB,8));card.addView(barBg,lp(-1,dp(10),8));
+        View fill=new View(this);fill.setBackground(grad(0xFF38BDF8,0xFF0369A1,8));
+        int pp=Math.max(2,e.getValue()*100/maxSubj);
+        barBg.addView(fill,new LinearLayout.LayoutParams(0,dp(10),pp));
+        barBg.addView(new View(this),new LinearLayout.LayoutParams(0,dp(10),Math.max(0,100-pp)));
+      }
+    }
+    if(total==0){
+      LinearLayout empty=col();empty.setBackground(cardBg(cardC(),16));pad(empty,18,18,18,18);
+      root.addView(empty,lp(-1,-2,14));
+      empty.addView(tv("শেষ ৩০ দিনে ডায়েরিতে পড়ার হিসাব নেই",15,NAVY,true));
+      empty.addView(tv("আজ পড়া শেষে ডায়েরিতে মিনিট লিখলেই এখানে report তৈরি হতে থাকবে।",13,MUT,false),lp(-1,-2,5));
+    }else{
+      LinearLayout act=row();root.addView(act,lp(-1,-2,16));
+      Button copy=btn("📋 Report কপি",Color.WHITE,0xFF0369A1);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(52),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("monthly-report",report.toString()));toast("Report কপি হয়েছে ✓");});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(10),1));
+      Button share=btn("📤 Report পাঠাও",0xFF0369A1,Color.WHITE);
+      act.addView(share,new LinearLayout.LayoutParams(0,dp(52),1));
+      share.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_SUBJECT,"মাসিক পড়ার report");i.putExtra(Intent.EXTRA_TEXT,report.toString());
+        startActivity(Intent.createChooser(i,"Report পাঠাও"));});
+      Button saveNote=btn("📝 Report নোটে সেভ করো",PURPLE,Color.WHITE);
+      root.addView(saveNote,lp(-1,dp(52),10));
+      saveNote.setOnClickListener(v->{
+        try{JSONObject o=new JSONObject();long t=System.currentTimeMillis();
+          o.put("id",UUID.randomUUID().toString());o.put("book","আমার বই");
+          o.put("subject","পড়ার ডায়েরি");o.put("topic","মাসিক report");
+          o.put("title","📈 মাসিক পড়ার report");o.put("tags","ডায়েরি,report");
+          o.put("body",report.toString());o.put("ts",t);o.put("createdAt",t);
+          notes.put(o);save();logActivity("create");toast("নোটে সেভ হয়েছে ✓");showDetail(o);
+        }catch(Exception ex){toast("সেভ করা গেল না");}
+      });
+    }
+    Button diary=btn("📔 পড়ার ডায়েরিতে আজকের পড়া লেখো",0xFF0E7490,Color.WHITE);
+    root.addView(diary,lp(-1,dp(52),14));diary.setOnClickListener(v->showStudyDiary());
+    setContentView(sv);
+  }
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
