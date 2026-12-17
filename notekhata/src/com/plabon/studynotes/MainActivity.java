@@ -446,6 +446,10 @@ public class MainActivity extends Activity {
     body.addView(examReadyB,lp(-1,dp(50),10));examReadyB.setOnClickListener(v->showExamReady());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
     body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
+    Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
+    body.addView(bioB,lp(-1,dp(50),10));bioB.setOnClickListener(v->showBiology());
+    Button chemB=btn("⚗️ রসায়ন — মোল, pH, জারণ-বিজারণ, জৈব রসায়ন এক জায়গায়",Color.WHITE,0xFF0369A1);
+    body.addView(chemB,lp(-1,dp(50),10));chemB.setOnClickListener(v->showChemistry());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2234,7 +2238,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.0.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.2.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2267,6 +2271,8 @@ public class MainActivity extends Activity {
         +"• 🧯 ভুলের খাতা: পরীক্ষা/অনুশীলনে কোথায়, কেন ভুল হলো আর সঠিক পদ্ধতি লিখে রাখো — বাকি/ঠিক-হয়ে-গেছে আলাদা দেখা, কারণ অনুযায়ী হিসাব, চাইলে নোটে সেভ করা যায়\n"
         +"• 💻 ICT টুল: binary/octal/decimal/hexadecimal রূপান্তর, 8-bit 2's complement আর AND/OR/NOT/NAND/NOR/XOR/XNOR গেটের truth table — ফল কপি ও নোটে সেভ করা যায়\n"
         +"• 📖 বাংলা ব্যাকরণ: ধ্বনি-বর্ণ, শব্দ, সমাস, কারক, সন্ধি, উপসর্গ, প্রত্যয় ও বাক্যের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🧬 জীববিজ্ঞান: কোষ, জিনতত্ত্ব, মানবদেহ, উদ্ভিদ ও পরিবেশের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• ⚗️ রসায়ন: মোল, দ্রবণ, pH, জারণ-বিজারণ ও জৈব রসায়নের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -3431,6 +3437,208 @@ public class MainActivity extends Activity {
     }
     if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
     root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — বিস্তারিত ও ব্যতিক্রমের জন্য বোর্ড বই/ব্যাকরণ বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+  // ---------- v4.1.0: Biology quick revision ----------
+  static final String[][] BIOLOGY={
+    {"কোষ","কোষ তত্ত্ব ও প্রকার","সব জীব কোষ দিয়ে তৈরি; নতুন কোষ পুরোনো কোষ থেকে আসে। প্রোক্যারিওটিক কোষে প্রকৃত নিউক্লিয়াস নেই (ব্যাকটেরিয়া); ইউক্যারিওটিক কোষে আবরণীঘেরা নিউক্লিয়াস থাকে।"},
+    {"কোষ","মাইটোকন্ড্রিয়া ও ATP","মাইটোকন্ড্রিয়া শ্বসনে ATP তৈরি করে — কোষের শক্তিঘর। ATP ভাঙলে শক্তি মুক্ত হয়, যা কোষের কাজে লাগে।"},
+    {"কোষ","রাইবোসোম ও প্রোটিন","রাইবোসোমে প্রোটিন সংশ্লেষণ হয়। DNA-র নির্দেশ mRNA হয়ে রাইবোসোমে পৌঁছায়; tRNA অ্যামিনো অ্যাসিড আনে।"},
+    {"কোষ","ক্লোরোপ্লাস্ট ও সালোকসংশ্লেষণ","ক্লোরোপ্লাস্টে ক্লোরোফিল থাকে; সেখানে আলোক শক্তি দিয়ে CO₂ ও পানি থেকে গ্লুকোজ তৈরি হয়, O₂ নির্গত হয়।"},
+    {"কোষ","মাইটোসিস ও মিয়োসিস","মাইটোসিসে এক কোষ থেকে একই ক্রোমোজোমসংখ্যার ২টি কোষ হয় (বৃদ্ধি/মেরামত)। মিয়োসিসে ক্রোমোজোম অর্ধেক হয়, ৪টি গ্যামেট তৈরি হয় (জনন)।"},
+    {"কোষ","অভিস্রবণ (Osmosis)","অর্ধভেদ্য ঝিল্লি দিয়ে পানি কম ঘনত্বের দ্রবণ থেকে বেশি ঘনত্বের দিকে যায়। উদ্ভিদকোষে পানি ঢুকলে টার্জিড, বের হলে প্লাজমোলাইসিস হয়।"},
+    {"জিনতত্ত্ব","DNA ও RNA","DNA দ্বি-সূত্রক, বেস A-T ও G-C; RNA এক-সূত্রক, T-এর বদলে U থাকে। DNA-তে বংশগতির তথ্য সংরক্ষিত থাকে।"},
+    {"জিনতত্ত্ব","মেন্ডেলের সূত্র","পৃথকীকরণ: গ্যামেট তৈরিতে অ্যালিল আলাদা হয়। স্বাধীন বিন্যাস: ভিন্ন জিনের অ্যালিল স্বাধীনভাবে মেশে। একসংকর ক্রসে F₂ ফেনোটাইপ অনুপাত ৩:১।"},
+    {"জিনতত্ত্ব","লিঙ্গ নির্ধারণ","মানুষের দেহকোষে ৪৬টি ক্রোমোজোম (২৩ জোড়া)। নারী XX, পুরুষ XY; সন্তানের লিঙ্গ নির্ধারণ করে বাবার শুক্রাণু (X বা Y)।"},
+    {"জিনতত্ত্ব","প্রকট ও প্রচ্ছন্ন বৈশিষ্ট্য","প্রকট অ্যালিল একটি থাকলেই প্রকাশ পায় (A); প্রচ্ছন্ন প্রকাশ পেতে দুটিই লাগে (aa)। জিনোটাইপ = জিনের গঠন, ফেনোটাইপ = প্রকাশিত বৈশিষ্ট্য।"},
+    {"মানবদেহ","হৃৎপিণ্ড ও রক্তসঞ্চালন","হৃৎপিণ্ডের ৪টি প্রকোষ্ঠ: ২ অলিন্দ, ২ নিলয়। বাম নিলয় থেকে অক্সিজেনসমৃদ্ধ রক্ত সারা দেহে যায়; ফুসফুসীয় ধমনি ব্যতিক্রম — CO₂সমৃদ্ধ রক্ত বহন করে।"},
+    {"মানবদেহ","রক্তের উপাদান","রক্তে প্লাজমা ও রক্তকণিকা থাকে। লোহিত কণিকায় হিমোগ্লোবিন O₂ বহন করে; শ্বেত কণিকা প্রতিরোধে; অনুচক্রিকা রক্ত জমাট বাঁধতে সাহায্য করে।"},
+    {"মানবদেহ","স্নায়ু ও প্রতিবর্ত ক্রিয়া","নিউরন স্নায়ু আবেগ বহন করে। প্রতিবর্ত ক্রিয়ায় উদ্দীপনা মেরুদণ্ড হয়ে দ্রুত সাড়া দেয় — মস্তিষ্কের সিদ্ধান্তের অপেক্ষা করে না।"},
+    {"মানবদেহ","হরমোন: ইনসুলিন ও থাইরক্সিন","অগ্ন্যাশয়ের ইনসুলিন রক্তে গ্লুকোজ কমায়; কম হলে ডায়াবেটিস হয়। থাইরয়েডের থাইরক্সিন বিপাক নিয়ন্ত্রণ করে; আয়োডিনের অভাবে গলগণ্ড হতে পারে।"},
+    {"মানবদেহ","কিডনি ও নেফ্রন","কিডনির গঠনমূলক একক নেফ্রন। পরিস্রাবণ ও পুনঃশোষণের মাধ্যমে ইউরিয়া ও অতিরিক্ত পানি মূত্র হিসেবে বের হয়; দরকারি গ্লুকোজ পুনঃশোষিত হয়।"},
+    {"মানবদেহ","ফুসফুস ও গ্যাস বিনিময়","অ্যালভিওলাইয়ে গ্যাস বিনিময় হয় — O₂ রক্তে ঢোকে, CO₂ বের হয়। পাতলা প্রাচীর ও বিশাল পৃষ্ঠতল বিনিময় দ্রুত করে।"},
+    {"উদ্ভিদ","সালোকসংশ্লেষণের সমীকরণ","6CO₂ + 12H₂O →(আলো, ক্লোরোফিল) C₆H₁₂O₆ + 6O₂ + 6H₂O। আলোক পর্যায়ে ATP/NADPH, অন্ধকার পর্যায়ে (ক্যালভিন চক্র) গ্লুকোজ তৈরি হয়।"},
+    {"উদ্ভিদ","শ্বসন: সবাত ও অবাত","সবাত শ্বসনে O₂ দিয়ে গ্লুকোজ ভেঙে বেশি ATP পাওয়া যায়। অবাতে (গাঁজন) কম শক্তি মেলে; ঈস্টে অ্যালকোহল, পেশিতে ল্যাকটিক অ্যাসিড তৈরি হয়।"},
+    {"উদ্ভিদ","জাইলেম ও ফ্লোয়েম","জাইলেম মূল থেকে পানি ও খনিজ লবণ পাতায় তোলে; ফ্লোয়েম পাতায় তৈরি খাদ্য সারা উদ্ভিদে পৌঁছায়।"},
+    {"উদ্ভিদ","উদ্ভিদ হরমোন","অক্সিন বৃদ্ধি ও আলোর দিকে বাঁক নিয়ন্ত্রণ করে; জিব্বেরেলিন কাণ্ড লম্বা করে; অ্যাবসিসিক অ্যাসিড বৃদ্ধি রোধ ও পাতা ঝরায় ভূমিকা রাখে।"},
+    {"পরিবেশ","খাদ্য শৃঙ্খল ও শক্তি","উৎপাদক → তৃণভোজী → মাংসাশী। প্রতি ধাপে প্রায় ৯০% শক্তি তাপ হিসেবে হারায়, মাত্র ~১০% পরের ধাপে যায় — তাই শৃঙ্খল লম্বা হয় না।"},
+    {"পরিবেশ","বাস্তুতন্ত্র ও জীববৈচিত্র্য","বাস্তুতন্ত্র = জীবসম্প্রদায় + পরিবেশ। জীববৈচিত্র্য বেশি হলে বাস্তুতন্ত্র স্থিতিশীল থাকে; বাসস্থান ধ্বংস এর সবচেয়ে বড় হুমকি।"},
+    {"রোগ ও প্রতিরোধ","অ্যান্টিজেন ও অ্যান্টিবডি","অ্যান্টিজেন বাইরের ক্ষতিকর উপাদান; শ্বেত কণিকা তার বিরুদ্ধে অ্যান্টিবডি তৈরি করে। টিকা দিলে স্মৃতিকোষ তৈরি হয়, পরে দ্রুত সাড়া মেলে।"},
+    {"রোগ ও প্রতিরোধ","ভাইরাস ও ব্যাকটেরিয়া","ভাইরাস জীবন্ত কোষের বাইরে বংশবৃদ্ধি করতে পারে না, অ্যান্টিবায়োটিকে মরে না। ব্যাকটেরিয়া এককোষী জীব; অনেক ব্যাকটেরিয়ার রোগে অ্যান্টিবায়োটিক কাজ করে।"}
+  };
+  String bioCat="সব", bioQuery=""; boolean bioAnswer=false; int bioQuiz=-1;
+  void showBiology(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🧬 জীববিজ্ঞান",22,NAVY,true));
+    root.addView(tv("HSC জীববিজ্ঞানের দরকারি ধারণা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 কোষ, DNA, ইনসুলিন… খুঁজুন");
+    search.setText(bioQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){bioQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showBiology());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:BIOLOGY)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(bioCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(bioCat)?grad(0xFF15803D,PURPLE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{bioCat=c;showBiology();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF15803D,0xFF0F766E,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(bioQuiz>=0){String[] g=BIOLOGY[bioQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — ধারণাটা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(bioAnswer)q.addView(tv(g[2],14,0xFFDCFCE7,false),lp(-1,-2,8));
+      Button ans=btn(bioAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF15803D);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{bioAnswer=!bioAnswer;showBiology();});}
+    Button rnd=btn(bioQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF15803D);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{bioQuiz=new Random().nextInt(BIOLOGY.length);bioAnswer=false;showBiology();});
+    int shown=0;
+    for(String[] g:BIOLOGY){
+      if(!bioCat.equals("সব")&&!g[0].equals(bioCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:bioQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF15803D,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","জীববিজ্ঞান");
+        n.put("subject","জীববিজ্ঞান");n.put("topic",g[0]);n.put("title","🧬 "+g[1]);
+        n.put("body",g[2]);n.put("tags","জীববিজ্ঞান,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF15803D);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("biology",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("biology",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — চিত্র ও বিস্তারিতের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+  // ---------- v4.2.0: Chemistry quick revision ----------
+  static final String[][] CHEMISTRY={
+    {"মোল ও স্টয়কিওমেট্রি","মোল ও অ্যাভোগাড্রো সংখ্যা","১ মোলে 6.022×10²³টি কণা থাকে (অ্যাভোগাড্রো সংখ্যা)। মোল সংখ্যা n = ভর (g) ÷ মোলার ভর (g/mol)। STP-তে ১ মোল গ্যাসের আয়তন 22.4 L।"},
+    {"মোল ও স্টয়কিওমেট্রি","শতকরা সংযুতি ও স্থূল সংকেত","মৌলের শতকরা ভর = (মৌলের মোট ভর ÷ যৌগের মোলার ভর) × ১০০। স্থূল সংকেত মৌলের সরলতম পূর্ণসংখ্যা অনুপাত; আণবিক সংকেত = স্থূল সংকেত × n।"},
+    {"মোল ও স্টয়কিওমেট্রি","সীমাবদ্ধ বিক্রিয়ক (Limiting reagent)","যে বিক্রিয়ক আগে শেষ হয়, সেটাই উৎপাদের পরিমাণ ঠিক করে। দুই বিক্রিয়কের মোল অনুপাত সমীকরণের সহগের সঙ্গে মিলিয়ে দেখতে হয়।"},
+    {"পরমাণু ও পর্যায়","ইলেকট্রন বিন্যাস","ইলেকট্রন শক্তিস্তর অনুযায়ী বসে: 1s, 2s, 2p, 3s, 3p, 4s, 3d… (Aufbau)। s-এ ২, p-তে ৬, d-তে ১০, f-এ ১৪টি ইলেকট্রন ধরে। ব্যতিক্রম: Cr ও Cu-তে অর্ধপূর্ণ/পূর্ণ d স্থিতিশীল।"},
+    {"পরমাণু ও পর্যায়","পর্যায়বৃত্ত ধর্ম","পর্যায়ে বাম থেকে ডানে পারমাণবিক আকার কমে, আয়নিকরণ শক্তি ও তড়িৎঋণাত্মকতা বাড়ে। গ্রুপে উপর থেকে নিচে আকার বাড়ে, আয়নিকরণ শক্তি কমে।"},
+    {"পরমাণু ও পর্যায়","আইসোটোপ, আইসোবার, আইসোটোন","আইসোটোপ: প্রোটন সমান, নিউট্রন ভিন্ন (¹²C, ¹⁴C)। আইসোবার: ভরসংখ্যা সমান। আইসোটোন: নিউট্রন সংখ্যা সমান।"},
+    {"বন্ধন","আয়নিক ও সমযোজী বন্ধন","ধাতু ইলেকট্রন দিয়ে আয়নিক বন্ধন গড়ে (NaCl) — উচ্চ গলনাঙ্ক, গলিত/দ্রবণে তড়িৎ পরিবহন করে। অধাতুরা ইলেকট্রন ভাগ করে সমযোজী বন্ধন গড়ে (H₂O, CO₂)।"},
+    {"বন্ধন","হাইড্রোজেন বন্ধন","H যখন F, O বা N-এর সঙ্গে যুক্ত থাকে, তখন পাশের অণুর F/O/N-এর সঙ্গে দুর্বল আকর্ষণ হয়। এজন্যই পানির স্ফুটনাঙ্ক বেশি ও বরফ পানিতে ভাসে।"},
+    {"দ্রবণ ও ঘনমাত্রা","মোলারিটি ও মোলালিটি","মোলারিটি M = দ্রাবের মোল ÷ দ্রবণের আয়তন (L)। মোলালিটি m = দ্রাবের মোল ÷ দ্রাবকের ভর (kg)। লঘুকরণে M₁V₁ = M₂V₂।"},
+    {"দ্রবণ ও ঘনমাত্রা","ppm ও শতকরা ঘনমাত্রা","ppm = (দ্রাবের ভর ÷ দ্রবণের ভর) × 10⁶। ভর/আয়তন শতকরা = ১০০ mL দ্রবণে দ্রাবের গ্রাম। পানির কঠোরতা CaCO₃ হিসেবে ppm-এ প্রকাশ করা হয়।"},
+    {"অম্ল-ক্ষার","pH ও pOH","pH = −log[H⁺]। ২৫°C-এ pH + pOH = 14। pH < 7 অম্লীয়, = 7 নিরপেক্ষ, > 7 ক্ষারীয়। pH ১ কমলে [H⁺] ১০ গুণ বাড়ে।"},
+    {"অম্ল-ক্ষার","বাফার দ্রবণ","দুর্বল অম্ল ও তার লবণ (বা দুর্বল ক্ষার ও তার লবণ) মিলে বাফার হয় — অল্প অম্ল/ক্ষার যোগ করলেও pH প্রায় বদলায় না। রক্তের বাফার H₂CO₃/HCO₃⁻।"},
+    {"অম্ল-ক্ষার","টাইট্রেশন ও নির্দেশক","জানা ঘনমাত্রার দ্রবণ দিয়ে অজানা ঘনমাত্রা বের করা হয়; সমাপ্তি বিন্দুতে নির্দেশকের রং বদলায়। শক্তিশালী অম্ল-ক্ষারে মিথাইল অরেঞ্জ/ফেনলফথ্যালিন, দুর্বল অম্লে ফেনলফথ্যালিন ভালো।"},
+    {"জারণ-বিজারণ","জারণ সংখ্যা","মুক্ত মৌলের জারণ সংখ্যা ০; যৌগে O সাধারণত −2 (পারঅক্সাইডে −1), H সাধারণত +1 (ধাতব হাইড্রাইডে −1)। সব জারণ সংখ্যার যোগফল = যৌগ/আয়নের চার্জ।"},
+    {"জারণ-বিজারণ","জারণ ও বিজারণ","জারণ = ইলেকট্রন হারানো (জারণ সংখ্যা বাড়ে); বিজারণ = ইলেকট্রন পাওয়া (কমে)। যে জারণ ঘটায় সে নিজে বিজারিত হয় (জারণক)। মনে রাখো: OIL RIG।"},
+    {"তড়িৎ রসায়ন","গ্যালভানিক কোষ ও লবণ সেতু","অ্যানোডে জারণ, ক্যাথোডে বিজারণ হয়। ড্যানিয়েল কোষে Zn অ্যানোড, Cu ক্যাথোড, E°cell ≈ +1.10 V। লবণ সেতু আয়নের ভারসাম্য রাখে।"},
+    {"তড়িৎ রসায়ন","ফ্যারাডের সূত্র","তড়িৎ বিশ্লেষণে জমা ভর w = (E × I × t) ÷ 96500, যেখানে E = তুল্যাংক ভর, 96500 C = ১ ফ্যারাডে (১ মোল ইলেকট্রনের চার্জ)।"},
+    {"রাসায়নিক সাম্য","লা শাতালিয়ের নীতি","সাম্যাবস্থায় চাপ/তাপমাত্রা/ঘনমাত্রা বদলালে সিস্টেম সেই বদল কমানোর দিকে সরে। NH₃ তৈরিতে (হ্যাবার) উচ্চ চাপ ও মাঝারি তাপমাত্রা লাগে; বিক্রিয়াটি তাপোৎপাদী।"},
+    {"রাসায়নিক সাম্য","Kc ও Kp","Kc = উৎপাদের ঘনমাত্রার গুণফল ÷ বিক্রিয়কের ঘনমাত্রার গুণফল (সহগ ঘাত হিসেবে)। Kp = Kc(RT)^Δn, Δn = গ্যাসীয় উৎপাদ − গ্যাসীয় বিক্রিয়কের মোল পার্থক্য।"},
+    {"জৈব রসায়ন","কার্যকরী মূলক চেনা","−OH অ্যালকোহল, −CHO অ্যালডিহাইড, >C=O কিটোন, −COOH কার্বক্সিলিক এসিড, −NH₂ অ্যামিন, −COO− এস্টার। কার্যকরী মূলকই যৌগের রাসায়নিক ধর্ম ঠিক করে।"},
+    {"জৈব রসায়ন","অ্যালকেন, অ্যালকিন, অ্যালকাইন","অ্যালকেন CₙH₂ₙ₊₂ (একক বন্ধন), অ্যালকিন CₙH₂ₙ (দ্বিবন্ধন), অ্যালকাইন CₙH₂ₙ₋₂ (ত্রিবন্ধন)। অ্যালকিন/অ্যালকাইন ব্রোমিন পানির রং মুছে দেয় (অসম্পৃক্ততার পরীক্ষা)।"},
+    {"জৈব রসায়ন","সমাবয়বতা (Isomerism)","একই আণবিক সংকেত কিন্তু গঠন ভিন্ন হলে সমাবয়বী বলে। যেমন C₄H₁₀-এর n-বিউটেন ও আইসোবিউটেন; C₂H₆O-এর ইথানল ও ডাইমিথাইল ইথার।"},
+    {"জৈব রসায়ন","এস্টার ও সাবান","এসিড + অ্যালকোহল → এস্টার + পানি (এস্টারিফিকেশন, সুগন্ধি)। তেল/চর্বি + NaOH → সাবান + গ্লিসারিন (সাবানীকরণ)।"},
+    {"পরিমাণগত","গ্যাস সূত্র","বয়েল: P₁V₁ = P₂V₂ (T স্থির)। চার্লস: V₁/T₁ = V₂/T₂ (P স্থির, T কেলভিনে)। আদর্শ গ্যাস: PV = nRT, R = 0.0821 L·atm/(mol·K)।"}
+  };
+  String chemCat="সব", chemQuery=""; boolean chemAnswer=false; int chemQuiz=-1;
+  void showChemistry(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  ⚗️ রসায়ন",22,NAVY,true));
+    root.addView(tv("HSC রসায়নের দরকারি ধারণা ও সূত্র এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 মোল, pH, বাফার… খুঁজুন");
+    search.setText(chemQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){chemQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showChemistry());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:CHEMISTRY)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(chemCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(chemCat)?grad(0xFF0369A1,PURPLE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{chemCat=c;showChemistry();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF0369A1,0xFF0F766E,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(chemQuiz>=0){String[] g=CHEMISTRY[chemQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — ধারণাটা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(chemAnswer)q.addView(tv(g[2],14,0xFFE0F2FE,false),lp(-1,-2,8));
+      Button ans=btn(chemAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF0369A1);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{chemAnswer=!chemAnswer;showChemistry();});}
+    Button rnd=btn(chemQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF0369A1);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{chemQuiz=new Random().nextInt(CHEMISTRY.length);chemAnswer=false;showChemistry();});
+    int shown=0;
+    for(String[] g:CHEMISTRY){
+      if(!chemCat.equals("সব")&&!g[0].equals(chemCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:chemQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF0369A1,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","রসায়ন");
+        n.put("subject","রসায়ন");n.put("topic",g[0]);n.put("title","⚗️ "+g[1]);
+        n.put("body",g[2]);n.put("tags","রসায়ন,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF0369A1);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("chemistry",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("chemistry",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — হিসাবের ধাপ ও ব্যতিক্রমের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
 
