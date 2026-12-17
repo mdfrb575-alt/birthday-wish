@@ -1083,7 +1083,7 @@ updateLive();applyLang();
 function gatherWishData(){
   const val=id=>$(id).value.trim();
   const photos=$('f-photos').value.split(/[\n,]+/).map(s=>s.trim()).filter(s=>/^https?:\/\//.test(s));
-  return {name:val('f-name'),age:val('f-age'),msg:val('f-msg'),from:val('f-from'),letter:val('f-letter'),gift:val('f-gift'),photos:photos.join('\n'),theme:selTheme,cake:selCake};
+  return {name:val('f-name'),age:val('f-age'),msg:val('f-msg'),from:val('f-from'),letter:val('f-letter'),gift:val('f-gift'),photos:photos.join('\n'),theme:selTheme,cake:selCake,bdate:(document.getElementById('f-bdate')||{}).value||''};
 }
 $('makeBtn').onclick=async()=>{
   const name=$('f-name').value.trim();
@@ -1247,7 +1247,7 @@ function showCelebration(data,isPreview){
   document.title='🎂 Happy Birthday '+name+'!';
   $('c-hb').innerHTML='Happy Birthday!'.split('').map((ch,i)=>'<span style="animation-delay:'+(i*.06)+'s">'+(ch===' '?'&nbsp;':ch)+'</span>').join('');
   $('c-name').textContent=name+' 🎉';
-  window.__wish={age:age,from:from,hasMsg:!!msg};$('c-age').style.display=age?'inline-block':'none';if(age)$('c-age').textContent='🎈 '+age+ordSuffix(age);
+  window.__wish={age:age,from:from,hasMsg:!!msg,bdate:get('bdate'),name:name};if(window.__r12Refresh)window.__r12Refresh();$('c-age').style.display=age?'inline-block':'none';if(age)$('c-age').textContent='🎈 '+age+ordSuffix(age);
   $('c-msg').textContent=msg||T('defaultMsg');
   $('c-from').textContent=from?('— '+T('withLove')+from+' 💖'):'';
   {const im=$('c-photo');if(photos.length){im.src=photos[0];im.style.display='block';im.onerror=()=>im.style.display='none';}else{im.removeAttribute('src');im.style.display='none';}}
@@ -1278,7 +1278,7 @@ function showCelebration(data,isPreview){
   setTimeout(()=>firework(W*.25,H*.3),950);setTimeout(()=>firework(W*.75,H*.25),1450);setTimeout(()=>firework(W*.5,H*.2),2000);
 }
 if(params.get('name')){
-  const d={};['name','age','msg','from','letter','gift','photos','photo','theme','cake'].forEach(k=>d[k]=params.get(k)||'');
+  const d={};['name','age','msg','from','letter','gift','photos','photo','theme','cake','bdate'].forEach(k=>d[k]=params.get(k)||'');
   showCelebration(d,false);
 }
 }
@@ -2016,6 +2016,107 @@ body.r7-party-on{animation:r7disco 1.2s linear infinite}
   set('.r11-t-h',b?'🎁 তিনটি উপহার, একটা তোমার!':'🎁 Three gifts, one is yours!');
   set('.r11-t-p',b?'ভাগ্য পরীক্ষা করো — যেকোনো একটা বাক্সে ট্যাপ করো।':'Try your luck — tap any one box.');
   set('.r11-b1',b?'১ নম্বর':'Box 1');set('.r11-b2',b?'২ নম্বর':'Box 2');set('.r11-b3',b?'৩ নম্বর':'Box 3');
+ }
+ new MutationObserver(paintLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ paintLang();
+})();
+</script>
+
+<style id="round12-style">
+.r12-date{margin-top:14px}.r12-date input{width:100%;box-sizing:border-box;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:800;color-scheme:dark}
+.r12-sec{margin:24px auto;max-width:460px;padding:26px 18px;border-radius:30px;text-align:center;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:0 24px 54px rgba(0,0,0,.42);position:relative;overflow:hidden}
+.r12-count{background:radial-gradient(420px 240px at 50% -10%,rgba(56,189,248,.55),transparent 65%),linear-gradient(165deg,#082f49,#312e81 55%,#1a0533)}
+.r12-sec h3{margin:0 0 6px;font-size:28px}.r12-sec p{margin:0 0 16px;opacity:.96}
+.r12-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.r12-cell{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:14px 2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.r12-cell b{display:block;font-size:30px;line-height:1;color:#ffe082}.r12-cell span{font-size:12px;font-weight:900;opacity:.92}
+.r12-today{font-size:24px;font-weight:900;color:#ffe082}
+.r12-scratch-sec{background:radial-gradient(420px 240px at 50% -10%,rgba(255,213,74,.55),transparent 65%),linear-gradient(165deg,#831843,#4c1d95 60%,#12002e)}
+.r12-scratch{position:relative;height:190px;border-radius:24px;overflow:hidden;background:linear-gradient(150deg,#fff7ed,#fde68a 55%,#f59e0b);color:#7c2d12;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75)}
+.r12-under{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;font-size:23px;font-weight:900;line-height:1.45}
+.r12-under small{font-size:15px;margin-top:6px}
+.r12-scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.r12-reset{margin-top:14px;border:1px solid rgba(255,255,255,.6);background:linear-gradient(135deg,#ff4081,#ff9100);color:#fff;font:inherit;font-weight:900;padding:12px 22px;border-radius:999px;cursor:pointer;box-shadow:0 14px 32px rgba(0,0,0,.45)}
+</style>
+<script id="round12-visible">
+(function(){
+ var bn=function(){return document.documentElement.lang!=='en'};
+ /* creator: birthday date input */
+ var age=document.getElementById('f-age');
+ if(age&&!document.getElementById('f-bdate')){
+  var wrap=document.createElement('div');wrap.className='r12-date';
+  wrap.innerHTML='<label class="r12-date-label">📅 জন্মদিনের তারিখ (ইচ্ছে হলে)</label><input id="f-bdate" type="date">';
+  var row=age.closest('.row'); if(row&&row.parentNode)row.parentNode.insertBefore(wrap,row.nextSibling);
+ }
+ var cel=document.getElementById('celebrate'); if(!cel)return;
+ /* countdown section */
+ var count=document.createElement('div');count.className='r12-sec r12-count';count.id='r12Count';count.style.display='none';
+ count.innerHTML='<h3 class="r12-c-h">⏳ পরের জন্মদিনের Countdown</h3><p class="r12-c-p"></p><div class="r12-grid">'
+  +'<div class="r12-cell"><b id="r12D">0</b><span class="r12-u1">দিন</span></div>'
+  +'<div class="r12-cell"><b id="r12H">0</b><span class="r12-u2">ঘণ্টা</span></div>'
+  +'<div class="r12-cell"><b id="r12M">0</b><span class="r12-u3">মিনিট</span></div>'
+  +'<div class="r12-cell"><b id="r12S">0</b><span class="r12-u4">সেকেন্ড</span></div></div><div class="r12-today" style="display:none"></div>';
+ cel.appendChild(count);
+ function tick(){
+  var w=window.__wish||{},bd=w.bdate;
+  if(!bd){count.style.display='none';return}
+  var parts=bd.split('-').map(Number); if(parts.length!==3){count.style.display='none';return}
+  var now=new Date(),target=new Date(now.getFullYear(),parts[1]-1,parts[2]);
+  var today=now.getMonth()===parts[1]-1&&now.getDate()===parts[2];
+  if(!today&&target<now)target=new Date(now.getFullYear()+1,parts[1]-1,parts[2]);
+  count.style.display='block';
+  count.querySelector('.r12-grid').style.display=today?'none':'grid';
+  var td=count.querySelector('.r12-today');td.style.display=today?'block':'none';
+  td.textContent=bn()?'🎉 আজই সেই বিশেষ দিন! 🎂':'🎉 Today is the special day! 🎂';
+  count.querySelector('.r12-c-p').textContent=today?(bn()?'সারাদিন celebration চলুক!':'Let the celebration run all day!')
+    :((w.name||'')+(bn()?' — আর মাত্র এতটুকু বাকি!':' — only this long to go!'));
+  var diff=Math.max(0,target-now);
+  var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v};
+  set('r12D',Math.floor(diff/864e5));set('r12H',Math.floor(diff/36e5)%24);
+  set('r12M',Math.floor(diff/6e4)%60);set('r12S',Math.floor(diff/1e3)%60);
+ }
+ window.__r12Refresh=tick; setInterval(tick,1000); tick();
+ /* scratch card */
+ var sec=document.createElement('div');sec.className='r12-sec r12-scratch-sec';
+ sec.innerHTML='<h3 class="r12-s-h">🎟️ Scratch করে Surprise দেখো</h3><p class="r12-s-p">আঙুল দিয়ে ঘষলেই লুকানো শুভেচ্ছা বের হবে!</p>'
+  +'<div class="r12-scratch"><div class="r12-under"><span class="r12-under-t">🌟 তোমার আগামী বছর হোক স্বপ্নপূরণের বছর!</span><small class="r12-under-s">সুখ, সাফল্য আর ভালোবাসা — সব একসাথে 🎉</small></div><canvas id="r12Canvas"></canvas></div>'
+  +'<button type="button" class="r12-reset">🔄 আবার Scratch করো</button>';
+ cel.appendChild(sec);
+ var cv=sec.querySelector('#r12Canvas'),ctx=cv.getContext('2d'),done=false;
+ function paint(){
+  var r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(300,r.width);cv.height=190;done=false;
+  var g=ctx.createLinearGradient(0,0,cv.width,cv.height);g.addColorStop(0,'#e5e7eb');g.addColorStop(.5,'#9ca3af');g.addColorStop(1,'#e5e7eb');
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#374151';ctx.font='900 26px sans-serif';ctx.textAlign='center';
+  ctx.fillText(bn()?'✨ এখানে ঘষো ✨':'✨ Scratch here ✨',cv.width/2,88);
+  ctx.font='700 16px sans-serif';ctx.fillText('🎁 🎂 🎉',cv.width/2,122);
+  ctx.globalCompositeOperation='destination-out';
+ }
+ function scratch(e){
+  var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*(cv.width/r.width),y=(e.clientY-r.top)*(cv.height/r.height);
+  ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.fill();
+  if(!done){try{var d=ctx.getImageData(0,0,cv.width,cv.height).data,clear=0,total=0;
+   for(var i=3;i<d.length;i+=40){total++;if(d[i]===0)clear++}
+   if(clear/total>.45){done=true;cv.style.transition='opacity .6s';cv.style.opacity='0';
+    try{confettiBurst(100);balloons(6);firework(innerWidth/2,innerHeight*.35)}catch(err){}}}catch(err){}}
+ }
+ var down=false;
+ cv.addEventListener('pointerdown',function(e){down=true;cv.setPointerCapture(e.pointerId);scratch(e)});
+ cv.addEventListener('pointermove',function(e){if(down)scratch(e)});
+ cv.addEventListener('pointerup',function(){down=false});
+ sec.querySelector('.r12-reset').onclick=function(){cv.style.opacity='1';paint()};
+ setTimeout(paint,300); addEventListener('resize',function(){if(!done)paint()});
+ function paintLang(){
+  var b=bn(),set=function(sel,t){var e=document.querySelector(sel);if(e)e.textContent=t};
+  set('.r12-date-label',b?'📅 জন্মদিনের তারিখ (ইচ্ছে হলে)':'📅 Birthday date (optional)');
+  set('.r12-c-h',b?'⏳ পরের জন্মদিনের Countdown':'⏳ Next Birthday Countdown');
+  set('.r12-u1',b?'দিন':'Days');set('.r12-u2',b?'ঘণ্টা':'Hours');set('.r12-u3',b?'মিনিট':'Minutes');set('.r12-u4',b?'সেকেন্ড':'Seconds');
+  set('.r12-s-h',b?'🎟️ Scratch করে Surprise দেখো':'🎟️ Scratch the Surprise');
+  set('.r12-s-p',b?'আঙুল দিয়ে ঘষলেই লুকানো শুভেচ্ছা বের হবে!':'Scratch with your finger to reveal the hidden wish!');
+  set('.r12-under-t',b?'🌟 তোমার আগামী বছর হোক স্বপ্নপূরণের বছর!':'🌟 May your next year make every dream come true!');
+  set('.r12-under-s',b?'সুখ, সাফল্য আর ভালোবাসা — সব একসাথে 🎉':'Happiness, success and love — all together 🎉');
+  set('.r12-reset',b?'🔄 আবার Scratch করো':'🔄 Scratch again');
+  tick();
  }
  new MutationObserver(paintLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  paintLang();
