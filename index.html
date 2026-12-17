@@ -299,7 +299,12 @@ input:focus,textarea:focus{border-color:#111;box-shadow:0 0 0 4px var(--lemon);t
 #langToggle b{opacity:.55;font-weight:700}#langToggle b.on{opacity:1;color:#ffd54a}
 @media(max-width:520px){#langToggle{top:10px;right:10px;padding:8px 12px;font-size:14px}.badge{margin-top:44px}}
 </style>
-</head>
+<style>
+#setup input:-webkit-autofill,#setup textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px rgba(60,30,20,.92) inset!important;-webkit-text-fill-color:#fff!important;caret-color:#fff;transition:background-color 9999s}
+#cake3d{background:radial-gradient(ellipse 78% 60% at 50% 38%,rgba(255,205,130,.28),rgba(255,255,255,.06) 55%,rgba(0,0,0,.18))!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 24px 54px rgba(0,0,0,.32)!important}
+.hint{max-width:calc(100vw - 110px);margin-right:64px}
+@media(max-width:520px){.hint{font-size:13px;padding:8px 12px}}
+</style></head>
 <body class="theme-gold">
 <div class="bg-blob"></div><div class="bg-word">Happy<br>Birthday</div>
 <div id="stars"></div>
@@ -410,7 +415,7 @@ const CAKE3D_FLAVORS={
  galaxy:{tiers:[0x241f5e,0x322a7d,0x40349c],drip:0x6a5cff,top:0x4a3fb0,fruit:0xffd54a,candle:['#3b4cc0','#8fa2ff'],plate:0xd4af37,sprinkle:[0xffd54a,0xffffff,0x9fd8ff]},
  golden:{tiers:[0xe9bd55,0xf2cd6e,0xf7dd8f],drip:0xfff3d6,top:0xfff8e6,fruit:0xfff6e8,candle:['#f7d774','#c9962e'],plate:0xc9a227,sprinkle:[0xffffff,0xffd54a,0xffe9b0]},
  rainbow:{tiers:[0x42a5f5,0xffd54a,0xff7eb6],drip:0xffffff,top:0xffffff,fruit:0xe0233c,candle:['#ffffff','#42a5f5'],plate:0xd4af37,sprinkle:[0xff5252,0xffd54a,0x66bb6a,0x42a5f5,0xab47bc]},
- redvelvet:{tiers:[0x7a1020,0x8e1626,0xa11c30],drip:0xfff6ee,top:0xfffaf2,fruit:0xc2183a,candle:['#ffffff','#a11c30'],plate:0xd4af37,sprinkle:[0xffffff,0xffd54a,0xe5738a]}
+ redvelvet:{tiers:[0xfff3e8,0xffe9dc,0xfff6ee],drip:0x8e1626,top:0xfffaf2,fruit:0xc2183a,candle:['#ffffff','#a11c30'],plate:0xd4af37,sprinkle:[0xffffff,0xffd54a,0xe5738a]}
 };
 function flameTexture(){
  const c=document.createElement('canvas');c.width=128;c.height=192;const x=c.getContext('2d');
@@ -905,6 +910,7 @@ const CAKE_I18N={chocolate:{bn:'🍫 চকলেট',en:'🍫 Chocolate'},straw
 let lang=localStorage.getItem('bw-lang')||params.get('lang')||'bn';if(lang!=='en')lang='bn';
 const T=k=>(I18N[lang]&&I18N[lang][k])||I18N.bn[k]||k;
 const cakeLabel=k=>(CAKE_I18N[k]&&CAKE_I18N[k][lang])||CAKES[k].label;
+function ordSuffix(a){if(lang!=='en')return 'তম জন্মদিন';const n=parseInt(a,10);const s=(n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');return s+' Birthday';}
 function applyLang(){
  document.documentElement.lang=lang==='en'?'en':'bn';
  $('langEn').classList.toggle('on',lang==='en');$('langBn').classList.toggle('on',lang==='bn');
@@ -915,7 +921,7 @@ function applyLang(){
  const c3=$('cake3d');if(c3)c3.title=T('cakeTitle');
  if(typeof updateLive==='function')updateLive();
  const w=window.__wish;
- if(w){if(w.age)$('c-age').textContent='🎈 '+w.age+T('ageSuffix');if(!w.hasMsg)$('c-msg').textContent=T('defaultMsg');if(w.from)$('c-from').textContent='— '+T('withLove')+w.from+' 💖';}
+ if(w){if(w.age)$('c-age').textContent='🎈 '+w.age+ordSuffix(w.age);if(!w.hasMsg)$('c-msg').textContent=T('defaultMsg');if(w.from)$('c-from').textContent='— '+T('withLove')+w.from+' 💖';}
  const lb=$('linkBox');if(lb&&builtLink&&lb.style.display==='block'){const h=lb.querySelector('.link-head');if(h)h.textContent=T('linkMade')+' ('+builtLink.length+' '+T('chars')+')';const q=lb.querySelector('.qr-cap');if(q)q.textContent=T('qrCap');}
 }
 $('langToggle').onclick=()=>{lang=lang==='en'?'bn':'en';localStorage.setItem('bw-lang',lang);applyLang();};
@@ -936,12 +942,12 @@ const picker=$('cakePicker');
 Object.keys(CAKES).forEach(k=>{
   const b=document.createElement('button');b.type='button';b.className='cake-btn'+(k===selCake?' active':'');b.dataset.cake=k;
   b.innerHTML='<img src="'+CAKES[k].img+'" alt="'+cakeLabel(k)+' '+T('cakeWord')+'" loading="lazy"><div class="cake-name">'+cakeLabel(k)+'</div>';
-  b.onclick=()=>{selCake=k;document.querySelectorAll('.cake-btn').forEach(x=>x.classList.toggle('active',x.dataset.cake===k));updateLive();confettiBurst(40);};
+  b.onclick=()=>{selCake=k;document.querySelectorAll('.cake-btn').forEach(x=>x.classList.toggle('active',x.dataset.cake===k));updateLive();};
   picker.appendChild(b);
 });
 document.querySelectorAll('.theme-btn').forEach(b=>{
   if(b.dataset.theme===selTheme){document.querySelectorAll('.theme-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');}
-  b.onclick=()=>{selTheme=b.dataset.theme;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.body.className='theme-'+selTheme;updateLive();confettiBurst(36);};
+  b.onclick=()=>{selTheme=b.dataset.theme;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.body.className='theme-'+selTheme;updateLive();};
 });
 ['f-name','f-age','f-msg'].forEach(id=>$(id).addEventListener('input',updateLive));
 updateLive();applyLang();
@@ -974,7 +980,7 @@ $('makeBtn').onclick=async()=>{
     qcap.style.cssText='text-align:center;opacity:.9';$('linkBox').appendChild(qcap);
   }catch(e){}
   ['copyBtn','waBtn','previewBtn','imgShareBtn'].forEach(id=>$(id).style.display='block');
-  confettiBurst(110);balloons(8);toast(T('linkToast'));
+  confettiBurst(32);toast(T('linkToast'));
 };
 $('copyBtn').onclick=async()=>{
   try{await navigator.clipboard.writeText(builtLink);toast(T('copied'));}
@@ -1083,7 +1089,7 @@ if(params.get('name')){
   document.title='🎂 Happy Birthday '+name+'!';
   $('c-hb').innerHTML='Happy Birthday!'.split('').map((ch,i)=>'<span style="animation-delay:'+(i*.06)+'s">'+(ch===' '?'&nbsp;':ch)+'</span>').join('');
   $('c-name').textContent=name+' 🎉';
-  window.__wish={age:age,from:from,hasMsg:!!msg};if(age){$('c-age').style.display='inline-block';$('c-age').textContent='🎈 '+age+T('ageSuffix');}
+  window.__wish={age:age,from:from,hasMsg:!!msg};if(age){$('c-age').style.display='inline-block';$('c-age').textContent='🎈 '+age+ordSuffix(age);}
   $('c-msg').textContent=msg||T('defaultMsg');
   if(from)$('c-from').textContent='— '+T('withLove')+from+' 💖';
   if(photos.length){const im=$('c-photo');im.src=photos[0];im.style.display='block';im.onerror=()=>im.style.display='none';}
