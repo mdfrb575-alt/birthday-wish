@@ -444,6 +444,8 @@ public class MainActivity extends Activity {
     body.addView(mistakeB,lp(-1,dp(50),10));mistakeB.setOnClickListener(v->showMistakes());
     Button examReadyB=btn("🧭 পরীক্ষার প্রস্তুতি — বাকি অধ্যায়, ভুল ও revision মিলিয়ে plan",Color.WHITE,0xFFB45309);
     body.addView(examReadyB,lp(-1,dp(50),10));examReadyB.setOnClickListener(v->showExamReady());
+    Button libraryB=btn("📚 Revision Library — সব বিষয় ও পড়ার সরঞ্জাম খুঁজে নাও ("+revisionModules().length+"টা)",PURPLE,Color.WHITE);
+    body.addView(libraryB,lp(-1,dp(54),10));libraryB.setOnClickListener(v->showRevisionLibrary());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
     body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
@@ -496,6 +498,8 @@ public class MainActivity extends Activity {
     body.addView(stB,lp(-1,dp(50),10));stB.setOnClickListener(v->showStatistics());
     Button peB=btn("🏃 শারীরিক শিক্ষা ও ক্রীড়া — ব্যায়াম, খেলা, প্রশিক্ষণ, প্রাথমিক চিকিৎসা এক জায়গায়",Color.WHITE,0xFFEA580C);
     body.addView(peB,lp(-1,dp(50),10));peB.setOnClickListener(v->showPhysicalEd());
+    Button arB=btn("🕌 আরবি শিক্ষা — বর্ণ, ব্যাকরণ, বাক্য, সাহিত্য এক জায়গায়",Color.WHITE,0xFF0E7490);
+    body.addView(arB,lp(-1,dp(50),10));arB.setOnClickListener(v->showArabic());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2284,7 +2288,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.5.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v6.7.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2342,6 +2346,8 @@ public class MainActivity extends Activity {
         +"• 🏠 গার্হস্থ্য বিজ্ঞান: খাদ্য ও পুষ্টি, শিশু বিকাশ, বস্ত্র-পোশাক, গৃহ ব্যবস্থাপনা ও পারিবারিক স্বাস্থ্যের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 📊 পরিসংখ্যান: কেন্দ্রীয় প্রবণতা, বিস্তার, সম্ভাবনা, দ্বিপদ-পয়সন-পরিমিত বিন্যাস, সহসম্বন্ধ ও নমুনায়নের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🏃 শারীরিক শিক্ষা ও ক্রীড়া: সক্ষমতা, ব্যায়াম ও পুষ্টি, খেলার নিয়ম, প্রশিক্ষণ, আঘাতের প্রাথমিক চিকিৎসা ও ক্রীড়া নৈতিকতার quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🕌 আরবি শিক্ষা: বর্ণ ও উচ্চারণ, শব্দ ও ব্যাকরণ, বাক্য গঠন, সাহিত্য ও দৈনন্দিন আরবির quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 📚 Revision Library: সব বিষয়ের quick revision ও পড়ার সরঞ্জাম এক জায়গায় — নাম/বিষয় দিয়ে খোঁজা, category filter, ⭐ প্রিয় মডিউল আর সাম্প্রতিক খোলা মডিউল মনে থাকে\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -6055,6 +6061,246 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
 
+
+  // ---------- v6.6.0: আরবি শিক্ষা quick revision ----------
+  static final String[][] ARABIC={
+    {"ভাষা ও বর্ণ", "আরবি বর্ণমালা", "আরবি বর্ণ ২৮টি, লেখা হয় ডান থেকে বামে। বেশিরভাগ বর্ণ শব্দের শুরু, মাঝ ও শেষে রূপ বদলায়; আলিফ, দাল, জাল, রা, জা ও ওয়াও — এই ছয়টি বর্ণ পরের বর্ণের সঙ্গে যুক্ত হয় না।"},
+    {"ভাষা ও বর্ণ", "হরকত ও তানউইন", "ফাতহা (আ), কাসরা (ই) ও দাম্মা (উ) হলো স্বরচিহ্ন বা হরকত। শব্দের শেষে দুই ফাতহা, দুই কাসরা বা দুই দাম্মা থাকলে তানউইন হয়, উচ্চারণে ‘ন’ ধ্বনি যোগ হয় — যেমন কিতাবুন (একটি বই)।"},
+    {"ভাষা ও বর্ণ", "শামসি ও কামারি হরফ", "আল-এর পর শামসি হরফ এলে লাম উচ্চারিত হয় না ও পরের বর্ণে তাশদিদ হয় — আশ-শামস। কামারি হরফে লাম স্পষ্ট পড়া হয় — আল-কামার। শামসি হরফ ১৪টি, বাকি ১৪টি কামারি।"},
+    {"ভাষা ও বর্ণ", "মাদ ও দীর্ঘ স্বর", "আলিফ, ওয়াও ও ইয়া দীর্ঘ স্বর তৈরি করে — বা (বা), বু (বুউ), বি (বিই)। সঠিক মাদ না টানলে অর্থ বদলে যেতে পারে, তাই কুরআন তিলাওয়াতে মাদের পরিমাণ শেখা জরুরি।"},
+    {"শব্দ ও ব্যাকরণ", "ইসম, ফিইল ও হরফ", "আরবি শব্দ তিন প্রকার: ইসম (বিশেষ্য/সর্বনাম), ফিইল (ক্রিয়া) ও হরফ (অব্যয়)। বাক্যের অর্থ বুঝতে প্রথমে প্রতিটি শব্দ কোন প্রকার তা চেনা ব্যাকরণের ভিত্তি।"},
+    {"শব্দ ও ব্যাকরণ", "মুজাক্কার ও মুআন্নাস", "পুংলিঙ্গকে মুজাক্কার ও স্ত্রীলিঙ্গকে মুআন্নাস বলে। অনেক স্ত্রীলিঙ্গ শব্দের শেষে তা মারবুতা (ة) থাকে — মাদরাসা, সাইয়ারা। বিশেষণ ও ক্রিয়া লিঙ্গ অনুযায়ী মিলিয়ে বসে।"},
+    {"শব্দ ও ব্যাকরণ", "একবচন, দ্বিবচন, বহুবচন", "আরবিতে একবচন, দ্বিবচন (দুটি) ও বহুবচন আলাদা। দ্বিবচনে শেষে আনি/আইনি যোগ হয় — কিতাবানি (দুটি বই)। বহুবচন সুস্থ (নিয়মিত) ও ভাঙা (অনিয়মিত) দুই ধরনের হয়।"},
+    {"শব্দ ও ব্যাকরণ", "সর্বনাম (দামির)", "আনা (আমি), আনতা (তুমি-পুং), আনতি (তুমি-স্ত্রী), হুয়া (সে-পুং), হিয়া (সে-স্ত্রী), নাহনু (আমরা), হুম (তারা)। ক্রিয়ার শেষেও সর্বনাম যুক্ত হয়ে আসে, তাই আলাদা সর্বনাম না থাকলেও কর্তা বোঝা যায়।"},
+    {"বাক্য গঠন", "ইসমিয়া ও ফিইলিয়া বাক্য", "বিশেষ্য দিয়ে শুরু বাক্য জুমলা ইসমিয়া — আল-কিতাবু জাদিদুন (বইটি নতুন)। ক্রিয়া দিয়ে শুরু বাক্য জুমলা ফিইলিয়া — কাতাবা আত-তালিবু (ছাত্রটি লিখল)। দুই ধরনের গঠন চেনা জরুরি।"},
+    {"বাক্য গঠন", "মুবতাদা ও খবর", "ইসমিয়া বাক্যে প্রথম অংশ মুবতাদা (যার সম্পর্কে বলা হচ্ছে) ও দ্বিতীয় অংশ খবর (যা বলা হচ্ছে)। দুটোতেই সাধারণত দাম্মা থাকে এবং লিঙ্গ-বচনে মিল থাকে।"},
+    {"বাক্য গঠন", "ইদাফা (সম্বন্ধ)", "দুটি বিশেষ্যের সম্বন্ধকে ইদাফা বলে — কিতাবুত-তালিবি (ছাত্রের বই)। প্রথম শব্দে আল- ও তানউইন থাকে না, দ্বিতীয় শব্দে কাসরা হয়। বাংলা ‘এর’ দিয়ে অনুবাদ হয়।"},
+    {"বাক্য গঠন", "অতীত ও বর্তমান ক্রিয়া", "মাদি (অতীত): কাতাবা = সে লিখল। মুদারি (বর্তমান/ভবিষ্যৎ): ইয়াকতুবু = সে লেখে/লিখবে। মুদারির শুরুতে আ, তা, ইয়া, নুন — এই চার হরফের একটি বসে।"},
+    {"ক্রিয়া ও রূপ", "আমর ও নাহি", "আদেশ বোঝাতে ফিইল আমর — উকতুব (লেখো), ইকরা (পড়ো)। নিষেধে লা + মুদারি — লা তাকতুব (লিখো না)। আমর সাধারণত মুদারি থেকে তৈরি হয়।"},
+    {"ক্রিয়া ও রূপ", "মাসদার ও ইসমে ফায়িল", "মাসদার ক্রিয়ার মূল অর্থবাচক বিশেষ্য — কিতাবা (লেখা), কিরাআ (পড়া)। ইসমে ফায়িল কর্তা বোঝায় — কাতিব (লেখক), কারি (পাঠক)। একই মূল ধাতু থেকে অনেক শব্দ তৈরি হয়।"},
+    {"ক্রিয়া ও রূপ", "মূল ধাতু (জজর)", "বেশিরভাগ আরবি শব্দ তিন অক্ষরের মূল থেকে তৈরি — ক-ত-ব থেকে কিতাব, কাতিব, মাকতাবা, মাকতুব। মূল চিনলে অপরিচিত শব্দের অর্থ আন্দাজ করা সহজ হয়।"},
+    {"ক্রিয়া ও রূপ", "না-বোধক ও প্রশ্ন", "অতীতে না বোঝাতে মা, বর্তমানে লা, ভবিষ্যতে লান ব্যবহার হয়। প্রশ্নে হাল/আ (কি), মান (কে), মা (কী), আইনা (কোথায়), মাতা (কখন), কাইফা (কেমন) বসে।"},
+    {"সাহিত্য ও ইতিহাস", "আরবি ভাষার বিস্তার", "আরবি সেমিটিক ভাষা পরিবারের, বিশ্বের বহু দেশের সরকারি ভাষা এবং জাতিসংঘের ছয়টি সরকারি ভাষার একটি। কুরআনের ভাষা হওয়ায় মুসলিম বিশ্বে এর বিশেষ গুরুত্ব রয়েছে।"},
+    {"সাহিত্য ও ইতিহাস", "ফুসহা ও আঞ্চলিক আরবি", "বই-সংবাদ-শিক্ষার প্রমিত আরবিকে ফুসহা বলে; দৈনন্দিন কথায় অঞ্চলভেদে মিশরি, শামি, খালিজি ইত্যাদি উপভাষা চলে। পড়াশোনা ও পরীক্ষায় ফুসহাই শেখা হয়।"},
+    {"সাহিত্য ও ইতিহাস", "আরবি সাহিত্যের ধারা", "প্রাচীন কবিতা (মুআল্লাকাত) থেকে আধুনিক উপন্যাস পর্যন্ত আরবি সাহিত্য সমৃদ্ধ। ইমরুল কায়স প্রাচীন কবি, নজিব মাহফুজ নোবেলজয়ী ঔপন্যাসিক। বাংলা ভাষায়ও বহু আরবি শব্দ এসেছে।"},
+    {"সাহিত্য ও ইতিহাস", "বাংলায় আরবি শব্দ", "কিতাব, কলম, দুনিয়া, খবর, হিসাব, তারিখ, আইন, আদালত — এমন শত শত আরবি শব্দ বাংলায় মিশে গেছে। এগুলো চিনলে আরবি শব্দভাণ্ডার শেখা সহজ হয়।"},
+    {"দৈনন্দিন আরবি", "সালাম ও পরিচয়", "আসসালামু আলাইকুম (আপনার ওপর শান্তি বর্ষিত হোক), জবাবে ওয়া আলাইকুমুস সালাম। মা ইসমুকা? (তোমার নাম কী?), ইস্মি… (আমার নাম…), কাইফা হালুকা? (কেমন আছো?), আনা বিখাইর (আমি ভালো আছি)।"},
+    {"দৈনন্দিন আরবি", "সংখ্যা", "ওয়াহিদ ১, ইসনান ২, সালাসা ৩, আরবাআ ৪, খামসা ৫, সিত্তা ৬, সাবআ ৭, সামানিয়া ৮, তিসআ ৯, আশারা ১০। আরবি সংখ্যা লেখায় এখন বিশ্বজুড়ে প্রচলিত অঙ্কগুলোই ব্যবহৃত হয়।"},
+    {"দৈনন্দিন আরবি", "দিন ও সময়", "আল-ইয়াওম (আজ), গাদান (আগামীকাল), আমস (গতকাল)। সপ্তাহের দিন: আস-সাবত (শনিবার) থেকে আল-জুমুআ (শুক্রবার)। কামিস-সাআ? মানে কয়টা বাজে?"},
+    {"দৈনন্দিন আরবি", "কৃতজ্ঞতা ও বিদায়", "শুকরান (ধন্যবাদ), আফওয়ান (মাফ করবেন/স্বাগতম), মিন ফাদলিক (অনুগ্রহ করে), মাআস সালামা (বিদায়), ইলা লিকা (আবার দেখা হবে), ইনশাআল্লাহ (আল্লাহ চাইলে)।"}
+  };
+  String arCat="সব", arQuery=""; boolean arAnswer=false; int arQuiz=-1;
+  void showArabic(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🕌 আরবি শিক্ষা",22,NAVY,true));
+    root.addView(tv("বর্ণ ও উচ্চারণ, শব্দ ও ব্যাকরণ, বাক্য গঠন, সাহিত্য ও দৈনন্দিন আরবির মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 বর্ণ, ইদাফা, সর্বনাম, সংখ্যা… খুঁজুন");
+    search.setText(arQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){arQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showArabic());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:ARABIC)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(arCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(arCat)?grad(0xFF0E7490,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{arCat=c;showArabic();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF0E7490,0xFF164E63,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(arQuiz>=0){String[] g=ARABIC[arQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(arAnswer)q.addView(tv(g[2],14,0xFFCFFAFE,false),lp(-1,-2,8));
+      Button ans=btn(arAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF0E7490);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{arAnswer=!arAnswer;showArabic();});}
+    Button rnd=btn(arQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF0E7490);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{arQuiz=new Random().nextInt(ARABIC.length);arAnswer=false;showArabic();});
+    int shown=0;
+    for(String[] g:ARABIC){
+      if(!arCat.equals("সব")&&!g[0].equals(arCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:arQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF0E7490,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","আরবি শিক্ষা");
+        n.put("subject","আরবি শিক্ষা");n.put("topic",g[0]);n.put("title","🕌 "+g[1]);
+        n.put("body",g[2]);n.put("tags","আরবি শিক্ষা,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF0E7490);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("arabic",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("arabic",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — উচ্চারণ ও বিস্তারিতের জন্য বোর্ড বই ও শিক্ষকের কাছে মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+
+
+  // ---------- v6.7.0: Revision Library (all study modules in one searchable place) ----------
+  String libQuery="", libCat="সব";
+  Object[][] revisionModules(){return new Object[][]{
+    {"today","🎯 আজকের পড়া","Due revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
+    {"flashcard","🃏 Flashcard","নোট থেকে auto card ও নিজের প্রশ্ন-উত্তর card","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showFlashcards},
+    {"quiz","❓ Quiz","নিজের নোট থেকে MCQ অনুশীলন ও score","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::startQuiz},
+    {"focus","⏱️ Focus timer","15/25/50/90 মিনিট মনোযোগ দিয়ে পড়া","পড়ার সরঞ্জাম",0xFF059669,(Runnable)this::showFocus},
+    {"planner","🗓️ পড়ার plan","আজকের কাজ ও পরীক্ষার countdown","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showPlanner},
+    {"goals","🏆 লক্ষ্য ও অর্জন","আজকের পয়েন্ট, badge ও বিষয়ের অগ্রগতি","পড়ার সরঞ্জাম",0xFF7C3AED,(Runnable)this::showGoals},
+    {"stats","📊 পড়ার হিসাব","Streak, revision, নোট খোলা ও সাপ্তাহিক activity","পড়ার সরঞ্জাম",BLUE,(Runnable)this::showStats},
+    {"calendar","📅 পড়ার ক্যালেন্ডার","পড়ার দিন ও দৈনিক reminder","পড়ার সরঞ্জাম",0xFF059669,(Runnable)this::showCalendar},
+    {"routine","🗓️ ক্লাস রুটিন ও হোমওয়ার্ক","সাপ্তাহিক রুটিন ও বাকি হোমওয়ার্ক","পড়ার সরঞ্জাম",0xFF7C3AED,(Runnable)this::showRoutineHomework},
+    {"formula","🧮 সূত্রের খাতা ও একক রূপান্তর","HSC সূত্র ও দরকারি unit conversion","বিজ্ঞান",0xFF0F766E,(Runnable)this::showFormulas},
+    {"mock","📝 মক পরীক্ষা ও ক্যালকুলেটর","সময় ধরে পরীক্ষার অনুশীলন ও calculator","পড়ার সরঞ্জাম",0xFFDC2626,(Runnable)this::showMockCalc},
+    {"gpa","🎓 GPA হিসাব ও পর্যায় সারণি","SSC/HSC grade point ও মৌলের তথ্য","বিজ্ঞান",0xFF0F766E,(Runnable)this::showGpaPeriodic},
+    {"ict-tools","💻 ICT সংখ্যা পদ্ধতি ও লজিক গেট","Binary/octal/hex রূপান্তর ও truth table","বিজ্ঞান",0xFF0F766E,(Runnable)this::showIct},
+    {"syllabus","📚 HSC অধ্যায় checklist","কোন অধ্যায় শেষ, কতটুকু বাকি","পড়ার সরঞ্জাম",0xFF7C3AED,(Runnable)this::showSyllabus},
+    {"mistakes","🧯 ভুলের খাতা","পরীক্ষা ও অনুশীলনের ভুল ধরে ঠিক করা","পড়ার সরঞ্জাম",0xFFDC2626,(Runnable)this::showMistakes},
+    {"exam-ready","🧭 পরীক্ষার প্রস্তুতি","বাকি অধ্যায়, ভুল ও revision মিলিয়ে plan","পড়ার সরঞ্জাম",0xFFB45309,(Runnable)this::showExamReady},
+    {"bangla-grammar","📖 বাংলা ব্যাকরণ","সমাস, কারক, সন্ধি, উপসর্গ ও বাক্য","ভাষা",0xFF9D174D,(Runnable)this::showBanglaGrammar},
+    {"bangla-literature","📚 বাংলা সাহিত্য","গদ্য, কবিতা, লালসালু ও সিরাজউদ্দৌলা","ভাষা",0xFF9A3412,(Runnable)this::showBanglaLiterature},
+    {"english-vocab","🔤 English শব্দভাণ্ডার","HSC দরকারি শব্দ, অর্থ, synonym ও উদাহরণ","ভাষা",0xFF2563EB,(Runnable)this::showVocab},
+    {"english-grammar","✍️ English Grammar","Tense, voice, narration, modifier ও writing","ভাষা",0xFF6D28D9,(Runnable)this::showEnglishGrammar},
+    {"arabic","🕌 আরবি শিক্ষা","বর্ণ, ব্যাকরণ, বাক্য, সাহিত্য ও দৈনন্দিন আরবি","ভাষা",0xFF0E7490,(Runnable)this::showArabic},
+    {"biology","🧬 জীববিজ্ঞান","কোষ, জিন, মানবদেহ, উদ্ভিদ ও পরিবেশ","বিজ্ঞান",0xFF15803D,(Runnable)this::showBiology},
+    {"chemistry","⚗️ রসায়ন","মোল, pH, জারণ-বিজারণ ও জৈব রসায়ন","বিজ্ঞান",0xFF0369A1,(Runnable)this::showChemistry},
+    {"physics","🚀 পদার্থবিজ্ঞান","ভেক্টর, বল, শক্তি, তড়িৎ ও আলো","বিজ্ঞান",0xFF4338CA,(Runnable)this::showPhysics},
+    {"higher-math","📐 উচ্চতর গণিত","ম্যাট্রিক্স, ক্যালকুলাস ও জটিল সংখ্যা","বিজ্ঞান",0xFFBE123C,(Runnable)this::showHigherMath},
+    {"ict-revision","🌐 ICT","নেটওয়ার্ক, HTML, C প্রোগ্রামিং ও ডাটাবেস","বিজ্ঞান",0xFF0F766E,(Runnable)this::showIctRevision},
+    {"statistics","📊 পরিসংখ্যান","গড়, বিস্তার, সম্ভাবনা ও বিন্যাস","বিজ্ঞান",0xFF1D4ED8,(Runnable)this::showStatistics},
+    {"agriculture","🌾 কৃষি শিক্ষা","মাটি, ফসল, সেচ ও খামার","বিজ্ঞান",0xFF15803D,(Runnable)this::showAgriculture},
+    {"home-science","🏠 গার্হস্থ্য বিজ্ঞান","খাদ্য, পুষ্টি, শিশু বিকাশ ও গৃহ","বিজ্ঞান",0xFFBE185D,(Runnable)this::showHomeScience},
+    {"physical-ed","🏃 শারীরিক শিক্ষা ও ক্রীড়া","ব্যায়াম, খেলার নিয়ম, প্রশিক্ষণ ও প্রাথমিক চিকিৎসা","বিজ্ঞান",0xFFEA580C,(Runnable)this::showPhysicalEd},
+    {"general-knowledge","🌍 সাধারণ জ্ঞান","বাংলাদেশ ও বিশ্বের দরকারি তথ্য","মানবিক",0xFF065F46,(Runnable)this::showGeneralKnowledge},
+    {"geography","🗺️ ভূগোল ও পরিবেশ","পৃথিবী, জলবায়ু, বাংলাদেশ ও দুর্যোগ","মানবিক",0xFF0E7490,(Runnable)this::showGeography},
+    {"civics","🏛️ পৌরনীতি ও সুশাসন","রাষ্ট্র, সংবিধান, গণতন্ত্র ও অধিকার","মানবিক",0xFF7C2D12,(Runnable)this::showCivics},
+    {"history","🏺 ইতিহাস","বাংলা, ভাষা আন্দোলন ও মুক্তিযুদ্ধ","মানবিক",0xFF92400E,(Runnable)this::showHistory},
+    {"logic","🧠 যুক্তিবিদ্যা","যুক্তি, অনুমান ও সত্য সারণি","মানবিক",0xFF155E75,(Runnable)this::showLogic},
+    {"psychology","🧩 মনোবিজ্ঞান","মন, শিখন, স্মৃতি ও ব্যক্তিত্ব","মানবিক",0xFF7E22CE,(Runnable)this::showPsychology},
+    {"sociology","👥 সমাজবিজ্ঞান","সমাজ, সংস্কৃতি, পরিবার ও পরিবর্তন","মানবিক",0xFF9A3412,(Runnable)this::showSociology},
+    {"islam","🕌 ইসলাম শিক্ষা","ঈমান, ইবাদত, আখলাক ও ইতিহাস","মানবিক",0xFF166534,(Runnable)this::showIslam},
+    {"social-work","🤝 সমাজকর্ম","পদ্ধতি, সামাজিক সমস্যা, কল্যাণ ও নিরাপত্তা","মানবিক",0xFF0F766E,(Runnable)this::showSocialWork},
+    {"economics","💹 অর্থনীতি","বাজার, ব্যাংক, মুদ্রাস্ফীতি ও বাজেট","ব্যবসায়",0xFF166534,(Runnable)this::showEconomics},
+    {"accounting","🧾 হিসাববিজ্ঞান","ডেবিট-ক্রেডিট, রেওয়ামিল ও আর্থিক বিবরণী","ব্যবসায়",0xFF0F766E,(Runnable)this::showAccounting},
+    {"business","💼 ব্যবসায় সংগঠন ও ব্যবস্থাপনা","উদ্যোক্তা, কোম্পানি, পরিকল্পনা ও নেতৃত্ব","ব্যবসায়",0xFF7C2D12,(Runnable)this::showBusiness},
+    {"finance","🏦 ফিন্যান্স, ব্যাংকিং ও বীমা","সময়মূল্য, NPV, ব্যাংক ও বীমা","ব্যবসায়",0xFF065F46,(Runnable)this::showFinance},
+    {"marketing","📣 বিপণন","পণ্য, মূল্য, বণ্টন ও প্রচার","ব্যবসায়",0xFF9D174D,(Runnable)this::showMarketing}
+  };}
+  Set<String> libFavorites(){return new LinkedHashSet<>(prefs().getStringSet("libraryFavorites",new LinkedHashSet<>()));}
+  List<String> libRecent(){List<String> r=new ArrayList<>();try{JSONArray a=new JSONArray(prefs().getString("libraryRecent","[]"));
+    for(int i=0;i<a.length();i++){String id=a.optString(i);if(!id.isEmpty()&&!r.contains(id))r.add(id);}}catch(Exception e){}return r;}
+  void openLibraryModule(Object[] m){
+    List<String> recent=libRecent();recent.remove((String)m[0]);recent.add(0,(String)m[0]);
+    while(recent.size()>8)recent.remove(recent.size()-1);
+    prefs().edit().putString("libraryRecent",new JSONArray(recent).toString()).apply();
+    ((Runnable)m[5]).run();
+  }
+  void showRevisionLibrary(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📚 Revision Library",22,NAVY,true));
+    root.addView(tv("সব বিষয়ের quick revision ও পড়ার সরঞ্জাম এক জায়গায়। নাম বা বিষয় লিখে খুঁজুন, ⭐ দিয়ে প্রিয় মডিউল রাখুন — সাম্প্রতিক খোলাগুলোও মনে থাকবে।",13,MUT,false),lp(-1,-2,8));
+    LinearLayout summary=row();summary.setBackground(grad(PURPLE,BLUE,16));pad(summary,16,14,16,14);
+    root.addView(summary,lp(-1,-2,14));
+    summary.addView(tv("📚 "+revisionModules().length+"টা মডিউল",16,Color.WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
+    summary.addView(tv("⭐ "+libFavorites().size()+"  •  🕘 "+libRecent().size(),14,Color.WHITE,true));
+    EditText search=new EditText(this);search.setHint("🔍 পদার্থ, ব্যাকরণ, হিসাব, quiz… খুঁজুন");
+    search.setText(libQuery);search.setSelection(search.getText().length());
+    search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());search.setHintTextColor(mutC());
+    search.setTextSize(15);pad(search,16,12,16,12);root.addView(search,lp(-1,-2,12));
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    String[] cats={"সব","⭐ প্রিয়","🕘 সাম্প্রতিক","পড়ার সরঞ্জাম","বিজ্ঞান","মানবিক","ব্যবসায়","ভাষা"};
+    for(String c:cats){TextView chip=tv(c,13,c.equals(libCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(libCat)?grad(PURPLE,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{libCat=c;showRevisionLibrary();});}
+    LinearLayout listBox=col();root.addView(listBox);
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){libQuery=a.toString();renderLibraryModules(listBox);}
+      public void afterTextChanged(Editable a){}});
+    renderLibraryModules(listBox);
+    setContentView(sv);
+  }
+  void renderLibraryModules(LinearLayout listBox){
+    listBox.removeAllViews();
+    Set<String> favs=libFavorites();List<String> recent=libRecent();
+    List<Object[]> shown=new ArrayList<>();
+    for(Object[] m:revisionModules()){
+      String id=(String)m[0],title=(String)m[1],desc=(String)m[2],cat=(String)m[3];
+      if(libCat.equals("⭐ প্রিয়")&&!favs.contains(id))continue;
+      if(libCat.equals("🕘 সাম্প্রতিক")&&!recent.contains(id))continue;
+      if(!libCat.equals("সব")&&!libCat.equals("⭐ প্রিয়")&&!libCat.equals("🕘 সাম্প্রতিক")&&!libCat.equals(cat))continue;
+      String hay=(title+" "+desc+" "+cat).toLowerCase(Locale.ROOT);boolean ok=true;
+      for(String w:libQuery.trim().toLowerCase(Locale.ROOT).split("\\s+"))
+        if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(ok)shown.add(m);
+    }
+    if(libCat.equals("🕘 সাম্প্রতিক"))
+      Collections.sort(shown,(a,b)->Integer.compare(recent.indexOf((String)a[0]),recent.indexOf((String)b[0])));
+    else Collections.sort(shown,(a,b)->{
+      boolean fa=favs.contains((String)a[0]),fb=favs.contains((String)b[0]);
+      if(fa!=fb)return fa?-1:1;return ((String)a[1]).compareToIgnoreCase((String)b[1]);});
+    listBox.addView(tv(shown.size()+"টা মডিউল দেখাচ্ছে"+(libCat.equals("সব")?"":"  •  "+libCat),13,MUT,true),lp(-1,-2,14));
+    if(shown.isEmpty()){
+      LinearLayout empty=col();empty.setBackground(cardBg(cardC(),16));pad(empty,18,18,18,18);
+      listBox.addView(empty,lp(-1,-2,10));
+      empty.addView(tv(libCat.equals("⭐ প্রিয়")?"এখনো কোনো প্রিয় মডিউল নেই":libCat.equals("🕘 সাম্প্রতিক")?"এখনো Library থেকে কিছু খোলা হয়নি":"এই খোঁজে কিছু পাওয়া যায়নি",16,NAVY,true));
+      empty.addView(tv("অন্য শব্দে খুঁজুন অথবা সব মডিউল দেখুন।",13,MUT,false),lp(-1,-2,5));
+      Button clear=btn("সব মডিউল দেখাও",PURPLE,Color.WHITE);empty.addView(clear,lp(-1,dp(48),12));
+      clear.setOnClickListener(v->{libQuery="";libCat="সব";showRevisionLibrary();});
+      return;
+    }
+    for(Object[] m:shown){
+      String id=(String)m[0];int color=(Integer)m[4];boolean fav=favs.contains(id);
+      LinearLayout card=row();card.setBackground(cardBg(cardC(),16));pad(card,16,14,10,14);
+      listBox.addView(card,lp(-1,-2,10));
+      LinearLayout text=col();card.addView(text,new LinearLayout.LayoutParams(0,-2,1));
+      text.addView(tv((String)m[3]+(recent.contains(id)?"  •  🕘 সাম্প্রতিক":""),12,color,true));
+      text.addView(tv((String)m[1],17,NAVY,true),lp(-1,-2,3));
+      text.addView(tv((String)m[2],13,MUT,false),lp(-1,-2,4));
+      Button star=btn(fav?"⭐":"☆",Color.WHITE,fav?0xFFD97706:MUT);
+      star.setTextSize(20);star.setMinWidth(dp(52));star.setMinHeight(dp(52));
+      star.setContentDescription(fav?"প্রিয় থেকে সরাও":"প্রিয় করো");card.addView(star);
+      star.setOnClickListener(v->{Set<String> f=libFavorites();
+        if(f.contains(id)){f.remove(id);toast("প্রিয় থেকে সরানো হয়েছে");}
+        else{f.add(id);toast("প্রিয় মডিউলে যোগ হয়েছে ⭐");}
+        prefs().edit().putStringSet("libraryFavorites",f).apply();renderLibraryModules(listBox);});
+      card.setOnClickListener(v->openLibraryModule(m));
+      text.setOnClickListener(v->openLibraryModule(m));
+    }
+  }
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
