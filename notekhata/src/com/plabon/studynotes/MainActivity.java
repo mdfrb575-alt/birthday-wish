@@ -2501,17 +2501,54 @@ public class MainActivity extends Activity {
   java.util.List<String> calcHist=new ArrayList<>();
   TextView calcExprView, calcResView, calcStatusView;
   int calcBg(){return calcTheme==1?0xFF0B1226:calcTheme==2?0xFF1D0A14:0xFF101114;}
-  int calcKeyBg(){return calcTheme==1?0xFF2B3550:calcTheme==2?0xFF3A2430:0xFF3A3A3E;}
-  int calcNumBg(){return calcTheme==1?0xFF141B30:calcTheme==2?0xFF241019:0xFF1B1B1E;}
+  int calcKeyBg(){return calcTheme==1?0xFF33415E:calcTheme==2?0xFF452A38:0xFF3D4048;}
+  int calcNumBg(){return calcTheme==1?0xFF1A2440:calcTheme==2?0xFF2C1622:0xFF22242A;}
   GradientDrawable calcRound(int c,float r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(dp((int)r));return g;}
+  int calcShade(int c,float f){return Color.rgb(Math.min(255,(int)(Color.red(c)*f)),Math.min(255,(int)(Color.green(c)*f)),Math.min(255,(int)(Color.blue(c)*f)));}
+  GradientDrawable calcGrad(int a,int b,float r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{a,b});g.setCornerRadius(dp((int)r));return g;}
+  // realistic key: soft drop shadow + dark bottom edge (key thickness) + glossy gradient face + rim light
+  Drawable calcKeyFace(int base,float r){
+    GradientDrawable shadow=calcRound(0x66000000,r);
+    GradientDrawable edge=calcGrad(calcShade(base,0.55f),calcShade(base,0.32f),r);
+    GradientDrawable face=calcGrad(calcShade(base,1.45f),calcShade(base,0.88f),r);
+    face.setStroke(Math.max(1,dp(1)),Color.argb(90,255,255,255));
+    LayerDrawable ld=new LayerDrawable(new Drawable[]{shadow,edge,face});
+    ld.setLayerInset(0,dp(1),dp(4),dp(1),0);
+    ld.setLayerInset(1,0,dp(3),0,0);
+    ld.setLayerInset(2,0,0,0,dp(3));
+    return ld;}
+  void calcPressAnim(View v){
+    v.setOnTouchListener((view,ev)->{
+      if(ev.getAction()==MotionEvent.ACTION_DOWN){
+        view.animate().scaleX(0.94f).scaleY(0.92f).translationY(dp(2)).setDuration(60).start();}
+      else if(ev.getAction()==MotionEvent.ACTION_UP||ev.getAction()==MotionEvent.ACTION_CANCEL){
+        view.animate().scaleX(1f).scaleY(1f).translationY(0).setDuration(140)
+          .setInterpolator(new android.view.animation.OvershootInterpolator(2.2f)).start();}
+      return false;});}
 
   void showCalculator(){
-    LinearLayout root=col();root.setBackgroundColor(calcBg());pad(root,10,8,10,10);
+    LinearLayout root=col();
+    root.setBackground(calcTheme==1?calcGrad(0xFF16213F,0xFF070D1F,0)
+      :calcTheme==2?calcGrad(0xFF33101F,0xFF12050C,0):calcGrad(0xFF23252D,0xFF0A0B0E,0));
+    pad(root,12,10,12,12);
     // status line like the reference: S A STO RCL FIX-5 MATH DECI
-    calcStatusView=tv("",10.5f,0xFF9CA3AF,true);calcStatusView.setTypeface(Typeface.MONOSPACE);
+    calcStatusView=tv("",10.5f,0xFFB8C0CC,true);calcStatusView.setTypeface(Typeface.MONOSPACE);
+    calcStatusView.setLetterSpacing(0.12f);calcStatusView.setPadding(dp(4),0,dp(4),0);
     root.addView(calcStatusView,lp(-1,-2,0));
     // big pale display
-    LinearLayout disp=col();disp.setBackground(calcRound(0xFFDCE9EC,14));pad(disp,16,12,16,12);
+    LinearLayout disp=col();
+    GradientDrawable glass=calcGrad(0xFFF4FBFC,0xFFC9DEE4,20);
+    glass.setStroke(dp(1),0xFF9FB6BE);
+    GradientDrawable glassShadow=calcRound(0x80000000,20);
+    LayerDrawable glassLd=new LayerDrawable(new Drawable[]{glassShadow,glass});
+    glassLd.setLayerInset(0,dp(2),dp(5),dp(2),0);glassLd.setLayerInset(1,0,0,0,dp(4));
+    disp.setBackground(glassLd);disp.setElevation(dp(6));pad(disp,18,10,14,14);
+    View sheen=new View(this);
+    GradientDrawable sheenG=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+      new int[]{Color.argb(150,255,255,255),Color.argb(0,255,255,255)});
+    sheenG.setCornerRadii(new float[]{dp(18),dp(18),dp(18),dp(18),dp(40),dp(40),dp(40),dp(40)});
+    sheen.setBackground(sheenG);
+    disp.addView(sheen,new LinearLayout.LayoutParams(-1,dp(26)));
     LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(-1,0,2.1f);dlp.topMargin=dp(6);root.addView(disp,dlp);
     LinearLayout dtop=row();disp.addView(dtop);
     calcExprView=tv("",26,0xFF111827,false);calcExprView.setTypeface(Typeface.MONOSPACE);
@@ -2520,20 +2557,22 @@ public class MainActivity extends Activity {
     TextView dots=tv("⋮",20,0xFF6B7280,true);dots.setGravity(Gravity.TOP|Gravity.CENTER);
     dots.setContentDescription("ক্যালকুলেটর মেনু");dtop.addView(dots,new LinearLayout.LayoutParams(dp(30),-1));
     dots.setOnClickListener(v->calcMenu());
-    calcResView=tv("",30,0xFF111827,true);calcResView.setTypeface(Typeface.MONOSPACE);
+    calcResView=tv("",30,0xFF0B3B3F,true);calcResView.setTypeface(Typeface.MONOSPACE);
     calcResView.setGravity(Gravity.END);disp.addView(calcResView,lp(-1,-2,4));
     // toolbar: menu PRO palette sigma gear fraction camera DEG
     LinearLayout bar=row();root.addView(bar,lp(-1,dp(44),8));
     String[][] tools={{"☰","menu"},{"◆ PRO","pro"},{"🎨","theme"},{"Σ","hist"},{"⚙","set"},{"S⇔D","sd"},{"📷","share"}};
     for(String[] t:tools){
       TextView b=tv(t[0],"pro".equals(t[1])?12.5f:15,"pro".equals(t[1])?Color.WHITE:0xFFE5E7EB,true);
-      b.setGravity(Gravity.CENTER);b.setBackground(calcRound("pro".equals(t[1])?0xFF8B7CF6:calcKeyBg(),22));
+      b.setGravity(Gravity.CENTER);b.setBackground(calcKeyFace("pro".equals(t[1])?0xFF7C6CF0:calcKeyBg(),22));
+      b.setElevation(dp(3));calcPressAnim(b);
       LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,-1,"pro".equals(t[1])?1.35f:1f);
       bp.rightMargin=dp(6);bar.addView(b,bp);
       final String id=t[1];b.setContentDescription(t[0]);
       b.setOnClickListener(v->calcTool(id));}
     TextView deg=tv(calcAngle==0?"DEG":calcAngle==1?"RAD":"GRAD",13,0xFFE5E7EB,true);
-    deg.setGravity(Gravity.CENTER);deg.setBackground(calcRound(calcKeyBg(),22));deg.setContentDescription("কোণের একক");
+    deg.setGravity(Gravity.CENTER);deg.setBackground(calcKeyFace(0xFF0F766E,22));deg.setElevation(dp(3));
+    calcPressAnim(deg);deg.setContentDescription("কোণের একক");
     bar.addView(deg,new LinearLayout.LayoutParams(0,-1,1.1f));
     deg.setOnClickListener(v->{calcAngle=(calcAngle+1)%3;showCalculator();});
     // top block: SHIFT/ALPHA + CALC/integral | D-pad | MODE/2nd + x-1/log
@@ -2547,7 +2586,8 @@ public class MainActivity extends Activity {
     lr2.addView(calcKey("calc"),new LinearLayout.LayoutParams(0,-1,1f));
     lr2.addView(calcKey("integral"),new LinearLayout.LayoutParams(0,-1,1f));
     // D-pad
-    LinearLayout dpad=col();dpad.setBackground(calcRound(calcKeyBg(),18));pad(dpad,4,4,4,4);
+    LinearLayout dpad=col();dpad.setBackground(calcKeyFace(calcShade(calcKeyBg(),0.8f),26));
+    dpad.setElevation(dp(5));pad(dpad,6,6,6,8);
     LinearLayout.LayoutParams dpp=new LinearLayout.LayoutParams(0,-1,1.7f);
     dpp.leftMargin=dp(6);dpp.rightMargin=dp(6);top.addView(dpad,dpp);
     String[][] dpRows={{"","▲","up"},{"◀","●","▶"},{"","▼","down"}};
@@ -2592,7 +2632,10 @@ public class MainActivity extends Activity {
     calcRefresh();
   }
   TextView calcArrow(String s,String id){
-    TextView b=tv(s,15,0xFFD1D5DB,true);b.setGravity(Gravity.CENTER);b.setContentDescription(s);
+    TextView b=tv(s,15,id.equals("center")?0xFF5EEAD4:0xFFE5E7EB,true);
+    b.setGravity(Gravity.CENTER);b.setContentDescription(s);
+    b.setShadowLayer(dp(2),0,dp(1),0xAA000000);
+    calcPressAnim(b);
     b.setOnClickListener(v->calcPress("dpad-"+id));return b;}
   // label, shift-label, alpha-label, kind: 0 fn 1 num 2 orange 3 shift 4 alpha
   String[] calcKeyInfo(String id){
@@ -2658,13 +2701,17 @@ public class MainActivity extends Activity {
     String label=info[0];
     if(calcShift&&!info[1].isEmpty()&&kind!=3)label=info[1];
     if(calcAlpha&&!info[2].isEmpty()&&kind!=4)label=info[2];
-    int bg=kind==3?(calcShift?0xFFFDE047:0xFFFACC15):kind==4?(calcAlpha?0xFFC4B5FD:0xFF8B7CF6)
-      :kind==2?0xFFF97316:kind==1?calcNumBg():calcKeyBg();
+    boolean isOp=id.equals("mul")||id.equals("div")||id.equals("add")||id.equals("sub");
+    int bg=kind==3?(calcShift?0xFFFDE047:0xFFF5C518):kind==4?(calcAlpha?0xFFC4B5FD:0xFF7C6CF0)
+      :kind==2?0xFFF97316:id.equals("eq")?0xFF0D9488:isOp?0xFF3B4A7A
+      :(id.equals("exp")||id.equals("ans"))?0xFF2E3A52:kind==1?calcNumBg():calcKeyBg();
     int fg=kind==3?0xFF111827:Color.WHITE;
     if((id.equals("hyp")&&calcHyp)||(id.equals("eng")&&calcEng)||(id.equals("sd")&&calcFrac))bg=0xFF0D9488;
     TextView b=tv(label,kind==1?22:15.5f,fg,kind==1||kind==3||kind==4);
     b.setGravity(Gravity.CENTER);b.setSingleLine(true);
-    b.setBackground(calcRound(bg,12));b.setContentDescription(label);
+    b.setBackground(calcKeyFace(bg,kind==1?16:14));b.setElevation(dp(4));
+    if(kind!=3)b.setShadowLayer(dp(2),0,dp(1),0x99000000);
+    b.setContentDescription(label);calcPressAnim(cell);
     cell.addView(b,new LinearLayout.LayoutParams(-1,0,1f));
     cell.setOnClickListener(v->calcPress(id));
     cell.setOnLongClickListener(v->{
