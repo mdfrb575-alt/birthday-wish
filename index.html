@@ -362,6 +362,75 @@ input,textarea{line-height:1.55}
 }
 @media (prefers-reduced-motion:reduce){#setup .badge,#setup h1,#setup .sub,#setup .card,#celebrate.enter .photo,#celebrate.enter .hb,#celebrate.enter .name,#celebrate.enter .age,#celebrate.enter .cake-stage,#celebrate.enter #cakeHint{animation:none!important}}
 </style>
+
+<style id="round3-polish-css">
+/* Round 3: experience polish + performance */
+.sec{content-visibility:auto;contain-intrinsic-size:auto 520px}
+.cake-btn,.theme-btn{position:relative;isolation:isolate}
+.cake-btn img{transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
+.cake-btn:hover img,.cake-btn.active img{transform:scale(1.045)}
+.cake-btn .cake-name{display:block;padding:2px 8px 4px}
+.cake-btn.active::after,.theme-btn.active::after{content:'✓';position:absolute;top:9px;right:9px;z-index:3;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#111;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.theme-btn .sw{position:relative;overflow:hidden}
+.theme-btn .sw::after{content:'';position:absolute;inset:auto 12% 9px;height:7px;border-radius:99px;background:rgba(255,255,255,.72);box-shadow:0 -15px 0 -2px rgba(255,255,255,.42)}
+.theme-btn.active{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+.envelope,.gift{position:relative;overflow:visible}
+.envelope::after,.gift::after{content:'';position:absolute;inset:-10px;border-radius:50%;border:1px dashed rgba(255,255,255,.55);animation:r3spin 14s linear infinite;pointer-events:none}
+.envelope.opened,.gift.opened{animation:none;transform:scale(.94)}
+.envelope.opened::after,.gift.opened::after{border-style:solid;opacity:.45;animation:none}
+@keyframes r3spin{to{transform:rotate(360deg)}}
+.letter{background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(160,105,20,.13) 32px),linear-gradient(180deg,#fffaf0,#ffefc9);border:1px solid rgba(255,255,255,.8);transform-origin:top center}
+.letter::before{content:'💌';display:block;text-align:center;font-size:28px;margin-bottom:10px}
+.gift-msg{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.32);border-radius:24px;padding:24px 20px;box-shadow:0 24px 54px rgba(0,0,0,.35)}
+.gallery{gap:14px}
+.gallery figure{margin:0;position:relative;overflow:hidden;border-radius:22px;background:#fff;padding:7px 7px 30px;box-shadow:0 18px 38px rgba(0,0,0,.35);transform:rotate(-1deg)}
+.gallery figure:nth-child(even){transform:rotate(1.2deg)}
+.gallery figure img{border:none!important;border-radius:16px!important;display:block}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:5px;color:#333;font-size:13px;font-weight:700;text-align:center}
+.gallery figure:first-child{grid-column:1/-1}
+.gallery figure:first-child img{aspect-ratio:16/10}
+#lightbox{backdrop-filter:blur(8px)}
+#lightbox .r3-lb-ui{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;color:#fff;font-weight:800}
+#lightbox button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer}
+#cardPreview{outline:1px solid rgba(255,215,120,.65);outline-offset:5px}
+.r3-card-note{margin-top:12px;padding:11px 14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);font-size:14px;line-height:1.55}
+.r3-paused *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.envelope::after,.gift::after{animation:none}.gallery figure{transform:none}}
+</style>
+
+<style id="round3-visible-css">
+/* Round 3 visible redesign */
+#setup{padding-top:18px}
+#setup .badge{margin-bottom:8px}
+#setup h1{font-size:clamp(38px,10vw,54px)}
+#setup .sub{font-size:15px;margin-bottom:10px}
+.r3-step{display:flex;align-items:center;gap:12px;margin:28px 0 4px;color:#fff}
+.r3-step b{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#111;font-size:18px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.r3-step span{font-size:21px;font-weight:900;letter-spacing:-.02em;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.r3-step::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,rgba(255,255,255,.65),transparent)}
+#setup label{display:inline-block;margin:18px 0 7px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.28);font-size:14px}
+#setup input,#setup textarea{border-radius:20px!important;border-left:5px solid rgba(255,255,255,.75)!important;padding:16px!important}
+.cakes{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+.cake-btn{border-radius:18px!important;padding-bottom:6px!important}
+.cake-btn img{aspect-ratio:.92!important}
+.cake-btn .cake-name{font-size:13px;line-height:1.25;min-height:34px;display:grid;place-items:center}
+.cake-preview{border-radius:28px!important;outline:3px solid rgba(255,255,255,.55);outline-offset:3px}
+.themes{gap:12px!important}
+.theme-btn{border-radius:22px!important}
+.theme-btn .sw{height:78px!important;font-size:32px!important}
+.theme-btn .tl{font-size:13px;padding:9px 2px!important}
+.r3-journey{position:sticky;top:10px;z-index:40;display:flex;gap:7px;justify-content:center;margin:14px auto 4px;padding:8px;border-radius:999px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);max-width:390px}
+.r3-journey button{border:none;border-radius:999px;padding:9px 11px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.r3-journey button:active{background:#fff;color:#111}
+#celebrate .sec{margin-top:26px;overflow:hidden}
+#celebrate .sec h2{display:inline-block;padding:9px 18px;border-radius:999px;background:#111;color:#fff!important;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+#letterSec{background:linear-gradient(165deg,#fff7df,#ffe3ec)!important}
+#gallerySec{background:linear-gradient(165deg,#e8f6ff,#f3e8ff)!important}
+#giftSec{background:linear-gradient(165deg,#fff0c9,#ffd6e7)!important}
+.envelope,.gift{width:168px!important;height:168px!important;font-size:92px!important;background:radial-gradient(circle at 32% 24%,#fff,#ffe9a8 48%,#ffb84d)!important}
+.gallery figure{padding-bottom:36px}
+@media(max-width:520px){.envelope,.gift{width:148px!important;height:148px!important}.r3-journey{top:6px}.r3-journey button{padding:8px 8px;font-size:12px}}
+</style>
 </head>
 <body class="theme-gold">
 <div class="bg-blob"></div><div class="bg-word">Happy<br>Birthday</div>
@@ -1238,6 +1307,89 @@ els.forEach(function(e){io.observe(e)});})();
  if('IntersectionObserver' in window){
    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
    document.querySelectorAll('.sec').forEach(function(e){e.classList.add('reveal');io.observe(e);});
+ }
+})();
+</script>
+
+<script id="round3-polish">
+(function(){
+ const $=id=>document.getElementById(id);
+ // Picker semantics + visual state
+ function syncPickers(){
+  document.querySelectorAll('.cake-btn,.theme-btn').forEach(b=>{
+   b.setAttribute('aria-pressed',b.classList.contains('active')?'true':'false');
+   b.setAttribute('type','button');
+  });
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('.cake-btn,.theme-btn'))setTimeout(syncPickers,0);});
+ new MutationObserver(syncPickers).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+ syncPickers();
+ // Letter / gift opened state (existing handlers remain authoritative)
+ [['envelope','c-letter'],['giftBox','c-gift']].forEach(([btn,msg])=>{
+  const b=$(btn),m=$(msg); if(!b||!m)return;
+  new MutationObserver(()=>b.classList.toggle('opened',m.classList.contains('open'))).observe(m,{attributes:true,attributeFilter:['class']});
+ });
+ // Gallery: polaroid figures, lazy decode, lightbox navigation
+ const gallery=$('gallery'),box=$('lightbox'),boxImg=$('lightboxImg'); let idx=0;
+ function imgs(){return [...gallery.querySelectorAll('img')];}
+ function decorate(){
+  imgs().forEach((im,i)=>{
+   im.loading='lazy';im.decoding='async';im.alt='Memory '+(i+1);
+   if(!im.parentElement.matches('figure')){
+    const f=document.createElement('figure'),c=document.createElement('figcaption');
+    c.textContent='✨ '+(i+1)+' / '+imgs().length;
+    im.before(f);f.append(im,c);
+   }
+   im.onclick=()=>{idx=i;show();};
+  });
+ }
+ function show(){const a=imgs();if(!a.length)return;idx=(idx+a.length)%a.length;boxImg.src=a[idx].src;box.style.display='flex';const n=$('r3LbCount');if(n)n.textContent=(idx+1)+' / '+a.length;}
+ if(gallery&&box&&boxImg){
+  const ui=document.createElement('div');ui.className='r3-lb-ui';
+  ui.innerHTML='<button aria-label="Previous">‹</button><span id="r3LbCount"></span><button aria-label="Next">›</button><button aria-label="Close">×</button>';
+  box.appendChild(ui);
+  ui.children[0].onclick=e=>{e.stopPropagation();idx--;show();};
+  ui.children[2].onclick=e=>{e.stopPropagation();idx++;show();};
+  ui.children[3].onclick=e=>{e.stopPropagation();box.style.display='none';};
+  let sx=0;box.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  box.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>45){idx+=d<0?1:-1;show();}},{passive:true});
+  document.addEventListener('keydown',e=>{if(box.style.display!=='flex')return;if(e.key==='Escape')box.style.display='none';if(e.key==='ArrowRight'){idx++;show();}if(e.key==='ArrowLeft'){idx--;show();}});
+  new MutationObserver(decorate).observe(gallery,{childList:true});decorate();
+ }
+ // Card preview note once generated
+ const prev=$('cardPreview');
+ if(prev){new MutationObserver(()=>{if(prev.style.display!=='none'&&!document.querySelector('.r3-card-note')){const n=document.createElement('div');n.className='r3-card-note';n.textContent='✨ কার্ড তৈরি — ছবিটা পাঠালে QR scan করেই surprise খুলবে।';prev.after(n);}}).observe(prev,{attributes:true,attributeFilter:['style','src']});}
+ // Performance: pause decorative animation offscreen / hidden tab
+ if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('r3-paused',!e.isIntersecting)),{rootMargin:'120px'});
+  document.querySelectorAll('.sec').forEach(el=>io.observe(el));
+ }
+ document.addEventListener('visibilitychange',()=>document.body.classList.toggle('r3-paused',document.hidden));
+ document.querySelectorAll('img').forEach(im=>{if(!im.loading)im.loading='lazy';im.decoding='async';});
+})();
+</script>
+
+<script id="round3-visible">
+(function(){
+ const setup=document.getElementById('setup');
+ function step(beforeEl,n,text){if(!beforeEl||beforeEl.dataset.r3step)return;beforeEl.dataset.r3step=1;const d=document.createElement('div');d.className='r3-step';d.innerHTML='<b>'+n+'</b><span>'+text+'</span>';beforeEl.before(d);}
+ if(setup){
+  const labels=setup.querySelectorAll('label');
+  step(labels[0],1,'তথ্য লেখো');
+  const cakeLabel=[...labels].find(l=>/কেক বেছে|Choose a cake/.test(l.textContent));
+  step(cakeLabel,2,'কেক ও থিম বেছে নাও');
+  const make=document.getElementById('makeBtn')||[...setup.querySelectorAll('button')].find(b=>/Wish Link|Create Wish/.test(b.textContent));
+  step(make,3,'Link তৈরি করে পাঠাও');
+ }
+ const cel=document.getElementById('celebrate');
+ if(cel&&!document.querySelector('.r3-journey')){
+  const nav=document.createElement('nav');nav.className='r3-journey';nav.setAttribute('aria-label','Surprise journey');
+  [['🎂 কেক','cakeHint'],['💌 চিঠি','letterSec'],['📸 ছবি','gallerySec'],['🎁 গিফট','giftSec']].forEach(([t,id])=>{
+   const b=document.createElement('button');b.type='button';b.textContent=t;
+   b.onclick=()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});};
+   nav.appendChild(b);
+  });
+  const hint=document.getElementById('cakeHint'); if(hint)hint.after(nav); else cel.prepend(nav);
  }
 })();
 </script>
