@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Birthday Wish — জন্মদিনের শুভেচ্ছা</title>
+<meta name="description" content="নাম, বয়স আর মেসেজ বসিয়ে সুন্দর birthday wish link বানাও আর পাঠিয়ে দাও!">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,'Noto Sans Bengali',sans-serif}
+body{min-height:100vh;overflow-x:hidden;color:#fff;transition:background .6s}
+body.theme-gold{background:radial-gradient(1200px 800px at 50% -10%,#5a3b00,#1a1200 60%,#0d0900)}
+body.theme-pink{background:radial-gradient(1200px 800px at 50% -10%,#7a1450,#2b0a1e 60%,#160510)}
+body.theme-blue{background:radial-gradient(1200px 800px at 50% -10%,#0b3d91,#071a3a 60%,#030b1c)}
+body.theme-green{background:radial-gradient(1200px 800px at 50% -10%,#0d5c2e,#062b16 60%,#03170b)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+.wrap{max-width:640px;margin:0 auto;padding:24px 18px 60px;position:relative;z-index:2}
+h1{text-align:center;font-size:clamp(30px,7vw,46px);margin:18px 0 6px;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.sub{text-align:center;opacity:.85;margin-bottom:22px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:22px;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff;font-size:16px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#ffd54a}
+textarea{min-height:84px;resize:vertical}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.theme-btn{border:2px solid transparent;border-radius:16px;padding:12px 4px;cursor:pointer;color:#fff;font-weight:700;font-size:14px}
+.theme-btn.active{border-color:#fff;transform:scale(1.04)}
+.t-gold{background:linear-gradient(135deg,#b8860b,#ffd54a);color:#3a2600}
+.t-pink{background:linear-gradient(135deg,#c2185b,#ff7eb6)}
+.t-blue{background:linear-gradient(135deg,#1565c0,#42a5f5)}
+.t-green{background:linear-gradient(135deg,#2e7d32,#66bb6a)}
+.btn{display:block;width:100%;margin-top:18px;padding:15px;border:none;border-radius:16px;font-size:17px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ffb300,#ff7043);color:#fff;box-shadow:0 10px 26px rgba(255,140,0,.4)}
+.btn:active{transform:scale(.98)}
+.btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+.btn.ghost{background:rgba(255,255,255,.14);box-shadow:none}
+#linkBox{display:none;margin-top:16px;word-break:break-all;background:rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.4);border-radius:14px;padding:13px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#111;color:#fff;padding:12px 20px;border-radius:999px;z-index:50;transition:.35s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+/* celebration */
+#celebrate{display:none;text-align:center;padding-top:8px}
+.photo{width:150px;height:150px;object-fit:cover;border-radius:50%;border:5px solid rgba(255,255,255,.85);box-shadow:0 16px 40px rgba(0,0,0,.45);margin:8px auto;display:none}
+.hb{font-size:clamp(34px,9vw,58px);font-weight:900;line-height:1.15;background:linear-gradient(90deg,#ffd54a,#ff7eb6,#42a5f5,#66bb6a,#ffd54a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.name{font-size:clamp(28px,8vw,46px);font-weight:900;margin:8px 0;text-shadow:0 4px 22px rgba(0,0,0,.55);animation:pop 1.2s ease both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.age{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:7px 18px;border-radius:999px;font-weight:800;margin:6px 0 14px}
+.msg{font-size:clamp(17px,4.6vw,21px);line-height:1.75;white-space:pre-wrap;background:rgba(255,255,255,.09);border-radius:20px;padding:20px;margin:14px 0}
+.from{opacity:.9;font-size:17px}
+.cake{font-size:110px;line-height:1.1;cursor:pointer;user-select:none;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.hint{opacity:.85;margin-top:4px}
+.balloon{position:fixed;bottom:-140px;font-size:54px;z-index:1;animation:rise linear forwards;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
+@keyframes rise{to{transform:translateY(-120vh) rotate(14deg)}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.themes{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="theme-gold">
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <!-- SETUP -->
+  <section id="setup">
+    <h1>🎂 Birthday Wish</h1>
+    <p class="sub">নাম, বয়স আর মেসেজ বসাও — সুন্দর একটা link তৈরি হয়ে যাবে, পাঠিয়ে দিলেই celebration! 🎉</p>
+    <div class="card">
+      <label>যার জন্মদিন, তার নাম *</label>
+      <input id="f-name" placeholder="যেমন: নাঈম" maxlength="60">
+      <div class="row">
+        <div><label>বয়স (কততম জন্মদিন)</label><input id="f-age" type="number" min="1" max="150" placeholder="যেমন: 19"></div>
+        <div><label>তোমার নাম (কার পক্ষ থেকে)</label><input id="f-from" placeholder="যেমন: প্লাবন" maxlength="60"></div>
+      </div>
+      <label>শুভেচ্ছা মেসেজ</label>
+      <textarea id="f-msg" maxlength="600" placeholder="শুভ জন্মদিন! তোমার জীবন হোক হাসি আর সাফল্যে ভরা..."></textarea>
+      <label>ছবির link (ইচ্ছে হলে)</label>
+      <input id="f-photo" placeholder="https://... (ছবির সরাসরি link)">
+      <label>থিম বেছে নাও</label>
+      <div class="themes">
+        <button type="button" class="theme-btn t-gold active" data-theme="gold">✨ সোনালি</button>
+        <button type="button" class="theme-btn t-pink" data-theme="pink">🌸 গোলাপি</button>
+        <button type="button" class="theme-btn t-blue" data-theme="blue">🌀 নীল</button>
+        <button type="button" class="theme-btn t-green" data-theme="green">🌿 সবুজ</button>
+      </div>
+      <button class="btn" id="makeBtn">🔗 Wish Link বানাও</button>
+      <div id="linkBox"></div>
+      <button class="btn ghost" id="copyBtn" style="display:none">📋 Link Copy করো</button>
+      <button class="btn wa" id="waBtn" style="display:none">💬 WhatsApp-এ পাঠাও</button>
+      <button class="btn ghost" id="previewBtn" style="display:none">👀 নিজে দেখে নাও</button>
+    </div>
+  </section>
+
+  <!-- CELEBRATION -->
+  <section id="celebrate">
+    <img class="photo" id="c-photo" alt="">
+    <div class="hb">Happy Birthday!</div>
+    <div class="name" id="c-name"></div>
+    <div><span class="age" id="c-age" style="display:none"></span></div>
+    <div class="cake" id="cake" title="কেকে ট্যাপ করো">🎂</div>
+    <p class="hint">কেকে ট্যাপ করো — মোমবাতি নিভবে, আতশবাজি ফুটবে! 🎆</p>
+    <div class="msg" id="c-msg"></div>
+    <p class="from" id="c-from"></p>
+    <button class="btn" id="musicBtn">🎵 গান বাজাও</button>
+    <button class="btn ghost" id="ownBtn">🎁 নিজের wish link বানাও</button>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let theme=params.get('theme')||'gold';
+if(!['gold','pink','blue','green'].includes(theme))theme='gold';
+document.body.className='theme-'+theme;
+
+/* ---------- confetti + fireworks ---------- */
+const cv=$('confetti'),ctx=cv.getContext('2d');let W,H,parts=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',resize);resize();
+const COLORS=['#ffd54a','#ff7eb6','#42a5f5','#66bb6a','#ff7043','#ab47bc','#fff'];
+function confettiBurst(n=160){for(let i=0;i<n;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*H*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*3.5,s:5+Math.random()*7,c:COLORS[i%COLORS.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.25,life:1,g:.02,shape:Math.random()<.5?0:1});}
+function firework(x,y){const c=COLORS[Math.floor(Math.random()*COLORS.length)];for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*5;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:3+Math.random()*3,c,r:0,vr:0,life:1,g:.05,shape:1});}}
+(function loop(){ctx.clearRect(0,0,W,H);parts=parts.filter(p=>p.life>0&&p.y<H+40);
+for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;if(p.vy>0&&p.g===.05)p.life-=.012;
+ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;
+if(p.shape) {ctx.beginPath();ctx.arc(0,0,p.s/2,0,7);ctx.fill();} else ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);
+ctx.restore();}
+requestAnimationFrame(loop);})();
+
+function balloons(n=14){const em=['🎈','🎈','🎈','🪩','⭐','🎉'];for(let i=0;i<n;i++){const b=document.createElement('div');b.className='balloon';b.textContent=em[i%em.length];b.style.left=(Math.random()*92)+'vw';b.style.animationDuration=(6+Math.random()*6)+'s';b.style.animationDelay=(Math.random()*2.5)+'s';document.body.appendChild(b);setTimeout(()=>b.remove(),15000);}}
+
+/* ---------- music: WebAudio Happy Birthday synth ---------- */
+let audioCtx=null,playing=false;
+const NOTES={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const MELODY=[['C4',.75],['C4',.25],['D4',1],['C4',1],['F4',1],['E4',1.75],['C4',.75],['C4',.25],['D4',1],['C4',1],['G4',1],['F4',1.75],['C4',.75],['C4',.25],['C5',1],['A4',1],['F4',1],['E4',1],['D4',1.75],['B4',.75],['B4',.25],['A4',1],['F4',1],['G4',1],['F4',2]];
+function playMusic(){
+  if(playing)return; playing=true;
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const beat=.42;let t=audioCtx.currentTime+.05;
+  for(const [n,d] of MELODY){
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
+    o.type='triangle';o.frequency.value=NOTES[n];o2.type='sine';o2.frequency.value=NOTES[n]*2;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d*beat);
+    g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.05,t+.03);g2.gain.exponentialRampToValueAtTime(.001,t+d*beat);
+    o.connect(g).connect(audioCtx.destination);o2.connect(g2).connect(audioCtx.destination);
+    o.start(t);o.stop(t+d*beat);o2.start(t);o2.stop(t+d*beat);t+=d*beat;
+  }
+  setTimeout(()=>{playing=false;$('musicBtn').textContent='🎵 আবার গান বাজাও';},(t-audioCtx.currentTime)*1000);
+  $('musicBtn').textContent='🎶 বাজছে...';
+}
+
+/* ---------- toast ---------- */
+let toastT;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600);}
+
+/* ---------- setup mode ---------- */
+let selTheme=theme,builtLink='';
+document.querySelectorAll('.theme-btn').forEach(b=>{
+  if(b.dataset.theme===selTheme){document.querySelectorAll('.theme-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');}
+  b.onclick=()=>{selTheme=b.dataset.theme;document.querySelectorAll('.theme-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.body.className='theme-'+selTheme;confettiBurst(40);};
+});
+$('makeBtn').onclick=()=>{
+  const name=$('f-name').value.trim();
+  if(!name){toast('আগে নামটা লেখো 🎂');$('f-name').focus();return;}
+  const p=new URLSearchParams();
+  p.set('name',name);
+  const age=$('f-age').value.trim(); if(age)p.set('age',age);
+  const msg=$('f-msg').value.trim(); if(msg)p.set('msg',msg);
+  const from=$('f-from').value.trim(); if(from)p.set('from',from);
+  const photo=$('f-photo').value.trim(); if(photo)p.set('photo',photo);
+  p.set('theme',selTheme);
+  builtLink=location.origin+location.pathname+'?'+p.toString();
+  if(location.protocol==='file:')builtLink=location.href.split('?')[0]+'?'+p.toString();
+  $('linkBox').textContent=builtLink;$('linkBox').style.display='block';
+  ['copyBtn','waBtn','previewBtn'].forEach(id=>$(id).style.display='block');
+  confettiBurst(120);balloons(8);toast('Link তৈরি! 🎉');
+};
+$('copyBtn').onclick=async()=>{
+  try{await navigator.clipboard.writeText(builtLink);toast('Link copy হয়েছে 📋');}
+  catch(e){const ta=document.createElement('textarea');ta.value=builtLink;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Link copy হয়েছে 📋');}
+};
+$('waBtn').onclick=()=>{const name=$('f-name').value.trim();window.open('https://wa.me/?text='+encodeURIComponent('🎂 '+name+', তোমার জন্য একটা surprise আছে! খুলে দেখো: '+builtLink),'_blank');};
+$('previewBtn').onclick=()=>{if(builtLink)location.href=builtLink;};
+
+/* ---------- celebration mode ---------- */
+if(params.get('name')){
+  $('setup').style.display='none';$('celebrate').style.display='block';
+  const name=params.get('name'),age=params.get('age'),msg=params.get('msg'),from=params.get('from'),photo=params.get('photo');
+  document.title='🎂 Happy Birthday '+name+'!';
+  $('c-name').textContent=name+' 🎉';
+  if(age){$('c-age').style.display='inline-block';$('c-age').textContent='🎈 '+age+'তম জন্মদিন';}
+  $('c-msg').textContent=msg||'শুভ জন্মদিন! তোমার প্রতিটা দিন হোক হাসি, সুখ আর সাফল্যে ভরা। অনেক অনেক শুভেচ্ছা রইল! 🎂✨';
+  if(from)$('c-from').textContent='— ভালোবাসা সহ, '+from+' 💖';
+  if(photo&&/^https?:\/\//.test(photo)){const im=$('c-photo');im.src=photo;im.style.display='block';im.onerror=()=>im.style.display='none';}
+  confettiBurst(220);balloons(16);
+  setTimeout(()=>firework(W*.25,H*.3),600);setTimeout(()=>firework(W*.75,H*.25),1100);setTimeout(()=>firework(W*.5,H*.2),1700);
+  setInterval(()=>confettiBurst(50),6000);
+  let blown=false;
+  $('cake').onclick=e=>{
+    blown=!blown;$('cake').textContent=blown?'🍰':'🎂';
+    firework(e.clientX,e.clientY);confettiBurst(90);balloons(6);
+    toast(blown?'মোমবাতি নিভল! ইচ্ছেটা পূরণ হোক ✨':'আবার জ্বলে উঠল! 🕯️');
+  };
+  $('musicBtn').onclick=playMusic;
+  $('ownBtn').onclick=()=>{location.href=location.pathname;};
+}
+</script>
+</body>
+</html>
