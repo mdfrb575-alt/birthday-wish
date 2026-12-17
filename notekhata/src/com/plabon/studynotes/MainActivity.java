@@ -195,6 +195,40 @@ public class MainActivity extends Activity {
       }).setNegativeButton("বাতিল",null).show();}
 
   // ---------- home ----------
+  int nextReviewDays(int count){int[] d={1,3,7,15,30,60};return d[Math.min(Math.max(count,0),d.length-1)];}
+  void completeReview(JSONObject o){try{int c=o.optInt("reviewCount")+1;int days=nextReviewDays(c);
+    o.put("reviewCount",c);o.put("lastReviewed",System.currentTimeMillis());
+    o.put("remindAt",System.currentTimeMillis()+days*86400000L);logActivity("review");save();scheduleReminder(o);
+    toast("Revision হয়ে গেছে ✓ পরেরটা "+days+" দিন পর");}catch(Exception e){}}
+  void showTodayQueue(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    TextView back=tv("←",26,NAVY,true);back.setMinWidth(dp(48));back.setMinHeight(dp(48));back.setGravity(Gravity.CENTER);
+    back.setContentDescription("ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🎯 আজকের পড়া",22,NAVY,true));
+    root.addView(tv("আগে due revision, তারপর শিখছি/প্রিয় নোট, শেষে অনেকদিন না-পড়া নোট — একসাথে সর্বোচ্চ ১০টা।",13,MUT,false),lp(-1,-2,10));
+    long now=System.currentTimeMillis();List<JSONObject> q=new ArrayList<>();
+    List<JSONObject> due=new ArrayList<>(),learn=new ArrayList<>(),old=new ArrayList<>();
+    for(JSONObject o:list()){if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now)due.add(o);
+      else if(!"mastered".equals(o.optString("mastery"))&&(o.optBoolean("fav")||"learning".equals(o.optString("mastery"))))learn.add(o);
+      else if(!"mastered".equals(o.optString("mastery")))old.add(o);}
+    Collections.sort(due,(a,b)->Long.compare(a.optLong("remindAt"),b.optLong("remindAt")));
+    Collections.sort(old,(a,b)->Long.compare(Math.max(a.optLong("lastReviewed"),a.optLong("lastOpened")),Math.max(b.optLong("lastReviewed"),b.optLong("lastOpened"))));
+    q.addAll(due);q.addAll(learn);q.addAll(old);if(q.size()>10)q=new ArrayList<>(q.subList(0,10));
+    if(q.isEmpty())root.addView(tv("🎉 আজকের পড়া শেষ — সব নোট শেখা হয়ে গেছে!",16,NAVY,true),lp(-1,-2,18));
+    int i=1;
+    for(JSONObject o:q){final JSONObject fo=o;
+      LinearLayout rc=row();rc.setBackground(cardBg(cardC(),16));pad(rc,14,12,14,12);
+      LinearLayout rt=col();rc.addView(rt,new LinearLayout.LayoutParams(0,-2,1));
+      String why=o.optLong("remindAt")>0&&o.optLong("remindAt")<=now?"⏰ Revision due":o.optBoolean("fav")?"⭐ প্রিয়":"📖 পড়া বাকি";
+      rt.addView(tv(i+". "+o.optString("title"),15,NAVY,true));
+      rt.addView(tv(o.optString("subject")+" › "+o.optString("topic")+"  •  "+why,12,MUT,false));i++;
+      Button done=btn("পড়া শেষ ✓",Color.WHITE,0xFF059669);done.setTextSize(12);rc.addView(done);
+      done.setOnClickListener(v->{completeReview(fo);showTodayQueue();});
+      rc.setOnClickListener(v->showDetail(fo));root.addView(rc,lp(-1,-2,8));}
+    setContentView(sv);
+  }
   void showHome(){editorOpen=false;
     ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
     LinearLayout root=col();sv.addView(root);
@@ -256,6 +290,16 @@ public class MainActivity extends Activity {
       et.addView(tv(new SimpleDateFormat("d MMMM yyyy",Locale.ENGLISH).format(new Date(examAt))+"  •  চাপ দিয়ে বদলাও",12,Color.WHITE,false));
       ec.setOnClickListener(v->showPlanner());}
 
+    Button todayB=btn("🎯 আজকের পড়া — একসাথে সাজানো revision queue",PURPLE,Color.WHITE);
+    body.addView(todayB,lp(-1,dp(50),10));todayB.setOnClickListener(v->showTodayQueue());
+    long lastBackup=prefs().getLong("lastBackupAt",0);
+    if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
+      LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
+      bc.addView(tv("💾",26,Color.WHITE,false));
+      LinearLayout bt=col();bt.setPadding(dp(10),0,0,0);bc.addView(bt,new LinearLayout.LayoutParams(0,-2,1));
+      bt.addView(tv(lastBackup==0?"এখনো Backup নেওয়া হয়নি":"Backup পুরোনো হয়ে গেছে",16,Color.WHITE,true));
+      bt.addView(tv("ফোন হারালে/নষ্ট হলে নোট যাবে — চাপ দিয়ে Drive-এ Backup রাখো",12,Color.WHITE,false));
+      bc.setOnClickListener(v->exportBackup());}
     // continue reading: most recently opened note
     JSONObject recent=null;
     for(JSONObject o:list())if(o.optLong("lastOpened")>0&&(recent==null||o.optLong("lastOpened")>recent.optLong("lastOpened")))recent=o;
@@ -318,8 +362,7 @@ public class MainActivity extends Activity {
         rt.addView(tv((due?"⏰ আজ পড়ো: ":"🔔 ")+o.optString("title"),15,NAVY,true));
         rt.addView(tv(o.optString("subject")+" › "+o.optString("topic")+"  •  "+remindText(o),12,MUT,false));
         Button done=btn("হয়ে গেছে ✓",Color.WHITE,0xFF059669);done.setTextSize(12);rc.addView(done);
-        done.setOnClickListener(v->{try{o.put("remindAt",0);o.put("lastReviewed",System.currentTimeMillis());o.put("reviewCount",o.optInt("reviewCount")+1);logActivity("review");
-          save();scheduleReminder(o);toast("Revision হয়ে গেছে ✓");showHome();}catch(Exception e){}});
+        done.setOnClickListener(v->{completeReview(o);showHome();});
         rc.setOnClickListener(v->showDetail(o));
         body.addView(rc,lp(-1,-2,8));}
     }
@@ -1266,6 +1309,7 @@ public class MainActivity extends Activity {
       Intent i=new Intent(Intent.ACTION_SEND);i.setType("application/json");
       i.putExtra(Intent.EXTRA_STREAM,Uri.parse("content://com.plabon.studynotes.share/"+name));
       i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      prefs().edit().putLong("lastBackupAt",System.currentTimeMillis()).apply();
       startActivity(Intent.createChooser(i,"Backup কোথায় রাখবে? Drive বেছে নাও"));
     }catch(Exception e){toast("Backup হয়নি");}
   }
@@ -1476,7 +1520,7 @@ public class MainActivity extends Activity {
       .setPositiveButton("বুঝেছি",null).show();
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v2.2.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v2.3.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -1489,6 +1533,8 @@ public class MainActivity extends Activity {
         +"• ছবি দেখার সময় ‹ আগের / পরের › দিয়ে পৃষ্ঠা বদলানো যায় (edit নিজে সেভ হয়); বোর্ডে 🖍️ হাইলাইট, 📏 সোজা লাইন, 🔤 লেখা বসানো যায়\n"
         +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n"
         +"• 🧩 নোট বানানোর সময় তৈরি ছক (সূত্র/সংজ্ঞা/MCQ ভুল/অধ্যায় সারাংশ) বসানো যায়; 🔊 নোট শুনে পড়া যায় (ফোনে বাংলা voice থাকলে)\n"
+        +"• 🎯 আজকের পড়া: due revision + শিখছি/প্রিয় + অনেকদিন না-পড়া নোট এক queue-তে; revision শেষ করলে পরেরটা নিজে নিজে ১→৩→৭→১৫→৩০→৬০ দিন পর সেট হয় (spaced repetition)\n"
+        +"• 💾 Backup না নিলে বা ৭ দিনের বেশি পুরোনো হলে হোমে সতর্কতা দেখায়\n"
         +"• 📥 .txt/.md লেখা ফাইল থেকে নোট আনা যায়; 📤 সব নোট এক লেখা ফাইলে পাঠানো যায়; 📊 হিসাব থেকে সাপ্তাহিক report পাঠানো যায়\n"
         +"• 🗄️ Archive: পুরোনো নোট আলাদা রাখা যায়, হোম পরিষ্কার থাকে; 📖 পড়ার মোড: কাগজের রঙে বড় লেখা, screen জেগে থাকে\n"
         +"• নোট কার্ডে চেপে ধরে রাখলে (long-press) Pin/প্রিয়/বদলাও/কপি/Trash — দ্রুত কাজ করা যায়; নোট সেভ এখন সুরক্ষিত (হঠাৎ ফোন বন্ধ হলেও আগের কপি থেকে ফিরে আসে)\n\n"
