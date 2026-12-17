@@ -43,11 +43,11 @@ public class MainActivity extends Activity {
   int bgC(){return dark()?0xFF0F1115:BG;}
   int cardC(){return dark()?0xFF1B1E26:Color.WHITE;}
   int inkC(){return dark()?0xFFF1F5F9:NAVY;}
-  int mutC(){return dark()?0xFF94A3B8:MUT;}
-  GradientDrawable cardBg(int c,float r){GradientDrawable g=new GradientDrawable();g.setColor(c==Color.WHITE?cardC():c);g.setCornerRadius(dp((int)r));g.setStroke(dp(1),dark()?0xFF2A2E3A:0xFFE9EBF1);return g;}
+  int mutC(){return dark()?0xFFB8C4D6:MUT;} // v8.14: dark-mode muted text, higher contrast
+  GradientDrawable cardBg(int c,float r){GradientDrawable g=new GradientDrawable();g.setColor(c==Color.WHITE?cardC():c);g.setCornerRadius(dp((int)r));g.setStroke(dp(1),dark()?0xFF3D465C:0xFFE9EBF1);return g;}
   float fontScale(){try{return prefs().getFloat("fontScale",1f);}catch(Exception e){return 1f;}}
   TextView tv(String s,float sp,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(sp*fontScale());t.setTextColor(color==NAVY?inkC():color==MUT?mutC():color);if(bold)t.setTypeface(Typeface.DEFAULT_BOLD);t.setLineSpacing(0,1.35f);return t;}
-  Button btn(String s,int bg,int fg){Button b=new Button(this);b.setText(s);b.setTextColor(fg==NAVY?inkC():fg);b.setTextSize(14.5f);b.setTypeface(Typeface.DEFAULT_BOLD);b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(50));b.setElevation(bg==PURPLE?dp(3):0);b.setBackground(bg==PURPLE?grad(PURPLE,BLUE,16):cardBg(bg,16));b.setPadding(dp(16),dp(10),dp(16),dp(10));return b;}
+  Button btn(String s,int bg,int fg){Button b=new Button(this);b.setText(s);b.setTextColor(fg==NAVY?inkC():fg);b.setTextSize(14.5f);b.setTypeface(Typeface.DEFAULT_BOLD);b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(dp(52));b.setElevation(bg==PURPLE?dp(3):0);b.setBackground(bg==PURPLE?grad(PURPLE,BLUE,16):cardBg(bg,16));b.setPadding(dp(16),dp(10),dp(16),dp(10));return b;}
   int tint(int c){if(dark())return Color.argb(255,(Color.red(c)+27*3)/4,(Color.green(c)+30*3)/4,(Color.blue(c)+38*3)/4);
     return Color.argb(255,(Color.red(c)+255*5)/6,(Color.green(c)+255*5)/6,(Color.blue(c)+255*5)/6);}
   View iconBadge(String icon,int accent,int size){TextView t=tv(icon,size*0.45f,NAVY,false);t.setGravity(Gravity.CENTER);
@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
       if(i+1<tiles.size())r.addView(tiles.get(i+1),new LinearLayout.LayoutParams(0,-2,1));
       else r.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));}}
   View wideCard(String icon,String title,String sub,int accent,Runnable r){
-    LinearLayout c=row();c.setBackground(cardBg(cardC(),20));pad(c,16,16,16,16);c.setElevation(dp(1));c.setMinimumHeight(dp(76));
+    LinearLayout c=row();c.setBackground(cardBg(cardC(),20));pad(c,16,16,16,16);c.setElevation(dp(1));c.setMinimumHeight(dp(80));
     c.addView(iconBadge(icon,accent,48));
     LinearLayout t=col();t.setPadding(dp(14),0,0,0);c.addView(t,new LinearLayout.LayoutParams(0,-2,1));
     t.addView(tv(title,16,NAVY,true));t.addView(tv(sub,12.5f,MUT,false),lp(-1,-2,2));
@@ -718,6 +718,109 @@ public class MainActivity extends Activity {
     for(JSONObject o:list())
       if(o.optString("topic").contains(core)||o.optString("title").contains(core))n++;
     return n;}
+
+  // ---------- v8.14.0: chapter progress, book/chapter search, continue, AI context ----------
+  String classBookQuery="", chapterQuery="", chapterListBook="", chapterListSubject="";
+  LinearLayout classBookListBox=null, chapterListBox=null;
+  String chapterKey(String book,String chapter){
+    return level()+"|"+studyClass()+"|"+book+"|"+chapter;}
+  JSONObject chapterProgressMap(){
+    try{return new JSONObject(prefs().getString("chapterProgress","{}"));}
+    catch(Exception e){return new JSONObject();}}
+  int chapterStatus(String book,String chapter){
+    return chapterProgressMap().optInt(chapterKey(book,chapter),0);}
+  void setChapterStatus(String book,String subject,String chapter,int status){
+    try{JSONObject m=chapterProgressMap();String k=chapterKey(book,chapter);
+      if(status<=0)m.remove(k);else m.put(k,status);
+      prefs().edit().putString("chapterProgress",m.toString()).apply();
+    }catch(Exception e){}
+    rememberLastChapter(book,subject,chapter);}
+  String chapterStatusLabel(int st){
+    return st==2?"✅ শেষ":st==1?"🌱 শিখছি":"⚪ শুরু হয়নি";}
+  String chapterStatusIcon(int st){return st==2?"✅":st==1?"🌱":"📖";}
+  int[] bookProgress(String book,String subject){
+    String[] chs=chaptersFor(book,subject);int done=0,learning=0;
+    for(String ch:chs){int st=chapterStatus(book,ch);
+      if(st==2)done++;else if(st==1)learning++;}
+    return new int[]{done,learning,chs.length};}
+  int[] classProgress(){
+    int done=0,learning=0,total=0;
+    for(String[] bk:classBooks()){int[] pr=bookProgress(bk[1],bk[2]);
+      done+=pr[0];learning+=pr[1];total+=pr[2];}
+    return new int[]{done,learning,total};}
+  View progressBar(int done,int learning,int total){
+    LinearLayout bar=row();bar.setBackground(cardBg(dark()?0xFF2A2E3A:0xFFE5E7EB,999));
+    bar.setMinimumHeight(dp(12));
+    if(total<=0)return bar;
+    if(done>0){View d=new View(this);GradientDrawable g=new GradientDrawable();
+      g.setColor(0xFF059669);g.setCornerRadius(dp(999));d.setBackground(g);
+      bar.addView(d,new LinearLayout.LayoutParams(0,dp(12),done));}
+    if(learning>0){View l=new View(this);GradientDrawable g=new GradientDrawable();
+      g.setColor(0xFFF59E0B);g.setCornerRadius(dp(999));l.setBackground(g);
+      bar.addView(l,new LinearLayout.LayoutParams(0,dp(12),learning));}
+    int rest=total-done-learning;
+    if(rest>0)bar.addView(new View(this),new LinearLayout.LayoutParams(0,dp(12),rest));
+    bar.setContentDescription("অগ্রগতি: "+done+" শেষ, "+learning+" শিখছি, মোট "+total+" অধ্যায়");
+    return bar;}
+  void rememberAiContext(String book,String subject,String chapter){
+    prefs().edit().putString("aiCtxLevel",level())
+      .putString("aiCtxClass",studyClass())
+      .putString("aiCtxBook",book==null?"":book)
+      .putString("aiCtxSubject",subject==null?"":subject)
+      .putString("aiCtxChapter",chapter==null?"":chapter).apply();}
+  void rememberLastChapter(String book,String subject,String chapter){
+    prefs().edit().putString("lastChapterLevel",level())
+      .putString("lastChapterClass",studyClass())
+      .putString("lastChapterBook",book)
+      .putString("lastChapterSubject",subject)
+      .putString("lastChapterName",chapter)
+      .putLong("lastChapterAt",System.currentTimeMillis()).apply();
+    rememberAiContext(book,subject,chapter);}
+  boolean hasContinueChapter(){
+    return !prefs().getString("lastChapterBook","").isEmpty()
+      &&!prefs().getString("lastChapterName","").isEmpty()
+      &&prefs().getString("lastChapterLevel","").equals(level())
+      &&prefs().getString("lastChapterClass","").equals(studyClass());}
+  View continueChapterCard(){
+    if(!hasContinueChapter())return null;
+    final String book=prefs().getString("lastChapterBook","");
+    final String subject=prefs().getString("lastChapterSubject","");
+    final String chapter=prefs().getString("lastChapterName","");
+    int st=chapterStatus(book,chapter);
+    return wideCard("▶️","শেষ অধ্যায় থেকে শুরু করো",
+      chapter+"  •  "+book+"  •  "+chapterStatusLabel(st),
+      0xFF059669,()->chapterActions(book,subject,chapter));}
+  String aiContextSummary(){
+    String book=prefs().getString("aiCtxBook","");
+    String subject=prefs().getString("aiCtxSubject","");
+    String chapter=prefs().getString("aiCtxChapter","");
+    String cls=prefs().getString("aiCtxClass","");
+    if(book.isEmpty()&&chapter.isEmpty())
+      return studyClass().isEmpty()?"":"🏫 "+studyClass()+" • "+levelName()+" level";
+    StringBuilder sb=new StringBuilder();
+    if(!cls.isEmpty())sb.append("🏫 ").append(cls).append("  •  ");
+    sb.append(book);
+    if(!subject.isEmpty())sb.append(" (").append(subject).append(")");
+    if(!chapter.isEmpty())sb.append("  ›  ").append(chapter)
+      .append("  •  ").append(chapterStatusLabel(chapterStatus(book,chapter)));
+    return sb.toString();}
+  String aiContextForPrompt(){
+    String sum=aiContextSummary();
+    if(sum.isEmpty())return "";
+    return " ছাত্রের বর্তমান পড়ার প্রসঙ্গ: level "+levelName()
+      +(studyClass().isEmpty()?"":", ক্লাস "+studyClass())+", "+sum
+      +"। উত্তর এই ক্লাস/বিষয়/অধ্যায়ের স্তর অনুযায়ী সাজাও; প্রসঙ্গের বাইরে গেলে তা বলো।";}
+  EditText searchField(String hint,String initial){
+    EditText e=new EditText(this);e.setHint(hint);e.setText(initial);
+    e.setBackground(cardBg(cardC(),18));e.setTextColor(inkC());
+    e.setHintTextColor(mutC());e.setTextSize(15);e.setSingleLine(true);
+    e.setMinHeight(dp(56));pad(e,16,14,16,14);e.setElevation(dp(1));
+    e.setContentDescription(hint);return e;}
+  boolean matchesQuery(String hay,String q){
+    String h=hay.toLowerCase();
+    for(String w:q.trim().toLowerCase().split("\\s+"))
+      if(!w.isEmpty()&&!h.contains(w))return false;
+    return true;}
   void showClassBooks(){
     if(studyClass().isEmpty()){showClassPicker(false);return;}
     ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
@@ -737,21 +840,75 @@ public class MainActivity extends Activity {
       +"অনুযায়ী আনুমানিক সাজানো — অফিসিয়াল তালিকা নয়। বছর, বোর্ড, বিভাগ আর ঐচ্ছিক বিষয় "
       +"অনুযায়ী তোমার আসল বই কিছুটা আলাদা হতে পারে; নিজের বইয়ের সূচিপত্রের সঙ্গে মিলিয়ে নাও।",
       12.5f,MUT,false),lp(-1,-2,14));
-    String lastGroup="";
-    for(String[] bk:classBooks()){
-      if(!bk[0].equals(lastGroup)){lastGroup=bk[0];section(root,lastGroup,null);}
-      final String book=bk[1],subject=bk[2];
-      int chN=chaptersFor(book,subject).length;int noteN=notesForBook(book,subject);
-      root.addView(wideCard("📚",book,subject+"  •  ~"+chN+"টা অধ্যায়/টপিক"
-        +(noteN>0?"  •  📝 "+noteN+"টা নোট আছে":"  •  এখনো নোট নেই"),
-        0xFF0F766E,()->showBookChapters(book,subject)),lp(-1,-2,10));
-    }
+    View cont=continueChapterCard();
+    if(cont!=null)root.addView(cont,lp(-1,-2,16));
+    int[] cp=classProgress();
+    LinearLayout prog=col();prog.setBackground(cardBg(cardC(),20));
+    pad(prog,18,16,18,16);prog.setElevation(dp(1));root.addView(prog,lp(-1,-2,12));
+    int pct=cp[2]>0?Math.round(100f*cp[0]/cp[2]):0;
+    prog.addView(tv("📈 আমার অগ্রগতি — "+pct+"% শেষ",16,NAVY,true));
+    prog.addView(tv("✅ "+cp[0]+"টা শেষ  •  🌱 "+cp[1]+"টা শিখছি  •  মোট ~"+cp[2]+"টা অধ্যায়/টপিক"
+      +(cp[0]+cp[1]==0?"\nঅধ্যায় খুলে 🌱 শিখছি বা ✅ শেষ চিহ্ন দিলেই এখানে হিসাব দেখাবে।":""),
+      13,MUT,false),lp(-1,-2,4));
+    prog.addView(progressBar(cp[0],cp[1],cp[2]),lp(-1,dp(12),10));
+    EditText search=searchField("🔍  বই, বিষয় বা অধ্যায় খুঁজো",classBookQuery);
+    root.addView(search,lp(-1,-2,16));
+    search.addTextChangedListener(new TextWatcher(){
+      public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){
+        classBookQuery=a.toString();renderClassBooks();}
+      public void afterTextChanged(Editable a){}});
+    classBookListBox=col();root.addView(classBookListBox);
+    renderClassBooks();
     root.addView(tv("বইয়ে চাপ দিলে অধ্যায়ের তালিকা আসবে। অধ্যায়ে চাপ দিলে সেই অধ্যায়ে "
       +"নতুন নোট, আগের নোট খোঁজা, AI ব্যাখ্যা আর revision — সব এক জায়গা থেকে।",
       12.5f,MUT,false),lp(-1,-2,16));
     setContentView(sv);
   }
+  void renderClassBooks(){
+    if(classBookListBox==null)return;
+    classBookListBox.removeAllViews();
+    String q=classBookQuery.trim();
+    String lastGroup="";int shown=0;
+    for(String[] bk:classBooks()){
+      final String book=bk[1],subject=bk[2];
+      String matchChapter="";
+      if(!q.isEmpty()){
+        boolean hit=matchesQuery(bk[0]+" "+book+" "+subject,q);
+        if(!hit)for(String ch:chaptersFor(book,subject))
+          if(matchesQuery(ch,q)){hit=true;matchChapter=ch;break;}
+        if(!hit)continue;
+      }
+      shown++;
+      if(!bk[0].equals(lastGroup)){lastGroup=bk[0];section(classBookListBox,lastGroup,null);}
+      int[] pr=bookProgress(book,subject);int noteN=notesForBook(book,subject);
+      int pct=pr[2]>0?Math.round(100f*pr[0]/pr[2]):0;
+      String sub=subject+"  •  ✅ "+pr[0]+"/"+pr[2]+" শেষ ("+pct+"%)"
+        +(pr[1]>0?"  •  🌱 "+pr[1]+" শিখছি":"")
+        +(noteN>0?"  •  📝 "+noteN+"টা নোট":"  •  এখনো নোট নেই")
+        +(matchChapter.isEmpty()?"":"\n🔍 মিলেছে: "+matchChapter);
+      classBookListBox.addView(wideCard("📚",book,sub,
+        0xFF0F766E,()->{chapterQuery="";showBookChapters(book,subject);}),lp(-1,-2,10));
+    }
+    if(shown==0){
+      LinearLayout ebox=col();ebox.setBackground(cardBg(cardC(),20));
+      pad(ebox,20,20,20,20);ebox.setElevation(dp(1));
+      classBookListBox.addView(ebox,lp(-1,-2,16));
+      ebox.addView(tv("🔍 “"+q+"” — কোনো বই বা অধ্যায় মিলল না",16,NAVY,true));
+      ebox.addView(tv("অন্য শব্দে খুঁজো, বা খোঁজা মুছে সব বই দেখো।",13.5f,MUT,false),lp(-1,-2,6));
+      Button clr=btn("✕ খোঁজা মুছে সব বই দেখো",PURPLE,Color.WHITE);clr.setTextSize(13.5f);
+      ebox.addView(clr,lp(-1,dp(54),14));
+      clr.setOnClickListener(v->{classBookQuery="";showClassBooks();});
+    } else if(!q.isEmpty()){
+      classBookListBox.addView(tv(shown+"টা বই মিলেছে",12.5f,MUT,true),lp(-1,-2,10));
+    }
+  }
   void showBookChapters(String book,String subject){
+    chapterListBook=book;chapterListSubject=subject;
+    // AI remembers this book; keep chapter context only if it is this book's
+    String keepCh=book.equals(prefs().getString("aiCtxBook",""))
+      ?prefs().getString("aiCtxChapter",""):"";
+    rememberAiContext(book,subject,keepCh);
     ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
     LinearLayout root=col();pad(root,20,24,20,40);sv.addView(root);
     LinearLayout hr=row();root.addView(hr);
@@ -762,50 +919,156 @@ public class MainActivity extends Activity {
     LinearLayout ht=col();ht.setPadding(dp(14),0,0,0);hr.addView(ht,new LinearLayout.LayoutParams(0,-2,1));
     ht.addView(tv("📚 "+book,20,NAVY,true));
     ht.addView(tv(studyClass()+"  •  "+subject+"  •  অধ্যায়/টপিক (আনুমানিক)",12.5f,MUT,false),lp(-1,-2,2));
+    int[] pr=bookProgress(book,subject);
+    LinearLayout prog=col();prog.setBackground(cardBg(cardC(),20));
+    pad(prog,18,16,18,16);prog.setElevation(dp(1));root.addView(prog,lp(-1,-2,16));
+    int pct=pr[2]>0?Math.round(100f*pr[0]/pr[2]):0;
+    prog.addView(tv("📈 এই বইয়ে "+pct+"% শেষ",16,NAVY,true));
+    prog.addView(tv("✅ "+pr[0]+"টা শেষ  •  🌱 "+pr[1]+"টা শিখছি  •  মোট ~"+pr[2]+"টা অধ্যায়",
+      13,MUT,false),lp(-1,-2,4));
+    prog.addView(progressBar(pr[0],pr[1],pr[2]),lp(-1,dp(12),10));
+    String nextCh="";
+    for(String ch:chaptersFor(book,subject))
+      if(chapterStatus(book,ch)==1){nextCh=ch;break;}
+    if(nextCh.isEmpty())for(String ch:chaptersFor(book,subject))
+      if(chapterStatus(book,ch)==0){nextCh=ch;break;}
+    if(!nextCh.isEmpty()){final String nc=nextCh;
+      Button nb2=btn((chapterStatus(book,nc)==1?"▶️ শিখছি — এখান থেকে চালিয়ে যাও: ":"▶️ পরের বাকি অধ্যায়: ")+nc,
+        PURPLE,Color.WHITE);nb2.setTextSize(13.5f);
+      nb2.setContentDescription("পরের অধ্যায় খোলো: "+nc);
+      prog.addView(nb2,lp(-1,dp(56),12));
+      nb2.setOnClickListener(v->chapterActions(book,subject,nc));
+    }else{
+      prog.addView(tv("🎉 এই বইয়ের সব অধ্যায় শেষ চিহ্নিত — এখন revision দাও।",
+        13.5f,0xFF059669,true),lp(-1,-2,10));
+    }
     LinearLayout ar=row();root.addView(ar,lp(-1,-2,16));
     Button nb=btn("＋ এই বইয়ে নোট",PURPLE,Color.WHITE);nb.setTextSize(13);
-    ar.addView(nb,new LinearLayout.LayoutParams(0,dp(54),1));
+    ar.addView(nb,new LinearLayout.LayoutParams(0,dp(56),1));
     nb.setOnClickListener(v->{prefillBook=book+" ("+studyClass()+")";
       prefillSubject=subject;prefillTopic="";showEditor(null);});
     View ag=new View(this);ar.addView(ag,new LinearLayout.LayoutParams(dp(8),1));
     Button ab=btn("🤖 AI দিয়ে বুঝো",Color.WHITE,PURPLE);ab.setTextSize(13);
-    ar.addView(ab,new LinearLayout.LayoutParams(0,dp(54),1));
-    ab.setOnClickListener(v->{aiPresetQuestion="আমি "+studyClass()+"-এর ছাত্র। “"+book
+    ar.addView(ab,new LinearLayout.LayoutParams(0,dp(56),1));
+    ab.setOnClickListener(v->{rememberAiContext(book,subject,keepCh);
+      aiPresetQuestion="আমি "+studyClass()+"-এর ছাত্র। “"+book
       +"” বইয়ের ("+subject+") কোন অধ্যায়গুলো পরীক্ষার জন্য সবচেয়ে গুরুত্বপূর্ণ, "
       +"কীভাবে পড়লে ভালো হবে — সহজ বাংলায় plan করে দাও।";showAiAssistant(null,"");});
     View ag2=new View(this);ar.addView(ag2,new LinearLayout.LayoutParams(dp(8),1));
     Button rb=btn("📚 Revision",Color.WHITE,0xFF0F766E);rb.setTextSize(13);
-    ar.addView(rb,new LinearLayout.LayoutParams(0,dp(54),1));
+    ar.addView(rb,new LinearLayout.LayoutParams(0,dp(56),1));
     rb.setOnClickListener(v->showRevisionLibrary());
-    String[] chapters=chaptersFor(book,subject);
-    for(int i=0;i<chapters.length;i++){
-      final String ch=chapters[i];final int ix=i+1;
-      int noteN=notesForChapter(subject,ch);
-      root.addView(wideCard("📖",ix+". "+ch,
-        noteN>0?"📝 এই অধ্যায়ে "+noteN+"টা নোট আছে — চাপ দিয়ে খুঁজো/বানাও"
-          :"চাপ দিলে নোট বানানো, AI ব্যাখ্যা, revision",
-        PURPLE,()->chapterActions(book,subject,ch)),lp(-1,-2,10));
-    }
+    EditText search=searchField("🔍  এই বইয়ের অধ্যায় খুঁজো",chapterQuery);
+    root.addView(search,lp(-1,-2,16));
+    search.addTextChangedListener(new TextWatcher(){
+      public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){
+        chapterQuery=a.toString();renderBookChapters();}
+      public void afterTextChanged(Editable a){}});
+    // status filter chips: all / learning / done / not started
+    LinearLayout fr=row();root.addView(fr,lp(-1,-2,10));
+    String[][] filters={{"সব","-1"},{"🌱 শিখছি","1"},{"✅ শেষ","2"},{"⚪ বাকি","0"}};
+    int curF=prefs().getInt("chapterFilter",-1);
+    for(String[] f:filters){final int fv=Integer.parseInt(f[1]);
+      TextView chip=chipView(f[0],curF==fv);
+      chip.setContentDescription(f[0]+" অধ্যায় দেখাও");
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(48),1);
+      cp.rightMargin=dp(6);fr.addView(chip,cp);
+      chip.setOnClickListener(v->{prefs().edit().putInt("chapterFilter",fv).apply();
+        showBookChapters(book,subject);});}
+    chapterListBox=col();root.addView(chapterListBox);
+    renderBookChapters();
     root.addView(tv("অধ্যায়ের নাম/ক্রম আনুমানিক — নিজের বইয়ের সূচিপত্রের সঙ্গে মিলিয়ে নাও। "
       +"নোট বানালে বই › বিষয় › অধ্যায় অনুযায়ী নিজে থেকেই সাজানো থাকবে।",
       12.5f,MUT,false),lp(-1,-2,16));
     setContentView(sv);
   }
+  void renderBookChapters(){
+    if(chapterListBox==null)return;
+    chapterListBox.removeAllViews();
+    String book=chapterListBook,subject=chapterListSubject;
+    String q=chapterQuery.trim();
+    int filter=prefs().getInt("chapterFilter",-1);
+    String[] chapters=chaptersFor(book,subject);
+    int shown=0;
+    for(int i=0;i<chapters.length;i++){
+      final String ch=chapters[i];final int ix=i+1;
+      int st=chapterStatus(book,ch);
+      if(filter>=0&&st!=filter)continue;
+      if(!q.isEmpty()&&!matchesQuery(ix+" "+ch+" "+chapterStatusLabel(st),q))continue;
+      shown++;
+      int noteN=notesForChapter(subject,ch);
+      chapterListBox.addView(wideCard(chapterStatusIcon(st),ix+". "+ch,
+        chapterStatusLabel(st)
+          +(noteN>0?"  •  📝 "+noteN+"টা নোট আছে":"  •  এখনো নোট নেই")
+          +" — চাপ দিলে নোট, অগ্রগতি, AI plan",
+        st==2?0xFF059669:st==1?0xFFF59E0B:PURPLE,
+        ()->chapterActions(book,subject,ch)),lp(-1,-2,10));
+    }
+    if(shown==0){
+      LinearLayout ebox=col();ebox.setBackground(cardBg(cardC(),20));
+      pad(ebox,20,20,20,20);ebox.setElevation(dp(1));
+      chapterListBox.addView(ebox,lp(-1,-2,16));
+      ebox.addView(tv(q.isEmpty()?"এই অবস্থায় কোনো অধ্যায় নেই"
+        :"🔍 “"+q+"” — কোনো অধ্যায় মিলল না",16,NAVY,true));
+      ebox.addView(tv("খোঁজা বা filter মুছলে সব অধ্যায় আবার দেখাবে।",13.5f,MUT,false),lp(-1,-2,6));
+      Button clr=btn("✕ খোঁজা ও filter মুছে সব দেখো",PURPLE,Color.WHITE);clr.setTextSize(13.5f);
+      ebox.addView(clr,lp(-1,dp(54),14));
+      clr.setOnClickListener(v->{chapterQuery="";
+        prefs().edit().putInt("chapterFilter",-1).apply();
+        showBookChapters(book,subject);});
+    }else if(!q.isEmpty()||filter>=0){
+      chapterListBox.addView(tv(shown+"টা অধ্যায় দেখাচ্ছে",12.5f,MUT,true),lp(-1,-2,10));
+    }
+  }
   void chapterActions(String book,String subject,String chapter){
-    String[] opts={"📝 এই অধ্যায়ে নতুন নোট বানাও","🔍 এই অধ্যায়ের নোট দেখো",
-      "🤖 AI দিয়ে এই অধ্যায় বুঝো","❓ AI দিয়ে এই অধ্যায়ের কুইজ নাও","📚 Revision Library খোলো"};
-    new AlertDialog.Builder(this).setTitle("📖 "+chapter)
-      .setItems(opts,(d,w)->{
-        if(w==0){prefillBook=book+" ("+studyClass()+")";prefillSubject=subject;
+    rememberLastChapter(book,subject,chapter);
+    int st=chapterStatus(book,chapter);
+    java.util.List<String> labels=new ArrayList<>();
+    java.util.List<String> codes=new ArrayList<>();
+    labels.add("📝 এই অধ্যায়ে নতুন নোট বানাও");codes.add("note");
+    labels.add("🔍 এই অধ্যায়ের নোট দেখো");codes.add("notes");
+    if(st!=1){labels.add("🌱 শিখছি বলে চিহ্ন দাও");codes.add("learning");}
+    if(st!=2){labels.add("✅ শেষ বলে চিহ্ন দাও");codes.add("done");}
+    if(st!=0){labels.add("⚪ চিহ্ন মুছে দাও (শুরু হয়নি)");codes.add("clear");}
+    labels.add("🗓️ AI দিয়ে এই অধ্যায়ের study plan");codes.add("plan");
+    labels.add("🤖 AI দিয়ে এই অধ্যায় বুঝো");codes.add("explain");
+    labels.add("❓ AI দিয়ে এই অধ্যায়ের কুইজ নাও");codes.add("quiz");
+    labels.add("📚 Revision Library খোলো");codes.add("revision");
+    new AlertDialog.Builder(this)
+      .setTitle(chapterStatusIcon(st)+" "+chapter+"\n"+chapterStatusLabel(st)+"  •  "+book)
+      .setItems(labels.toArray(new String[0]),(d,w)->{
+        String code=codes.get(w);
+        if(code.equals("note")){
+          if(chapterStatus(book,chapter)==0)setChapterStatus(book,subject,chapter,1);
+          prefillBook=book+" ("+studyClass()+")";prefillSubject=subject;
           prefillTopic=chapter;showEditor(null);}
-        else if(w==1){query=chapter.split(":")[0].trim();favOnly=false;
+        else if(code.equals("notes")){query=chapter.split(":")[0].trim();favOnly=false;
           filterBook="সব বই";filterSubject="সব বিষয়";filterTag="সব tag";filterColor=0;
           tab=1;showHome();}
-        else if(w==2){aiPresetQuestion="আমি "+studyClass()+"-এর ছাত্র। “"+book+"” বইয়ের “"
+        else if(code.equals("learning")||code.equals("done")||code.equals("clear")){
+          int ns=code.equals("learning")?1:code.equals("done")?2:0;
+          setChapterStatus(book,subject,chapter,ns);
+          toast(chapterStatusLabel(ns)+" — "+chapter);
+          showBookChapters(book,subject);}
+        else if(code.equals("plan")){
+          rememberAiContext(book,subject,chapter);
+          aiPresetQuestion="আমি "+studyClass()+"-এর ছাত্র। “"+book+"” বইয়ের (“"+subject
+            +"”) “"+chapter+"” অধ্যায়ের জন্য একটা সহজ study plan বানিয়ে দাও। "
+            +"আমার বর্তমান অবস্থা: "+chapterStatusLabel(chapterStatus(book,chapter))+"। "
+            +"আজ, কাল আর পরশু — প্রতিদিন কী পড়ব, কত মিনিট, কী অনুশীলন করব, "
+            +"কোন নোট বানাব, আর শেষে কীভাবে নিজেকে যাচাই করব (MCQ/সৃজনশীল) — "
+            +"ধাপে ধাপে বাংলায় সাজিয়ে দাও। একদিনে শেষ করা গেলে ছোট plan-ও দাও।";
+          showAiAssistant(null,"");}
+        else if(code.equals("explain")){
+          rememberAiContext(book,subject,chapter);
+          aiPresetQuestion="আমি "+studyClass()+"-এর ছাত্র। “"+book+"” বইয়ের “"
           +chapter+"” অধ্যায়টা সহজ বাংলায় ধাপে ধাপে বুঝিয়ে দাও। মূল ধারণা, দরকারি "
           +"সূত্র/সংজ্ঞা, উদাহরণ আর পরীক্ষায় আসতে পারে এমন জায়গা আলাদা করে দেখাও।";
           showAiAssistant(null,"");}
-        else if(w==3){aiPresetQuestion="আমি "+studyClass()+"-এর ছাত্র। “"+book+"” বইয়ের “"
+        else if(code.equals("quiz")){
+          rememberAiContext(book,subject,chapter);
+          aiPresetQuestion="আমি "+studyClass()+"-এর ছাত্র। “"+book+"” বইয়ের “"
           +chapter+"” অধ্যায় থেকে আমাকে একটা করে MCQ কুইজ নাও (৪টা option), "
           +"আমি উত্তর দিলে যাচাই করে ব্যাখ্যা দিয়ে পরেরটা দাও। মোট ৫টা প্রশ্ন।";
           showAiAssistant(null,"");}
@@ -864,7 +1127,7 @@ public class MainActivity extends Activity {
     ht.addView(tv(levelInfo()[1]+" "+levelName()+(studyClass().isEmpty()?"":" • "+studyClass()),12.5f,MUT,false));
     TextView darkT=tv(dark()?"☀️":"🌙",17,NAVY,false);darkT.setGravity(Gravity.CENTER);
     darkT.setBackground(cardBg(cardC(),22));darkT.setContentDescription(dark()?"হালকা মোড":"রাতের মোড");
-    hr.addView(darkT,new LinearLayout.LayoutParams(dp(44),dp(44)));
+    hr.addView(darkT,new LinearLayout.LayoutParams(dp(52),dp(52)));
     darkT.setOnClickListener(v->{prefs().edit().putBoolean("dark",!dark()).apply();showHome();});
     int hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
     body.addView(tv((hour<5?"রাত জেগে পড়ছো? 🌙":hour<12?"শুভ সকাল ☀️":hour<17?"শুভ দুপুর 🌤️":hour<20?"শুভ সন্ধ্যা 🌇":"শুভ রাত্রি 🌙")+" — আজ কী পড়বে?",25,NAVY,true),lp(-1,-2,26));
@@ -876,10 +1139,14 @@ public class MainActivity extends Activity {
     search.setContentDescription("নোট খুঁজুন");
     search.setOnClickListener(v->showGlobalSearch());
 
+    int[] hcp=studyClass().isEmpty()?new int[]{0,0,0}:classProgress();
     body.addView(wideCard("🏫",studyClass().isEmpty()?"আমার ক্লাস ও বই":"আমার ক্লাস ও বই — "+studyClass(),
       studyClass().isEmpty()?"ক্লাস বেছে নিলে সেই ক্লাসের বই ও অধ্যায় সাজানো থাকবে"
-        :"বই › অধ্যায় থেকে নোট বানাও, খুঁজো, AI দিয়ে বুঝো",0xFF0F766E,
+        :"বই › অধ্যায় থেকে নোট বানাও, খুঁজো, AI দিয়ে বুঝো"
+          +(hcp[2]>0?"  •  ✅ "+hcp[0]+"/"+hcp[2]+" অধ্যায় শেষ":""),0xFF0F766E,
       ()->showClassBooks()),lp(-1,-2,16));
+    View contCard=continueChapterCard();
+    if(contCard!=null)body.addView(contCard,lp(-1,-2,12));
     // today primary card
     LinearLayout today=col();today.setBackground(grad(PURPLE,BLUE,24));pad(today,20,20,20,20);today.setElevation(dp(4));
     body.addView(today,lp(-1,-2,20));
@@ -926,6 +1193,9 @@ public class MainActivity extends Activity {
       Button eq=btn("⚡ দ্রুত নোট",Color.WHITE,NAVY);eq.setTextSize(13.5f);
       er.addView(eq,new LinearLayout.LayoutParams(0,dp(54),1));
       eq.setOnClickListener(v->showQuickNote());
+      Button ec=btn("🏫 ক্লাসের বই-অধ্যায় থেকে শুরু করো",Color.WHITE,0xFF0F766E);
+      ec.setTextSize(13.5f);empty.addView(ec,lp(-1,dp(54),10));
+      ec.setOnClickListener(v->showClassBooks());
     } else {
       java.util.List<JSONObject> rec=new ArrayList<>(list());
       Collections.sort(rec,(a,b)->Long.compare(
@@ -1037,7 +1307,7 @@ public class MainActivity extends Activity {
     TextView c=tv(label,13,sel?Color.WHITE:NAVY,true);
     if(sel){GradientDrawable g=new GradientDrawable();g.setColor(PURPLE);g.setCornerRadius(dp(999));c.setBackground(g);}
     else c.setBackground(cardBg(cardC(),999));
-    pad(c,16,9,16,9);c.setMinHeight(dp(42));c.setGravity(Gravity.CENTER);return c;}
+    pad(c,16,11,16,11);c.setMinHeight(dp(48));c.setGravity(Gravity.CENTER);return c;}
   interface ChipPick{void pick(String v);}
   void chipRow(LinearLayout body,String label,java.util.List<String> items,String current,ChipPick pick){
     body.addView(tv(label,12,MUT,true),lp(-1,-2,16));
@@ -1307,7 +1577,7 @@ public class MainActivity extends Activity {
       for(String tg:tagsOf(o))tb.append("#").append(tg).append("  ");
       t.addView(tvH(tb.toString().trim(),12,0xFFD97706,true));}
     t.addView(tv((pc==0?"✍️ টাইপ করা নোট":"📷 "+pc+" পৃষ্ঠা")+"  •  "+date+(o.optBoolean("sample")?"  •  উদাহরণ":"")
-      +(o.optLong("remindAt")>0?"  •  🔔 "+remindText(o):""),11,0xFF94A3B8,false));
+      +(o.optLong("remindAt")>0?"  •  🔔 "+remindText(o):""),11.5f,MUT,false));
     c.addView(tv("›",24,MUT,true));
     c.setOnClickListener(v->showDetail(o));
     c.setOnLongClickListener(v->{quickActions(o);return true;});
@@ -1363,14 +1633,49 @@ public class MainActivity extends Activity {
     back.setGravity(Gravity.CENTER);back.setContentDescription("ফিরে যাও");
     hr.addView(back);back.setOnClickListener(v->leaveEditor());
     TextView title=tv(o==null?"  নতুন নোট":"  নোট বদলাও",22,NAVY,true);hr.addView(title);
-    root.addView(tv(levelName()+" level • বিষয়: "+levelSubjects()+"\nবই, বিষয় আর টপিক দিলে নোটটা নিজে থেকেই সাজানো জায়গায় থাকবে।",13,MUT,false),lp(-1,-2,8));
+    root.addView(tv(levelName()+" level"
+      +(studyClass().isEmpty()?"":" • "+studyClass())
+      +" • বিষয়: "+levelSubjects()
+      +"\nবই, বিষয় আর টপিক দিলে নোটটা নিজে থেকেই সাজানো জায়গায় থাকবে। "
+      +"শিরোনাম না দিলে টপিক/প্রথম লাইন থেকে নিজে বানিয়ে নেবে।",13,MUT,false),lp(-1,-2,8));
     String[] draft=o==null?prefs().getString("editorDraft","").split("\u0001",-1):new String[0];
     boolean hasDraft=draft.length>=6&&!(draft[4].isEmpty()&&draft[5].isEmpty());
     if(hasDraft)root.addView(tv("📝 আগের অসমাপ্ত লেখা ফিরিয়ে আনা হয়েছে — সেভ করলেই draft মুছে যাবে।",12.5f,0xFFB45309,true),lp(-1,-2,10));
-    fBook=field(root,"📚 বই",levelBookHint(),o==null?(!prefillBook.isEmpty()?prefillBook:(hasDraft?draft[0]:"")):o.optString("book"),false);
-    fSubject=field(root,"🎓 বিষয়","যেমন: পদার্থবিজ্ঞান",o==null?(!prefillSubject.isEmpty()?prefillSubject:(hasDraft?draft[1]:"")):o.optString("subject"),false);
-    fTopic=field(root,"🏷️ টপিক / অধ্যায়","যেমন: ভেক্টর",o==null?(!prefillTopic.isEmpty()?prefillTopic:(hasDraft?draft[2]:"")):o.optString("topic"),false);
+    // v8.14: new-note defaults from last note / last chapter, so most
+    // notes need only title+body (or just body — title auto-fills).
+    String defBook=prefs().getString("lastNoteBook","");
+    String defSubject=prefs().getString("lastNoteSubject","");
+    String defTopic=prefs().getString("lastNoteTopic","");
+    if(defBook.isEmpty()&&hasContinueChapter()){
+      defBook=prefs().getString("lastChapterBook","")
+        +(studyClass().isEmpty()?"":" ("+studyClass()+")");
+      defSubject=prefs().getString("lastChapterSubject","");
+      defTopic=prefs().getString("lastChapterName","");}
+    LinearLayout chipBox=col();root.addView(chipBox);
+    fBook=field(root,"📚 বই",levelBookHint(),o==null?(!prefillBook.isEmpty()?prefillBook:(hasDraft?draft[0]:defBook)):o.optString("book"),false);
+    fSubject=field(root,"🎓 বিষয়","যেমন: পদার্থবিজ্ঞান",o==null?(!prefillSubject.isEmpty()?prefillSubject:(hasDraft?draft[1]:defSubject)):o.optString("subject"),false);
+    fTopic=field(root,"🏷️ টপিক / অধ্যায়","যেমন: ভেক্টর",o==null?(!prefillTopic.isEmpty()?prefillTopic:(hasDraft?draft[2]:defTopic)):o.optString("topic"),false);
     prefillBook="";prefillSubject="";prefillTopic="";
+    if(o==null&&!studyClass().isEmpty()){
+      chipBox.addView(tv("🏫 "+studyClass()+" — এক চাপে বই বাছো (বই+বিষয় বসে যাবে)",
+        13,PURPLE,true),lp(-1,-2,14));
+      HorizontalScrollView hsv=new HorizontalScrollView(this);
+      hsv.setHorizontalScrollBarEnabled(false);
+      LinearLayout chips=row();pad(chips,0,8,0,2);hsv.addView(chips);
+      chipBox.addView(hsv);
+      java.util.Set<String> seenSub=new LinkedHashSet<>();
+      for(String[] bk:classBooks()){
+        if(!seenSub.add(bk[2]))continue;
+        final String cb=bk[1],cs=bk[2];
+        TextView chip=chipView(cs,false);
+        chip.setContentDescription(cb+" বই বাছো");
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(48));
+        cp.rightMargin=dp(8);chips.addView(chip,cp);
+        chip.setOnClickListener(v->{
+          fBook.setText(cb+" ("+studyClass()+")");fSubject.setText(cs);
+          toast("📚 "+cb+" বসেছে — এবার টপিক আর নোট লিখো");});
+      }
+    }
     fTags=field(root,"🏷️ Tag (কমা দিয়ে আলাদা করো)","যেমন: পরীক্ষা, সূত্র, গুরুত্বপূর্ণ",o==null?(hasDraft?draft[3]:""):o.optString("tags"),false);
     fTitle=field(root,"✏️ নোটের শিরোনাম","যেমন: ভেক্টরের মূল সূত্র",o==null?(hasDraft?draft[4]:""):o.optString("title"),false);
     Button tplB=btn("🧩 তৈরি ছক (template) বসাও — সূত্র / সংজ্ঞা / MCQ ভুল",Color.WHITE,PURPLE);
@@ -1460,8 +1765,18 @@ public class MainActivity extends Activity {
   void saveNote(){
     String book=fBook.getText().toString().trim(),sub=fSubject.getText().toString().trim(),
       topic=fTopic.getText().toString().trim(),title=fTitle.getText().toString().trim(),body=fBody.getText().toString().trim();
-    if(title.isEmpty()){toast("শিরোনাম দাও");return;}
-    if(book.isEmpty())book="আমার বই";if(sub.isEmpty())sub="সাধারণ";if(topic.isEmpty())topic="সাধারণ";
+    // v8.14: title is optional — derive it so a quick note saves in one tap
+    if(title.isEmpty()){
+      if(!topic.isEmpty())title=topic;
+      else if(!body.isEmpty()){
+        String first=body.split("\n")[0].trim();
+        title=first.length()>48?first.substring(0,48)+"…":first;}
+      else if(!pendingBmps.isEmpty()||(editing!=null&&!pages(editing).isEmpty()))
+        title="ছবির নোট — "+new SimpleDateFormat("d MMM, h:mm a",Locale.ENGLISH).format(new Date());
+      else{toast("কিছু লিখো বা ছবি যোগ করো, তারপর সেভ করো");return;}
+    }
+    if(book.isEmpty())book=studyClass().isEmpty()?"আমার বই":"আমার বই ("+studyClass()+")";
+    if(sub.isEmpty())sub="সাধারণ";if(topic.isEmpty())topic="সাধারণ";
     try{JSONObject o=editing;
       if(o!=null&&( !o.optString("title").equals(title)||!o.optString("body").equals(body)
           ||!o.optString("book").equals(book)||!o.optString("subject").equals(sub)
@@ -1476,7 +1791,10 @@ public class MainActivity extends Activity {
       if(!pendingBmps.isEmpty()){List<String> ps=pages(o);
         for(Bitmap pb:pendingBmps)ps.add(writePage(o,pb));
         setPages(o,ps);pendingBmps.clear();pendingDirty=false;}
-      save();prefs().edit().remove("editorDraft").apply();editorOpen=false;toast("নোট সেভ হয়েছে ✓");showDetail(o);
+      save();prefs().edit().remove("editorDraft")
+        .putString("lastNoteBook",book).putString("lastNoteSubject",sub)
+        .putString("lastNoteTopic",topic).apply();
+      editorOpen=false;toast("নোট সেভ হয়েছে ✓");showDetail(o);
     }catch(Exception e){toast("সেভ হয়নি");}
   }
 
@@ -3805,7 +4123,7 @@ public class MainActivity extends Activity {
     LinearLayout hr=row();root.addView(hr);
     TextView back=tv("←",24,NAVY,true);back.setGravity(Gravity.CENTER);
     back.setBackground(cardBg(cardC(),22));back.setContentDescription("ফিরে যাও");
-    hr.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));
+    hr.addView(back,new LinearLayout.LayoutParams(dp(52),dp(52)));
     back.setOnClickListener(v->{if(aiNote!=null)showDetail(aiNote);else{tab=3;showHome();}});
     TextView t=tv("🤖 AI পড়ার সহকারী",23,NAVY,true);t.setPadding(dp(14),0,0,0);hr.addView(t);
     root.addView(tv("বাংলায় বুঝিয়ে দেবে, নোটের সারাংশ বানাবে, কুইজ নেবে — তোমার নিজের Gemini API key দিয়ে।",
@@ -3871,7 +4189,49 @@ public class MainActivity extends Activity {
     nt.addView(tv(aiNote==null?"নোট বাছলে ব্যাখ্যা/সারাংশ/কুইজ সেই নোট থেকেই হবে"
       :aiNote.optString("subject")+" › "+aiNote.optString("topic"),12.5f,MUT,false),lp(-1,-2,2));
     Button pick=btn(aiNote==null?"নোট বাছো":"বদলাও",Color.WHITE,PURPLE);pick.setTextSize(13);
-    nc.addView(pick);pick.setOnClickListener(v->aiPickNote());
+    nc.addView(pick,new LinearLayout.LayoutParams(-2,dp(52)));
+    pick.setOnClickListener(v->aiPickNote());
+    // v8.14: AI remembers class/book/chapter context
+    LinearLayout ctx=col();ctx.setBackground(cardBg(tint(0xFF0F766E),18));
+    pad(ctx,16,14,16,14);ctx.setElevation(dp(1));root.addView(ctx,lp(-1,-2,12));
+    String ctxSum=aiContextSummary();
+    ctx.addView(tv("🏫 আমার পড়ার প্রসঙ্গ (AI মনে রাখে)",15,NAVY,true));
+    ctx.addView(tv(ctxSum.isEmpty()
+      ?"এখনো ক্লাস/অধ্যায় বাছা নেই — ক্লাসের বই থেকে অধ্যায় বাছলে AI সেই অনুযায়ী উত্তর সাজাবে।"
+      :ctxSum,13,MUT,false),lp(-1,-2,4));
+    LinearLayout ctxRow=row();ctx.addView(ctxRow,lp(-1,-2,10));
+    String ctxBook=prefs().getString("aiCtxBook","");
+    String ctxSubject=prefs().getString("aiCtxSubject","");
+    String ctxChapter=prefs().getString("aiCtxChapter","");
+    if(!ctxChapter.isEmpty()){
+      Button planB=btn("🗓️ এই অধ্যায়ের study plan",PURPLE,Color.WHITE);
+      planB.setTextSize(13);
+      ctxRow.addView(planB,new LinearLayout.LayoutParams(0,dp(54),1.4f));
+      planB.setOnClickListener(v->{
+        aiPresetQuestion="আমি "+studyClass()+"-এর ছাত্র। “"+ctxBook+"” বইয়ের (“"
+          +ctxSubject+"”) “"+ctxChapter+"” অধ্যায়ের জন্য সহজ study plan বানিয়ে দাও। "
+          +"আমার অবস্থা: "+chapterStatusLabel(chapterStatus(ctxBook,ctxChapter))+"। "
+          +"আজ, কাল, পরশু — প্রতিদিন কী পড়ব, কত মিনিট, কী অনুশীলন, শেষে যাচাই কীভাবে — বাংলায় সাজিয়ে দাও।";
+        showAiAssistant(aiNote,"");});
+      View cg=new View(this);ctxRow.addView(cg,new LinearLayout.LayoutParams(dp(8),1));
+      Button chB=btn("📚 অধ্যায় বদলাও",Color.WHITE,0xFF0F766E);chB.setTextSize(13);
+      ctxRow.addView(chB,new LinearLayout.LayoutParams(0,dp(54),1f));
+      chB.setOnClickListener(v->showBookChapters(ctxBook,ctxSubject));
+    }else{
+      Button pickB=btn(studyClass().isEmpty()?"🏫 ক্লাস বেছে নাও":"📚 ক্লাসের বই-অধ্যায় বাছো",
+        PURPLE,Color.WHITE);pickB.setTextSize(13.5f);
+      ctxRow.addView(pickB,new LinearLayout.LayoutParams(0,dp(54),1f));
+      pickB.setOnClickListener(v->showClassBooks());
+    }
+    if(!ctxBook.isEmpty()||!ctxChapter.isEmpty()){
+      Button clrCtx=btn("✕ প্রসঙ্গ মুছো",Color.WHITE,0xFFDC2626);clrCtx.setTextSize(12.5f);
+      ctx.addView(clrCtx,lp(-1,dp(48),8));
+      clrCtx.setOnClickListener(v->{
+        prefs().edit().remove("aiCtxBook").remove("aiCtxSubject")
+          .remove("aiCtxChapter").apply();
+        aiDraft=aiInput!=null?aiInput.getText().toString():"";
+        showAiAssistant(aiNote,"");});
+    }
     // answer style
     root.addView(tv("উত্তরের ধরন",15,NAVY,true),lp(-1,-2,18));
     LinearLayout mrow=row();root.addView(mrow,lp(-1,-2,8));
@@ -4045,7 +4405,14 @@ public class MainActivity extends Activity {
       aiChatBox.addView(tv(levelInfo()[1]+" তোমার level: "+levelName()+" — সেই অনুযায়ী সাজানো:",
         12.5f,PURPLE,true),lp(-1,-2,6));
       String lv=level();String[] sug;
-      if(aiNote!=null)sug=new String[]{
+      String sugChapter=prefs().getString("aiCtxChapter","");
+      String sugBook=prefs().getString("aiCtxBook","");
+      if(aiNote==null&&!sugChapter.isEmpty())sug=new String[]{
+        "“"+sugChapter+"” অধ্যায়ের জন্য আজ-কাল-পরশুর study plan বানিয়ে দাও",
+        "“"+sugChapter+"” অধ্যায়টা সহজ বাংলায় ধাপে ধাপে বুঝিয়ে দাও",
+        "“"+sugChapter+"” থেকে পরীক্ষায় আসতে পারে এমন প্রশ্ন বানাও",
+        "“"+sugChapter+"” থেকে আমাকে ৫টা MCQ কুইজ নাও"};
+      else if(aiNote!=null)sug=new String[]{
         "“"+aiNote.optString("title")+"” নোটটা সহজ বাংলায় বুঝিয়ে দাও",
         "এই নোট থেকে পরীক্ষায় আসতে পারে এমন প্রশ্ন বানাও",
         "এই নোটের কঠিন শব্দগুলোর মানে বলো",
@@ -4172,10 +4539,17 @@ public class MainActivity extends Activity {
     try{
       JSONObject o=new JSONObject();
       o.put("id",UUID.randomUUID().toString());
-      o.put("book",aiNote!=null?aiNote.optString("book"):"AI সহকারী");
-      o.put("subject",aiNote!=null?aiNote.optString("subject"):"AI");
-      o.put("topic",aiNote!=null?aiNote.optString("topic"):"প্রশ্ন-উত্তর");
-      o.put("title","🤖 "+(aiNote!=null?aiNote.optString("title")+" — AI উত্তর":"AI উত্তর"));
+      String ctxB=prefs().getString("aiCtxBook","");
+      String ctxS=prefs().getString("aiCtxSubject","");
+      String ctxC=prefs().getString("aiCtxChapter","");
+      o.put("book",aiNote!=null?aiNote.optString("book")
+        :(!ctxB.isEmpty()?ctxB+(studyClass().isEmpty()?"":" ("+studyClass()+")"):"AI সহকারী"));
+      o.put("subject",aiNote!=null?aiNote.optString("subject")
+        :(!ctxS.isEmpty()?ctxS:"AI"));
+      o.put("topic",aiNote!=null?aiNote.optString("topic")
+        :(!ctxC.isEmpty()?ctxC:"প্রশ্ন-উত্তর"));
+      o.put("title","🤖 "+(aiNote!=null?aiNote.optString("title")+" — AI উত্তর"
+        :(!ctxC.isEmpty()?ctxC+" — AI উত্তর":"AI উত্তর")));
       o.put("body",last);o.put("img","");o.put("ts",System.currentTimeMillis());
       notes.put(o);save();logActivity("ai");
       toast("নোটে সেভ হয়েছে ✓");
@@ -4305,6 +4679,7 @@ public class MainActivity extends Activity {
             :aiMode().equals("গভীর")?"গভীরভাবে, কারণসহ, ধাপে ধাপে বিস্তারিত বুঝিয়ে দাও।"
             :aiMode().equals("সংক্ষেপ")?"খুব ছোট করে, শুধু মূল কথাটা bullet-এ দাও।"
             :"সহজ বাংলায়, ধাপে ধাপে, ছোট করে উত্তর দাও।")
+          +aiContextForPrompt()
           +" ছবি এলে পড়ে বুঝিয়ে দাও।")));
         payload.put("systemInstruction",sys);
         JSONArray contents=new JSONArray();
