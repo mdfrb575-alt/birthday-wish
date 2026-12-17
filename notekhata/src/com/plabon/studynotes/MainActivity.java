@@ -59,12 +59,16 @@ public class MainActivity extends Activity {
     if(!prefs().getString("pinHash","").isEmpty())showLock();
     else startApp();
   }
-  void startApp(){showHome();
+  void startApp(){
+    if(level().isEmpty()){showLevelPicker(true);return;}
+    showHome();
     if(pendingImport!=null){String c=pendingImport;pendingImport=null;importCode(c);}}
   @Override public void setContentView(View v){stopSpeech();mockToken++;try{getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}catch(Exception e){}super.setContentView(v);atHome=false;}
   @Override protected void onDestroy(){stopSpeech();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
   @Override public void onBackPressed(){
     if(lockOpen){finish();return;}
+    if(levelPickOpen){if(level().isEmpty()){toast("আগে তোমার level বেছে নাও 🎓");return;}
+      levelPickOpen=false;showHome();return;}
     if(atHome){long now=System.currentTimeMillis();
       if(now-lastBack<2000)finish();else{lastBack=now;toast("বের হতে আবার back চাপ দাও");}return;}
     if(viewerOpen){viewerOpen=false;
@@ -232,14 +236,14 @@ public class MainActivity extends Activity {
     EditText b=new EditText(this);b.setHint("নোটটা লেখো…");b.setTextSize(15);b.setMinLines(4);
     b.setGravity(Gravity.TOP);b.setTextColor(inkC());b.setHintTextColor(mutC());
     box.addView(b,lp(-1,-2,10));
-    box.addView(tv("সেভ হবে: আমার বই › সাধারণ › দ্রুত নোট — পরে বদলে সাজানো যাবে।",12,MUT,false),lp(-1,-2,8));
+    box.addView(tv("সেভ হবে: "+levelName()+" › সাধারণ › দ্রুত নোট — পরে বদলে সাজানো যাবে।",12,MUT,false),lp(-1,-2,8));
     new AlertDialog.Builder(this).setTitle("⚡ দ্রুত নোট").setView(box)
       .setPositiveButton("💾 সেভ করো",(d,w)->{String title=t.getText().toString().trim();
         String body=b.getText().toString().trim();
         if(title.isEmpty()&&body.isEmpty()){toast("কিছু লেখো আগে");return;}
         if(title.isEmpty())title=body.length()>40?body.substring(0,40)+"…":body;
         try{JSONObject o=new JSONObject();long now=System.currentTimeMillis();
-          o.put("id",UUID.randomUUID().toString());o.put("book","আমার বই");
+          o.put("id",UUID.randomUUID().toString());o.put("book",levelName());
           o.put("subject","সাধারণ");o.put("topic","দ্রুত নোট");o.put("title",title);
           o.put("body",body);o.put("tags","দ্রুত নোট");o.put("img","");
           o.put("ts",now);o.put("createdAt",now);
@@ -357,7 +361,114 @@ public class MainActivity extends Activity {
       rc.setOnClickListener(v->showDetail(fo));root.addView(rc,lp(-1,-2,8));}
     setContentView(sv);
   }
-  void showHome(){editorOpen=false;
+
+  // ---------- v8.2.0: study level (first entry select, changeable later) ----------
+  boolean levelPickOpen=false;
+  static final String[][] LEVELS={
+    {"primary","🌱","প্রাথমিক","১ম–৫ম শ্রেণি","বাংলা • English • গণিত • বিজ্ঞান • ধর্ম"},
+    {"jsc","🎒","ষষ্ঠ–অষ্টম / JSC","৬ষ্ঠ–৮ম শ্রেণি","বাংলা • English • গণিত • বিজ্ঞান • ICT • ধর্ম"},
+    {"ssc","📘","SSC","৯ম–১০ম শ্রেণি","বিজ্ঞান / মানবিক / ব্যবসায় — বোর্ড পরীক্ষা"},
+    {"hsc","🎓","HSC","একাদশ–দ্বাদশ শ্রেণি","বিজ্ঞান / মানবিক / ব্যবসায় — বোর্ড পরীক্ষা"},
+    {"university","🏛️","বিশ্ববিদ্যালয়","অনার্স / মাস্টার্স","নিজের বিভাগের বিষয় অনুযায়ী"},
+    {"job","💼","চাকরি / ভর্তি প্রস্তুতি","BCS • ব্যাংক • সরকারি চাকরি • ভর্তি","বাংলা • English • গণিত • সাধারণ জ্ঞান • ICT"}};
+  String level(){return prefs().getString("studyLevel","");}
+  String[] levelInfo(){for(String[] l:LEVELS)if(l[0].equals(level()))return l;return LEVELS[3];}
+  String levelName(){return levelInfo()[2];}
+  // which study modules belong to which level; tools are for everyone
+  boolean levelShows(String id){
+    String lv=level(); if(lv.isEmpty()||lv.equals("hsc")||lv.equals("university"))return true;
+    java.util.Set<String> hide=new java.util.HashSet<>();
+    if(lv.equals("primary"))hide.addAll(java.util.Arrays.asList("formula","gpa","ict-tools","syllabus","cq-practice","bangla-literature","biology","chemistry","physics","higher-math","ict-revision","statistics","geography","civics","logic","psychology","sociology","social-work","economics","accounting","business","finance","marketing"));
+    else if(lv.equals("jsc"))hide.addAll(java.util.Arrays.asList("gpa","syllabus","cq-practice","logic","psychology","sociology","social-work","accounting","business","finance","marketing"));
+    else if(lv.equals("ssc"))hide.addAll(java.util.Arrays.asList("syllabus","logic","psychology","sociology","social-work","finance","marketing"));
+    else if(lv.equals("job"))hide.addAll(java.util.Arrays.asList("syllabus","gpa","agriculture","home-science","physical-ed","social-work"));
+    return !hide.contains(id);
+  }
+  String levelSubjects(){
+    String lv=level();
+    if(lv.equals("primary"))return "বাংলা, English, গণিত, বিজ্ঞান, বাংলাদেশ ও বিশ্বপরিচয়, ধর্ম";
+    if(lv.equals("jsc"))return "বাংলা, English, গণিত, বিজ্ঞান, ICT, বাংলাদেশ ও বিশ্বপরিচয়, ধর্ম, কৃষি/গার্হস্থ্য";
+    if(lv.equals("ssc"))return "বাংলা, English, গণিত, ICT, ধর্ম + বিজ্ঞান/মানবিক/ব্যবসায়ের বিষয়";
+    if(lv.equals("university"))return "নিজের বিভাগের কোর্স অনুযায়ী বই › বিষয় › টপিক সাজাও";
+    if(lv.equals("job"))return "বাংলা, English, গণিত, সাধারণ জ্ঞান, ICT, মানসিক দক্ষতা";
+    return "বাংলা, English, ICT + বিজ্ঞান/মানবিক/ব্যবসায়ের বিষয়";
+  }
+  String levelBookHint(){
+    String lv=level();
+    if(lv.equals("primary"))return "যেমন: আমার বাংলা বই (৫ম শ্রেণি)";
+    if(lv.equals("jsc"))return "যেমন: গণিত (৮ম শ্রেণি)";
+    if(lv.equals("ssc"))return "যেমন: পদার্থবিজ্ঞান (SSC)";
+    if(lv.equals("university"))return "যেমন: কোর্সের বই / স্লাইডের নাম";
+    if(lv.equals("job"))return "যেমন: BCS সাধারণ জ্ঞান";
+    return "যেমন: HSC পদার্থবিজ্ঞান ১ম পত্র";
+  }
+  // fresh installs get example notes for their own level, not HSC ones.
+  // Only replaces notes when every existing note is still an untouched sample.
+  void ensureLevelSeeds(){
+    boolean allSample=notes.length()>0;
+    for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);
+      if(o==null||!o.optBoolean("sample")){allSample=false;break;}}
+    if(!allSample)return;
+    String lv=level(); if(lv.equals("hsc"))return;
+    notes=new JSONArray();
+    try{
+      if(lv.equals("primary")){
+        addSeed("আমার বাংলা বই (৫ম শ্রেণি)","বাংলা","ব্যাকরণ","বিশেষ্য পদ","যে পদ দিয়ে কোনো ব্যক্তি, বস্তু, স্থান বা ভাবের নাম বোঝায় তাকে বিশেষ্য পদ বলে।\nযেমন: ঢাকা, বই, সততা।");
+        addSeed("প্রাথমিক গণিত (৫ম শ্রেণি)","গণিত","ভগ্নাংশ","ভগ্নাংশ যোগ","হর একই হলে লব যোগ হয়।\nযেমন: ১/৪ + ২/৪ = ৩/৪।");
+        addSeed("English (Class 5)","English","Grammar","Present Simple","I play. He plays.\nHe/She/It-এর পরে verb-এর সঙ্গে s/es যোগ হয়।");
+      }else if(lv.equals("jsc")){
+        addSeed("গণিত (৮ম শ্রেণি)","গণিত","বীজগণিত","(a+b)²-এর সূত্র","(a+b)² = a² + 2ab + b²\n(a−b)² = a² − 2ab + b²");
+        addSeed("বিজ্ঞান (৮ম শ্রেণি)","বিজ্ঞান","কোষ","কোষের অংশ","কোষপ্রাচীর, কোষঝিল্লি, সাইটোপ্লাজম, নিউক্লিয়াস — নিউক্লিয়াস কোষের সব কাজ নিয়ন্ত্রণ করে।");
+        addSeed("English (Class 8)","English","Grammar","Tense চেনা","Present: I read every day.\nPast: I read yesterday.\nFuture: I shall read tomorrow.");
+      }else if(lv.equals("ssc")){
+        addSeed("পদার্থবিজ্ঞান (SSC)","পদার্থবিজ্ঞান","গতি","গতির সমীকরণ","v = u + at\ns = ut + ½at²\nv² = u² + 2as");
+        addSeed("রসায়ন (SSC)","রসায়ন","পর্যায় সারণি","পর্যায়বৃত্ত ধর্ম","বাম→ডান: আকার কমে, আয়নীকরণ শক্তি বাড়ে।\nউপর→নিচ: আকার বাড়ে, ধাতব ধর্ম বাড়ে।");
+        addSeed("English (SSC)","English","Grammar","Right Form of Verb","Subject singular হলে verb-এ s/es: He goes.\nYesterday থাকলে past form বসে।");
+      }else if(lv.equals("university")){
+        addSeed("কোর্সের বই / স্লাইড","আমার বিভাগ","প্রথম অধ্যায়","ক্লাস নোটের ধরন","বইয়ে কোর্সের নাম, বিষয়ে কোর্স, টপিকে অধ্যায়/লেকচার দিলে সব সাজানো থাকবে।");
+        addSeed("গবেষণা / অ্যাসাইনমেন্ট","আমার বিভাগ","রেফারেন্স","রেফারেন্স লেখা","লেখক, বছর, শিরোনাম, প্রকাশক — অ্যাসাইনমেন্টের শেষে রেফারেন্স তালিকা দিতে হয়।");
+      }else if(lv.equals("job")){
+        addSeed("BCS সাধারণ জ্ঞান","সাধারণ জ্ঞান","বাংলাদেশ","ভাষা আন্দোলন","২১ ফেব্রুয়ারি ১৯৫২ — ঢাকায় ছাত্রদের ওপর গুলি, শহিদ সালাম, বরকত, রফিক, জব্বার।\n১৯৯৯ সালে UNESCO দিনটিকে আন্তর্জাতিক মাতৃভাষা দিবস ঘোষণা করে।");
+        addSeed("চাকরির গণিত","গণিত","শতকরা","শতকরার হিসাব","x-এর y% = x × y/100\nযেমন: ২০০-এর ১৫% = ৩০।");
+        addSeed("English for Job","English","Grammar","Subject-Verb Agreement","Everyone/Everybody-এর পরে singular verb: Everyone is present.");
+      }
+    }catch(Exception e){}
+    save();
+  }
+  void showLevelPicker(boolean first){
+    levelPickOpen=true;editorOpen=false;
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,20,30,20,40);sv.addView(root);
+    LinearLayout head=col();head.setBackground(grad(0xFF4C1D95,BLUE,18));pad(head,20,22,20,22);root.addView(head);
+    head.addView(tv("📓 নোটখাতা",26,Color.WHITE,true));
+    head.addView(tv(first?"স্বাগতম! আগে বলো তুমি কোন level-এ পড়ো — ভেতরের বিষয় আর সরঞ্জাম সেই অনুযায়ী সাজানো থাকবে।"
+      :"তোমার পড়ার level বেছে নাও — ভেতরের বিষয় আর সরঞ্জাম সেই অনুযায়ী সাজানো থাকবে। পরে যেকোনো সময় বদলানো যাবে।",14,0xFFDDD6FE,false),lp(-1,-2,8));
+    for(String[] l:LEVELS){final String id=l[0];
+      boolean sel=id.equals(level());
+      LinearLayout card=row();card.setBackground(sel?grad(PURPLE,BLUE,16):cardBg(cardC(),16));
+      pad(card,18,16,18,16);root.addView(card,lp(-1,-2,12));
+      card.addView(tv(l[1],30,sel?Color.WHITE:NAVY,false));
+      LinearLayout t=col();t.setPadding(dp(14),0,0,0);card.addView(t,new LinearLayout.LayoutParams(0,-2,1));
+      t.addView(tv(l[2]+(sel?"  ✓":""),19,sel?Color.WHITE:NAVY,true));
+      t.addView(tv(l[3],13,sel?0xFFDDD6FE:MUT,false));
+      t.addView(tv(l[4],12,sel?0xFFDDD6FE:MUT,false),lp(-1,-2,3));
+      card.setContentDescription(l[2]+" বেছে নাও");
+      card.setOnClickListener(v->{
+        prefs().edit().putString("studyLevel",id).apply();
+        levelPickOpen=false;ensureLevelSeeds();
+        toast(l[1]+" "+l[2]+" level সেট হয়েছে ✓");
+        showHome();
+        if(pendingImport!=null){String c=pendingImport;pendingImport=null;importCode(c);}
+      });
+    }
+    root.addView(tv("নোট, ছবি, বোর্ড, share link, backup — সব level-এই একইভাবে কাজ করবে। Level বদলালে তোমার নিজের নোট মুছে যাবে না।",12,MUT,false),lp(-1,-2,16));
+    if(!first){Button back=btn("← ফিরে যাও",Color.WHITE,NAVY);
+      root.addView(back,lp(-1,dp(50),12));
+      back.setOnClickListener(v->{levelPickOpen=false;showHome();});}
+    setContentView(sv);
+  }
+
+  void showHome(){editorOpen=false;levelPickOpen=false;
     ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
     LinearLayout root=col();sv.addView(root);
     // header
@@ -366,7 +477,7 @@ public class MainActivity extends Activity {
     TextView logo=tv("📓",30,Color.WHITE,false);hr.addView(logo);
     LinearLayout ht=col();ht.setPadding(dp(10),0,0,0);hr.addView(ht);
     ht.addView(tv("নোটখাতা",27,Color.WHITE,true));
-    ht.addView(tv("বই › বিষয় › টপিক — সব নোট সাজানো",13,0xFFDDD6FE,false));
+    ht.addView(tv(levelInfo()[1]+" "+levelName()+"  •  বই › বিষয় › টপিক",13,0xFFDDD6FE,false));
     TextView info=tv("ⓘ",22,Color.WHITE,true);info.setPadding(dp(14),dp(10),dp(6),dp(10));
     info.setContentDescription("নোটখাতা সম্পর্কে");info.setMinWidth(dp(48));info.setMinHeight(dp(48));info.setGravity(Gravity.CENTER);
     TextView darkT=tv(dark()?"☀️":"🌙",20,Color.WHITE,true);darkT.setPadding(dp(14),dp(10),dp(6),dp(10));
@@ -382,8 +493,18 @@ public class MainActivity extends Activity {
       public void afterTextChanged(Editable a){}});
 
     LinearLayout body=col();pad(body,16,16,16,110);root.addView(body);
+    // study level card: shows current level, changeable any time
+    LinearLayout lvlCard=row();lvlCard.setBackground(grad(0xFF4C1D95,BLUE,16));pad(lvlCard,16,14,16,14);
+    body.addView(lvlCard,lp(-1,-2,0));
+    lvlCard.addView(tv(levelInfo()[1],28,Color.WHITE,false));
+    LinearLayout lt=col();lt.setPadding(dp(12),0,0,0);lvlCard.addView(lt,new LinearLayout.LayoutParams(0,-2,1));
+    lt.addView(tv(levelName()+" level",17,Color.WHITE,true));
+    lt.addView(tv(levelSubjects(),12,0xFFDDD6FE,false));
+    Button lvlB=btn("বদলাও",Color.WHITE,PURPLE);lvlB.setTextSize(13);lvlCard.addView(lvlB);
+    lvlB.setOnClickListener(v->showLevelPicker(false));
+    lvlCard.setOnClickListener(v->showLevelPicker(false));
     // stats
-    LinearLayout stats=row();body.addView(stats);
+    LinearLayout stats=row();body.addView(stats,lp(-1,-2,12));
     stats.addView(statCard("📚",books().size()+"","বই"),new LinearLayout.LayoutParams(0,-2,1));
     View g1=new View(this);stats.addView(g1,new LinearLayout.LayoutParams(dp(10),1));
     stats.addView(statCard("📝",list().size()+"","নোট"),new LinearLayout.LayoutParams(0,-2,1));
@@ -426,20 +547,20 @@ public class MainActivity extends Activity {
     body.addView(goalB,lp(-1,dp(50),10));goalB.setOnClickListener(v->showGoals());
     Button calB=btn("📅 পড়ার ক্যালেন্ডার"+(prefs().getBoolean("dailyRemindOn",false)?"  •  🔔 প্রতিদিন "+dailyRemindText():"  •  দৈনিক reminder"),Color.WHITE,0xFF059669);
     body.addView(calB,lp(-1,dp(50),10));calB.setOnClickListener(v->showCalendar());
-    Button formulaB=btn("🧮 সূত্রের খাতা ও একক রূপান্তর — HSC সূত্র এক জায়গায়",Color.WHITE,0xFF0F766E);
-    body.addView(formulaB,lp(-1,dp(50),10));formulaB.setOnClickListener(v->showFormulas());
+    Button formulaB=btn("🧮 সূত্রের খাতা ও একক রূপান্তর — "+levelName()+" সূত্র এক জায়গায়",Color.WHITE,0xFF0F766E);
+    if(levelShows("formula"))body.addView(formulaB,lp(-1,dp(50),10));formulaB.setOnClickListener(v->showFormulas());
     Button mockB=btn("📝 মক পরীক্ষা ও ক্যালকুলেটর — সময় ধরে পরীক্ষার অনুশীলন",Color.WHITE,0xFFDC2626);
-    body.addView(mockB,lp(-1,dp(50),10));mockB.setOnClickListener(v->showMockCalc());
+    if(levelShows("mock"))body.addView(mockB,lp(-1,dp(50),10));mockB.setOnClickListener(v->showMockCalc());
     Button gpaB=btn("🎓 GPA হিসাব ও পর্যায় সারণি — SSC/HSC গ্রেড পয়েন্ট",Color.WHITE,0xFF0F766E);
-    body.addView(gpaB,lp(-1,dp(50),10));gpaB.setOnClickListener(v->showGpaPeriodic());
+    if(levelShows("gpa"))body.addView(gpaB,lp(-1,dp(50),10));gpaB.setOnClickListener(v->showGpaPeriodic());
     Button routineB=btn("🗓️ ক্লাস রুটিন ও হোমওয়ার্ক"+(homeworkPending()>0?"  •  📌 "+homeworkPending()+"টা হোমওয়ার্ক বাকি":""),Color.WHITE,0xFF7C3AED);
     body.addView(routineB,lp(-1,dp(50),10));routineB.setOnClickListener(v->showRoutineHomework());
-    Button vocabB=btn("🔤 English শব্দভাণ্ডার — HSC দরকারি শব্দ, অর্থ ও উদাহরণ",Color.WHITE,0xFF2563EB);
-    body.addView(vocabB,lp(-1,dp(50),10));vocabB.setOnClickListener(v->showVocab());
+    Button vocabB=btn("🔤 English শব্দভাণ্ডার — দরকারি শব্দ, অর্থ ও উদাহরণ",Color.WHITE,0xFF2563EB);
+    if(levelShows("english-vocab"))body.addView(vocabB,lp(-1,dp(50),10));vocabB.setOnClickListener(v->showVocab());
     Button ictB=btn("💻 ICT সংখ্যা পদ্ধতি ও লজিক গেট — binary/hex রূপান্তর, truth table",Color.WHITE,0xFF0F766E);
-    body.addView(ictB,lp(-1,dp(50),10));ictB.setOnClickListener(v->showIct());
+    if(levelShows("ict-tools"))body.addView(ictB,lp(-1,dp(50),10));ictB.setOnClickListener(v->showIct());
     Button sylB=btn("📚 HSC অধ্যায় checklist — কোন অধ্যায় শেষ, কতটুকু বাকি",Color.WHITE,0xFF7C3AED);
-    body.addView(sylB,lp(-1,dp(50),10));sylB.setOnClickListener(v->showSyllabus());
+    if(levelShows("syllabus"))body.addView(sylB,lp(-1,dp(50),10));sylB.setOnClickListener(v->showSyllabus());
     Button mistakeB=btn("🧯 ভুলের খাতা — ভুল ধরে ঠিক করা"+(mistakeOpenCount()>0?"  •  "+mistakeOpenCount()+"টা বাকি":""),Color.WHITE,0xFFDC2626);
     body.addView(mistakeB,lp(-1,dp(50),10));mistakeB.setOnClickListener(v->showMistakes());
     Button examReadyB=btn("🧭 পরীক্ষার প্রস্তুতি — বাকি অধ্যায়, ভুল ও revision মিলিয়ে plan",Color.WHITE,0xFFB45309);
@@ -473,61 +594,61 @@ public class MainActivity extends Activity {
     Button vivaB=btn("🎤 মৌখিক পরীক্ষা — একটা করে প্রশ্ন, মুখে উত্তর, নিজেই নম্বর দাও",Color.WHITE,0xFFBE123C);
     body.addView(vivaB,lp(-1,dp(50),10));vivaB.setOnClickListener(v->showViva());
     Button cqB=btn("✒️ CQ লেখার অনুশীলন — ক/খ/গ/ঘ কাঠামো ধরে লিখে নিজেই যাচাই",Color.WHITE,0xFF0F766E);
-    body.addView(cqB,lp(-1,dp(50),10));cqB.setOnClickListener(v->showCqPractice());
+    if(levelShows("cq-practice"))body.addView(cqB,lp(-1,dp(50),10));cqB.setOnClickListener(v->showCqPractice());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
-    body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
+    if(levelShows("bangla-grammar"))body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
-    body.addView(bioB,lp(-1,dp(50),10));bioB.setOnClickListener(v->showBiology());
+    if(levelShows("biology"))body.addView(bioB,lp(-1,dp(50),10));bioB.setOnClickListener(v->showBiology());
     Button chemB=btn("⚗️ রসায়ন — মোল, pH, জারণ-বিজারণ, জৈব রসায়ন এক জায়গায়",Color.WHITE,0xFF0369A1);
-    body.addView(chemB,lp(-1,dp(50),10));chemB.setOnClickListener(v->showChemistry());
+    if(levelShows("chemistry"))body.addView(chemB,lp(-1,dp(50),10));chemB.setOnClickListener(v->showChemistry());
     Button physB=btn("🚀 পদার্থবিজ্ঞান — ভেক্টর, বল, শক্তি, তড়িৎ, আলো এক জায়গায়",Color.WHITE,0xFF4338CA);
-    body.addView(physB,lp(-1,dp(50),10));physB.setOnClickListener(v->showPhysics());
+    if(levelShows("physics"))body.addView(physB,lp(-1,dp(50),10));physB.setOnClickListener(v->showPhysics());
     Button mathB=btn("📐 উচ্চতর গণিত — ম্যাট্রিক্স, ক্যালকুলাস, জটিল সংখ্যা এক জায়গায়",Color.WHITE,0xFFBE123C);
-    body.addView(mathB,lp(-1,dp(50),10));mathB.setOnClickListener(v->showHigherMath());
+    if(levelShows("higher-math"))body.addView(mathB,lp(-1,dp(50),10));mathB.setOnClickListener(v->showHigherMath());
     Button ictRevB=btn("🌐 ICT — নেটওয়ার্ক, HTML, C প্রোগ্রামিং, ডাটাবেস এক জায়গায়",Color.WHITE,0xFF0F766E);
-    body.addView(ictRevB,lp(-1,dp(50),10));ictRevB.setOnClickListener(v->showIctRevision());
+    if(levelShows("ict-revision"))body.addView(ictRevB,lp(-1,dp(50),10));ictRevB.setOnClickListener(v->showIctRevision());
     Button engB=btn("✍️ English Grammar — Tense, Voice, Narration, Modifier এক জায়গায়",Color.WHITE,0xFF6D28D9);
-    body.addView(engB,lp(-1,dp(50),10));engB.setOnClickListener(v->showEnglishGrammar());
+    if(levelShows("english-grammar"))body.addView(engB,lp(-1,dp(50),10));engB.setOnClickListener(v->showEnglishGrammar());
     Button litB=btn("📚 বাংলা সাহিত্য — গদ্য, কবিতা, উপন্যাস, নাটক এক জায়গায়",Color.WHITE,0xFF9A3412);
-    body.addView(litB,lp(-1,dp(50),10));litB.setOnClickListener(v->showBanglaLiterature());
+    if(levelShows("bangla-literature"))body.addView(litB,lp(-1,dp(50),10));litB.setOnClickListener(v->showBanglaLiterature());
     Button gkB=btn("🌍 সাধারণ জ্ঞান — বাংলাদেশ ও বিশ্ব এক জায়গায়",Color.WHITE,0xFF065F46);
-    body.addView(gkB,lp(-1,dp(50),10));gkB.setOnClickListener(v->showGeneralKnowledge());
+    if(levelShows("general-knowledge"))body.addView(gkB,lp(-1,dp(50),10));gkB.setOnClickListener(v->showGeneralKnowledge());
     Button geoB=btn("🗺️ ভূগোল ও পরিবেশ — পৃথিবী, জলবায়ু, বাংলাদেশ, দুর্যোগ এক জায়গায়",Color.WHITE,0xFF0E7490);
-    body.addView(geoB,lp(-1,dp(50),10));geoB.setOnClickListener(v->showGeography());
+    if(levelShows("geography"))body.addView(geoB,lp(-1,dp(50),10));geoB.setOnClickListener(v->showGeography());
     Button ecoB=btn("💹 অর্থনীতি — বাজার, ব্যাংক, মুদ্রাস্ফীতি, বাজেট এক জায়গায়",Color.WHITE,0xFF166534);
-    body.addView(ecoB,lp(-1,dp(50),10));ecoB.setOnClickListener(v->showEconomics());
+    if(levelShows("economics"))body.addView(ecoB,lp(-1,dp(50),10));ecoB.setOnClickListener(v->showEconomics());
     Button civB=btn("🏛️ পৌরনীতি ও সুশাসন — রাষ্ট্র, সংবিধান, গণতন্ত্র, অধিকার এক জায়গায়",Color.WHITE,0xFF7C2D12);
-    body.addView(civB,lp(-1,dp(50),10));civB.setOnClickListener(v->showCivics());
+    if(levelShows("civics"))body.addView(civB,lp(-1,dp(50),10));civB.setOnClickListener(v->showCivics());
     Button histB=btn("🏺 ইতিহাস — বাংলা, ভাষা আন্দোলন, মুক্তিযুদ্ধ এক জায়গায়",Color.WHITE,0xFF92400E);
-    body.addView(histB,lp(-1,dp(50),10));histB.setOnClickListener(v->showHistory());
+    if(levelShows("history"))body.addView(histB,lp(-1,dp(50),10));histB.setOnClickListener(v->showHistory());
     Button logicB=btn("🧠 যুক্তিবিদ্যা — যুক্তি, অনুমান, সত্য সারণি এক জায়গায়",Color.WHITE,0xFF155E75);
-    body.addView(logicB,lp(-1,dp(50),10));logicB.setOnClickListener(v->showLogic());
+    if(levelShows("logic"))body.addView(logicB,lp(-1,dp(50),10));logicB.setOnClickListener(v->showLogic());
     Button acctB=btn("🧾 হিসাববিজ্ঞান — ডেবিট-ক্রেডিট, রেওয়ামিল, আর্থিক বিবরণী এক জায়গায়",Color.WHITE,0xFF0F766E);
-    body.addView(acctB,lp(-1,dp(50),10));acctB.setOnClickListener(v->showAccounting());
+    if(levelShows("accounting"))body.addView(acctB,lp(-1,dp(50),10));acctB.setOnClickListener(v->showAccounting());
     Button bizB=btn("💼 ব্যবসায় সংগঠন ও ব্যবস্থাপনা — উদ্যোক্তা, কোম্পানি, নেতৃত্ব এক জায়গায়",Color.WHITE,0xFF7C2D12);
-    body.addView(bizB,lp(-1,dp(50),10));bizB.setOnClickListener(v->showBusiness());
+    if(levelShows("business"))body.addView(bizB,lp(-1,dp(50),10));bizB.setOnClickListener(v->showBusiness());
     Button finB=btn("🏦 ফিন্যান্স, ব্যাংকিং ও বীমা — সময়মূল্য, NPV, ব্যাংক, বীমা এক জায়গায়",Color.WHITE,0xFF065F46);
-    body.addView(finB,lp(-1,dp(50),10));finB.setOnClickListener(v->showFinance());
+    if(levelShows("finance"))body.addView(finB,lp(-1,dp(50),10));finB.setOnClickListener(v->showFinance());
     Button mktB=btn("📣 বিপণন — পণ্য, মূল্য, বণ্টন, প্রচার এক জায়গায়",Color.WHITE,0xFF9D174D);
-    body.addView(mktB,lp(-1,dp(50),10));mktB.setOnClickListener(v->showMarketing());
+    if(levelShows("marketing"))body.addView(mktB,lp(-1,dp(50),10));mktB.setOnClickListener(v->showMarketing());
     Button psyB=btn("🧩 মনোবিজ্ঞান — মন, শিখন, স্মৃতি, ব্যক্তিত্ব এক জায়গায়",Color.WHITE,0xFF7E22CE);
-    body.addView(psyB,lp(-1,dp(50),10));psyB.setOnClickListener(v->showPsychology());
+    if(levelShows("psychology"))body.addView(psyB,lp(-1,dp(50),10));psyB.setOnClickListener(v->showPsychology());
     Button socB=btn("👥 সমাজবিজ্ঞান — সমাজ, সংস্কৃতি, পরিবার, পরিবর্তন এক জায়গায়",Color.WHITE,0xFF9A3412);
-    body.addView(socB,lp(-1,dp(50),10));socB.setOnClickListener(v->showSociology());
+    if(levelShows("sociology"))body.addView(socB,lp(-1,dp(50),10));socB.setOnClickListener(v->showSociology());
     Button islB=btn("🕌 ইসলাম শিক্ষা — ঈমান, ইবাদত, আখলাক, ইতিহাস এক জায়গায়",Color.WHITE,0xFF166534);
-    body.addView(islB,lp(-1,dp(50),10));islB.setOnClickListener(v->showIslam());
+    if(levelShows("islam"))body.addView(islB,lp(-1,dp(50),10));islB.setOnClickListener(v->showIslam());
     Button swB=btn("🤝 সমাজকর্ম — পদ্ধতি, সমস্যা, কল্যাণ, নিরাপত্তা এক জায়গায়",Color.WHITE,0xFF0F766E);
-    body.addView(swB,lp(-1,dp(50),10));swB.setOnClickListener(v->showSocialWork());
+    if(levelShows("social-work"))body.addView(swB,lp(-1,dp(50),10));swB.setOnClickListener(v->showSocialWork());
     Button agB=btn("🌾 কৃষি শিক্ষা — মাটি, ফসল, সেচ, খামার এক জায়গায়",Color.WHITE,0xFF15803D);
-    body.addView(agB,lp(-1,dp(50),10));agB.setOnClickListener(v->showAgriculture());
+    if(levelShows("agriculture"))body.addView(agB,lp(-1,dp(50),10));agB.setOnClickListener(v->showAgriculture());
     Button hsB=btn("🏠 গার্হস্থ্য বিজ্ঞান — খাদ্য, পুষ্টি, শিশু, গৃহ এক জায়গায়",Color.WHITE,0xFFBE185D);
-    body.addView(hsB,lp(-1,dp(50),10));hsB.setOnClickListener(v->showHomeScience());
+    if(levelShows("home-science"))body.addView(hsB,lp(-1,dp(50),10));hsB.setOnClickListener(v->showHomeScience());
     Button stB=btn("📊 পরিসংখ্যান — গড়, বিস্তার, সম্ভাবনা, বিন্যাস এক জায়গায়",Color.WHITE,0xFF1D4ED8);
-    body.addView(stB,lp(-1,dp(50),10));stB.setOnClickListener(v->showStatistics());
+    if(levelShows("statistics"))body.addView(stB,lp(-1,dp(50),10));stB.setOnClickListener(v->showStatistics());
     Button peB=btn("🏃 শারীরিক শিক্ষা ও ক্রীড়া — ব্যায়াম, খেলা, প্রশিক্ষণ, প্রাথমিক চিকিৎসা এক জায়গায়",Color.WHITE,0xFFEA580C);
-    body.addView(peB,lp(-1,dp(50),10));peB.setOnClickListener(v->showPhysicalEd());
+    if(levelShows("physical-ed"))body.addView(peB,lp(-1,dp(50),10));peB.setOnClickListener(v->showPhysicalEd());
     Button arB=btn("🕌 আরবি শিক্ষা — বর্ণ, ব্যাকরণ, বাক্য, সাহিত্য এক জায়গায়",Color.WHITE,0xFF0E7490);
-    body.addView(arB,lp(-1,dp(50),10));arB.setOnClickListener(v->showArabic());
+    if(levelShows("arabic"))body.addView(arB,lp(-1,dp(50),10));arB.setOnClickListener(v->showArabic());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -798,8 +919,8 @@ public class MainActivity extends Activity {
     back.setGravity(Gravity.CENTER);back.setContentDescription("ফিরে যাও");
     hr.addView(back);back.setOnClickListener(v->leaveEditor());
     TextView title=tv(o==null?"  নতুন নোট":"  নোট বদলাও",22,NAVY,true);hr.addView(title);
-    root.addView(tv("বই, বিষয় আর টপিক দিলে নোটটা নিজে থেকেই সাজানো জায়গায় থাকবে।",13,MUT,false),lp(-1,-2,8));
-    fBook=field(root,"📚 বই","যেমন: HSC পদার্থবিজ্ঞান ১ম পত্র",o==null?"":o.optString("book"),false);
+    root.addView(tv(levelName()+" level • বিষয়: "+levelSubjects()+"\nবই, বিষয় আর টপিক দিলে নোটটা নিজে থেকেই সাজানো জায়গায় থাকবে।",13,MUT,false),lp(-1,-2,8));
+    fBook=field(root,"📚 বই",levelBookHint(),o==null?"":o.optString("book"),false);
     fSubject=field(root,"🎓 বিষয়","যেমন: পদার্থবিজ্ঞান",o==null?"":o.optString("subject"),false);
     fTopic=field(root,"🏷️ টপিক / অধ্যায়","যেমন: ভেক্টর",o==null?"":o.optString("topic"),false);
     fTags=field(root,"🏷️ Tag (কমা দিয়ে আলাদা করো)","যেমন: পরীক্ষা, সূত্র, গুরুত্বপূর্ণ",o==null?"":o.optString("tags"),false);
@@ -2316,8 +2437,9 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v8.1.0 — কীভাবে কাজ করে")
-      .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v8.2.0 — কীভাবে কাজ করে")
+      .setMessage("• 🎓 প্রথমে level বাছতে হয় (প্রাথমিক/JSC/SSC/HSC/বিশ্ববিদ্যালয়/চাকরি) — ভেতরের বিষয় সেই অনুযায়ী সাজানো থাকে, হোম থেকে যেকোনো সময় বদলানো যায়, নোট মুছে যায় না\n"
+        +"• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
         +"• শেয়ার লিংক বানালে নোটটা compress করে ফ্রি cloud-এ ওঠে, লিংক পাঠালে অন্যরা দেখতে পায়\n"
@@ -6209,7 +6331,12 @@ public class MainActivity extends Activity {
 
   // ---------- v6.7.0: Revision Library (all study modules in one searchable place) ----------
   String libQuery="", libCat="সব";
-  Object[][] revisionModules(){return new Object[][]{
+  Object[][] revisionModules(){
+    java.util.List<Object[]> r=new ArrayList<>();
+    for(Object[] m:allRevisionModules())if(levelShows((String)m[0]))r.add(m);
+    return r.toArray(new Object[0][]);
+  }
+  Object[][] allRevisionModules(){return new Object[][]{
     {"global-search","🔎 সব খুঁজুন","নিজের নোট আর সব পড়ার মডিউল এক search-এ","পড়ার সরঞ্জাম",0xFF0F766E,(Runnable)this::showGlobalSearch},
     {"random-revision","🎲 এলোমেলো revision","Due/কঠিন/গুরুত্বপূর্ণ নোট ও মডিউল থেকে একটা করে","পড়ার সরঞ্জাম",0xFFBE123C,(Runnable)this::showRandomRevision},
     {"weak-spots","🎯 দুর্বল জায়গা","কোন বিষয়/টপিকে due, কঠিন ও শিখছি নোট জমেছে","পড়ার সরঞ্জাম",0xFF9A3412,(Runnable)this::showWeakSpots},
@@ -6285,10 +6412,10 @@ public class MainActivity extends Activity {
     Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
     back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
     hr.addView(tv("  📚 Revision Library",22,NAVY,true));
-    root.addView(tv("সব বিষয়ের quick revision ও পড়ার সরঞ্জাম এক জায়গায়। নাম বা বিষয় লিখে খুঁজুন, ⭐ দিয়ে প্রিয় মডিউল রাখুন — সাম্প্রতিক খোলাগুলোও মনে থাকবে।",13,MUT,false),lp(-1,-2,8));
+    root.addView(tv(levelName()+" level-এর বিষয় ও পড়ার সরঞ্জাম এক জায়গায়। নাম বা বিষয় লিখে খুঁজুন, ⭐ দিয়ে প্রিয় মডিউল রাখুন — সাম্প্রতিক খোলাগুলোও মনে থাকবে।",13,MUT,false),lp(-1,-2,8));
     LinearLayout summary=row();summary.setBackground(grad(PURPLE,BLUE,16));pad(summary,16,14,16,14);
     root.addView(summary,lp(-1,-2,14));
-    summary.addView(tv("📚 "+revisionModules().length+"টা মডিউল",16,Color.WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
+    summary.addView(tv("📚 "+levelName()+" • "+revisionModules().length+"টা মডিউল",16,Color.WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
     summary.addView(tv("⭐ "+libFavorites().size()+"  •  🕘 "+libRecent().size(),14,Color.WHITE,true));
     EditText search=new EditText(this);search.setHint("🔍 পদার্থ, ব্যাকরণ, হিসাব, quiz… খুঁজুন");
     search.setText(libQuery);search.setSelection(search.getText().length());
