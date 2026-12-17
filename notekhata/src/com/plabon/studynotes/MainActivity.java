@@ -456,6 +456,10 @@ public class MainActivity extends Activity {
     body.addView(mathB,lp(-1,dp(50),10));mathB.setOnClickListener(v->showHigherMath());
     Button ictRevB=btn("🌐 ICT — নেটওয়ার্ক, HTML, C প্রোগ্রামিং, ডাটাবেস এক জায়গায়",Color.WHITE,0xFF0F766E);
     body.addView(ictRevB,lp(-1,dp(50),10));ictRevB.setOnClickListener(v->showIctRevision());
+    Button engB=btn("✍️ English Grammar — Tense, Voice, Narration, Modifier এক জায়গায়",Color.WHITE,0xFF6D28D9);
+    body.addView(engB,lp(-1,dp(50),10));engB.setOnClickListener(v->showEnglishGrammar());
+    Button litB=btn("📚 বাংলা সাহিত্য — গদ্য, কবিতা, উপন্যাস, নাটক এক জায়গায়",Color.WHITE,0xFF9A3412);
+    body.addView(litB,lp(-1,dp(50),10));litB.setOnClickListener(v->showBanglaLiterature());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2244,7 +2248,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.5.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.7.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2282,6 +2286,8 @@ public class MainActivity extends Activity {
         +"• 🚀 পদার্থবিজ্ঞান: ভেক্টর, নিউটনীয় বলবিদ্যা, শক্তি, তড়িৎ, আলো ও আধুনিক পদার্থের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 📐 উচ্চতর গণিত: ম্যাট্রিক্স, সরলরেখা, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ ও জটিল সংখ্যার quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🌐 ICT: নেটওয়ার্ক, সংখ্যা পদ্ধতি, HTML, C প্রোগ্রামিং ও ডাটাবেসের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• ✍️ English Grammar: Tense, Voice, Narration, Right form of verbs, Preposition, Article, Modifier ও Writing-এর quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 📚 বাংলা সাহিত্য: গদ্য, কবিতা, লালসালু উপন্যাস ও সিরাজউদ্দৌলা নাটকের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -3954,6 +3960,210 @@ public class MainActivity extends Activity {
     root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — উদাহরণ ও ব্যতিক্রমের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
+
+  // ---------- v4.6.0: English Grammar quick revision ----------
+  static final String[][] ENGLISH_GRAMMAR={
+    {"Tense","Present simple ও continuous","অভ্যাস/সাধারণ সত্য: subject + base verb (he/she/it হলে verb+s/es) — He goes to college daily. এখন চলছে: am/is/are + verb-ing — He is going now. Always, usually, every day থাকলে সাধারণত present simple; now, at present, Look! থাকলে continuous."},
+    {"Tense","Past simple ও continuous","অতীতের শেষ কাজ: verb-এর past form — I saw him yesterday. অতীতে চলছিল: was/were + verb-ing — I was reading at 9 pm. দুটি কাজের মধ্যে যেটি চলছিল সেটি past continuous, মাঝখানে ঘটা ছোট কাজটি past simple: While I was reading, he came."},
+    {"Tense","Present perfect ও perfect continuous","কাজ শেষ কিন্তু ফল এখনো আছে/সময় নির্দিষ্ট নয়: have/has + past participle — I have finished the work. Since (শুরুর সময়) / for (সময়কাল) দিয়ে চলমান কাজ: have/has been + verb-ing — It has been raining since morning. Yesterday, ago থাকলে present perfect নয়, past simple."},
+    {"Tense","Future: will, going to ও future perfect","তৎক্ষণাৎ সিদ্ধান্ত/প্রতিশ্রুতিতে will; আগে থেকে পরিকল্পনা/লক্ষণ দেখে going to — Look at the clouds! It is going to rain. নির্দিষ্ট ভবিষ্যৎ সময়ের আগে শেষ হবে: will have + past participle — By 2030, I will have completed my studies."},
+    {"Voice ও Narration","Active থেকে Passive","Object-কে subject করে: be verb (tense অনুযায়ী) + past participle + by + agent. Present simple: is/are + pp; past simple: was/were + pp; perfect: has/have been + pp; modal: modal + be + pp. He wrote a letter → A letter was written by him. Agent অজানা/অপ্রয়োজনীয় হলে by অংশ বাদ যায়।"},
+    {"Voice ও Narration","প্রশ্ন ও আদেশের passive","Yes/no প্রশ্ন: Be verb + subject + pp? — Was the work done? Wh-প্রশ্নে wh-word আগে থাকে: Who wrote it? → By whom was it written? আদেশ: Let + object + be + pp — Do it → Let it be done. নিষেধে Let not + object + be + pp।"},
+    {"Voice ও Narration","Narration: statement ও tense বদল","Reporting verb past হলে reported speech-এর tense এক ধাপ পেছায়: present simple→past simple, present continuous→past continuous, present perfect/past simple→past perfect, will→would, can→could. Pronoun ও সময়ের শব্দও বদলায়: now→then, today→that day, tomorrow→the next day, here→there."},
+    {"Voice ও Narration","Narration: প্রশ্ন, আদেশ ও বিস্ময়","Yes/no প্রশ্নে if/whether + subject + verb (প্রশ্নের ক্রম নয়): He asked if I was ready. Wh-প্রশ্নে wh-word + subject + verb. আদেশ/অনুরোধে told/asked + object + to + verb; নিষেধে not to. বিস্ময়ে exclaimed with joy/sorrow + that।"},
+    {"Right form of verbs","Subject-verb agreement","Subject singular হলে verb singular: Each/Every/Either/Neither + singular noun + singular verb. Either…or / Neither…nor-এ কাছের subject অনুযায়ী verb. The number of + plural noun + singular verb, কিন্তু A number of + plural verb. News, mathematics দেখতে plural হলেও singular।"},
+    {"Right form of verbs","Modal ও semi-modal","Can/could/may/might/must/should + base verb (to নয়): He can swim. বাধ্যবাধকতায় must/have to; অতীত বাধ্যবাধকতায় had to. পরামর্শে should/ought to. Used to + base verb অতীত অভ্যাস; be used to + verb-ing অভ্যস্ত হওয়া — দুটো গুলিয়ো না।"},
+    {"Right form of verbs","Gerund, infinitive ও participle","Enjoy, avoid, finish, mind-এর পর verb-ing: I enjoy reading. Want, decide, hope-এর পর to + verb. Preposition-এর পর verb হলে ing: good at drawing. উদ্দেশ্য বোঝাতে to + verb: I went there to buy a book. Having + pp দিয়ে আগের কাজ বোঝায়।"},
+    {"Right form of verbs","Conditional sentence","Zero: If + present, present (সাধারণ সত্য). First: If + present, will + verb (সম্ভাব্য ভবিষ্যৎ). Second: If + past, would + verb (অবাস্তব বর্তমান) — If I were a king… Third: If + past perfect, would have + pp (অতীতের আফসোস). If-অংশে will/would বসে না।"},
+    {"Preposition ও Article","সময় ও স্থানের preposition","At নির্দিষ্ট সময়/বিন্দুতে (at 5 pm, at night), on দিন/তারিখে (on Monday), in মাস/বছর/ঋতুতে (in June, in 2026). স্থানে at ছোট জায়গা/ঠিকানা, in বড় এলাকার ভিতরে, on পৃষ্ঠের ওপর। যানবাহনে by bus/train, কিন্তু on foot।"},
+    {"Preposition ও Article","Appropriate preposition (গুরুত্বপূর্ণ)","Good at, afraid of, interested in, depend on, suffer from, die of (রোগে)/die by (দুর্ঘটনায়), proud of, satisfied with, angry with (ব্যক্তি)/angry at (বিষয়), married to, accustomed to, capable of, different from. এগুলো মুখস্থ করে বাক্যে ব্যবহার করো।"},
+    {"Preposition ও Article","A, an ও the-এর ব্যবহার","প্রথমবার/একটি বোঝাতে a/an (শব্দের ধ্বনি vowel হলে an: an hour, a university). নির্দিষ্ট/আগে বলা/একমাত্র জিনিসে the: the sun, the book I bought. সাধারণ অর্থে plural/uncountable noun-এর আগে article নয়: Honesty is the best policy (এখানে the superlative-এর জন্য)।"},
+    {"Preposition ও Article","Linker ও connector","কারণ: because, since, as; ফল: so, therefore, as a result; বিপরীত: but, however, although/though (although-এর পর but নয়); যোগ: moreover, besides, in addition; ক্রম: first, then, finally; উদাহরণ: for example, such as। Paragraph-এ linker বদলে বদলে ব্যবহার করো।"},
+    {"Sentence ও Modifier","Simple, complex ও compound","Simple: একটি independent clause. Compound: and/but/or দিয়ে দুটি স্বাধীন clause. Complex: because, when, if, who, which দিয়ে dependent clause. Because of + noun phrase দিয়ে simple করা যায়: Because he was ill → Because of his illness, he was absent।"},
+    {"Sentence ও Modifier","Relative clause: who, which, that","মানুষের জন্য who, জিনিসের জন্য which, দুটোতেই that চলতে পারে। Whose মালিকানা, whom object, where স্থান, when সময় বোঝায়। The book which I bought is new. অপ্রয়োজনীয় বাড়তি তথ্যে comma দিয়ে non-defining clause: Dhaka, which is the capital, is crowded।"},
+    {"Sentence ও Modifier","Modifier ও dangling modifier","Modifier (adjective/adverb/phrase) যাকে বর্ণনা করে তার কাছেই বসবে। Walking in the garden, I saw a snake — ঠিক; Walking in the garden, a snake was seen — ভুল (সাপ হাঁটছে মনে হয়)। Only, almost, nearly-এর অবস্থান অর্থ বদলে দেয়: I only eat rice ≠ I eat only rice।"},
+    {"Sentence ও Modifier","Degree: comparative ও superlative","দুটির তুলনায় comparative + than: He is taller than I (am). তিন বা বেশি হলে the + superlative: the tallest. সমান বোঝাতে as…as; কম বোঝাতে less…than. Double comparative নয়: more better ভুল, শুধু better. Irregular: good–better–best, bad–worse–worst।"},
+    {"Writing","Paragraph লেখার কাঠামো","Topic sentence দিয়ে শুরু, তারপর supporting sentence-এ ব্যাখ্যা/উদাহরণ, শেষে concluding sentence. একটি paragraph-এ একটি মূল ভাব। Linker ব্যবহার করো, একই শব্দ বারবার নয়—synonym/pronoun ব্যবহার করো। HSC-তে সাধারণত ১০–১৫ বাক্যে নির্দিষ্ট word limit মানো।"},
+    {"Writing","Formal letter ও application","Sender-এর ঠিকানা ও তারিখ, receiver-এর পদ/প্রতিষ্ঠান, subject, Sir/Madam, ভদ্র ও সংক্ষিপ্ত body (কারণ + অনুরোধ), Yours faithfully/sincerely, নাম ও পরিচয়। Application-এ I beg most respectfully to state that… প্রচলিত। অনানুষ্ঠানিক চিঠিতে Dear friend, Yours ever।"},
+    {"Writing","Summary ও story writing","Summary: মূল ভাব নিজের ভাষায়, উদাহরণ/পুনরাবৃত্তি বাদ, সাধারণত মূল লেখার এক-তৃতীয়াংশ, শিরোনাম দাও। Story: আকর্ষণীয় শুরু, ঘটনার ক্রম (past tense), সংলাপ মাঝে মাঝে, শেষে moral/সমাপ্তি। শিরোনাম অবশ্যই দেবে।"},
+    {"Writing","Completing sentence ও punctuation","As soon as, no sooner…than, hardly…when, lest (পাছে) + should, so that + can/could, too…to, enough to — এগুলো completing sentence-এ বারবার আসে। Punctuation: বাক্যের শেষে full stop, প্রশ্নে ?, তালিকায় comma, সরাসরি উক্তিতে quotation mark, সংক্ষেপে apostrophe (don't)।"}
+  };
+  String engCat="সব", engQuery=""; boolean engAnswer=false; int engQuiz=-1;
+  void showEnglishGrammar(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  ✍️ English Grammar",22,NAVY,true));
+    root.addView(tv("HSC English Grammar-এর দরকারি নিয়ম এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 tense, voice, preposition, modifier… খুঁজুন");
+    search.setText(engQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){engQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showEnglishGrammar());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:ENGLISH_GRAMMAR)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(engCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(engCat)?grad(0xFF6D28D9,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{engCat=c;showEnglishGrammar();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF6D28D9,0xFF4338CA,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(engQuiz>=0){String[] g=ENGLISH_GRAMMAR[engQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — নিয়মটা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(engAnswer)q.addView(tv(g[2],14,0xFFEDE9FE,false),lp(-1,-2,8));
+      Button ans=btn(engAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF6D28D9);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{engAnswer=!engAnswer;showEnglishGrammar();});}
+    Button rnd=btn(engQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF6D28D9);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{engQuiz=new Random().nextInt(ENGLISH_GRAMMAR.length);engAnswer=false;showEnglishGrammar();});
+    int shown=0;
+    for(String[] g:ENGLISH_GRAMMAR){
+      if(!engCat.equals("সব")&&!g[0].equals(engCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:engQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF6D28D9,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","English Grammar");
+        n.put("subject","English");n.put("topic",g[0]);n.put("title","✍️ "+g[1]);
+        n.put("body",g[2]);n.put("tags","English,grammar,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF6D28D9);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("english-grammar",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("english-grammar",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — ব্যতিক্রম ও বিস্তারিতের জন্য grammar বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+
+  // ---------- v4.7.0: বাংলা সাহিত্য quick revision ----------
+  static final String[][] BANGLA_LITERATURE={
+    {"গদ্য","অপরিচিতা — রবীন্দ্রনাথ ঠাকুর","কথক অনুপমের বিয়ে যৌতুকের দাবিতে ভেঙে যায়; পরে ট্রেনে কল্যাণীর সঙ্গে দেখা হলে সে বুঝতে পারে মেয়েটি নিজের মর্যাদায় প্রতিষ্ঠিত। মূল ভাব: যৌতুকপ্রথার বিরোধিতা, নারীর আত্মমর্যাদা ও পুরুষের দুর্বল, পরনির্ভর মানসিকতার সমালোচনা। অনুপম নিজেকে ‘অপরিচিতা’র কাছে অযোগ্য বলে উপলব্ধি করে।"},
+    {"গদ্য","বিলাসী — শরৎচন্দ্র চট্টোপাধ্যায়","সাপুড়ের মেয়ে বিলাসী ও ব্রাহ্মণ মৃত্যুঞ্জয়ের প্রেম ও বিয়ে সমাজের জাতপাতের বাধায় ট্র্যাজেডিতে শেষ হয়। বিলাসীর সেবা, আত্মত্যাগ ও ভালোবাসা এবং সমাজের সংকীর্ণতার বিপরীতে মানবিকতার জয়ই গল্পের মূল কথা। কথক ন্যাড়া ঘটনার সাক্ষী।"},
+    {"গদ্য","আমার পথ — কাজী নজরুল ইসলাম","আত্মশক্তি ও সত্যের পথে চলার ঘোষণা: ‘আমার কর্ণধার আমি’। ভয়, পরনির্ভরতা ও অন্ধ অনুকরণ ছেড়ে নিজের বিবেক ও সত্যকে গুরু মানতে হবে। মূল ভাব: আত্মবিশ্বাস, সত্যভাষণ ও মানবমুক্তি।"},
+    {"গদ্য","মানবকল্যাণ — আবুল ফজল","মানবকল্যাণ মানে শুধু দান নয়; মানুষের মর্যাদা, অধিকার ও কল্যাণে সক্রিয় ভূমিকা। ধর্ম-বর্ণ নির্বিশেষে মানুষকে মানুষ হিসেবে দেখা, অন্যায়ের প্রতিবাদ ও সেবামূলক মনোভাবই প্রবন্ধের মূল বক্তব্য।"},
+    {"গদ্য","মাসি-পিসি — মানিক বন্দ্যোপাধ্যায়","আহ্লাদিকে স্বামীর নির্যাতন থেকে বাঁচাতে মাসি-পিসির সংগ্রাম। দারিদ্র্য, পুরুষতান্ত্রিক নির্যাতন ও সমাজের উদাসীনতার মধ্যে নারীর প্রতিরোধ ও সংহতির গল্প। শেষে আহ্লাদির সন্তান জন্ম নেয়—জীবনের ধারাবাহিকতার প্রতীক।"},
+    {"গদ্য","বায়ান্নর দিনগুলো — বঙ্গবন্ধু শেখ মুজিবুর রহমান","ভাষা আন্দোলনের সময় কারাগারে থাকা অবস্থায় অনশন ও ছাত্রদের আন্দোলনের স্মৃতিচারণা (অসমাপ্ত আত্মজীবনী থেকে)। মাতৃভাষার অধিকার, আত্মত্যাগ ও রাজনৈতিক চেতনার বিকাশই মূল ভাব।"},
+    {"গদ্য","রেইনকোট — আখতারুজ্জামান ইলিয়াস","মুক্তিযুদ্ধের সময় ঢাকায় শিক্ষক নুরুল হুদার ভয় ও দ্বিধা; শ্যালক মিন্টুর রেইনকোট পরে বেরিয়ে পাকিস্তানি সৈন্যদের হাতে ধরা পড়ার পর তার ভেতরে প্রতিরোধের চেতনা জাগে। রেইনকোট মুক্তিযুদ্ধের চেতনার প্রতীক।"},
+    {"গদ্য","মহাজাগতিক কিউরেটর — মুহম্মদ জাফর ইকবাল","বিজ্ঞান কল্পকাহিনি: ভিনগ্রহের কিউরেটর পৃথিবীর প্রাণী সংগ্রহ করে জাদুঘরে রাখতে চায়; মানুষের বুদ্ধি ও কৌতূহল দেখে সিদ্ধান্ত বদলায়। মূল ভাব: মানুষের সৃজনশীলতা, প্রকৃতি সংরক্ষণ ও মানবিক মূল্যবোধ।"},
+    {"কবিতা","সোনার তরী — রবীন্দ্রনাথ ঠাকুর","জীবন-নদীতে কালের তরী শুধু কর্মফল (সোনার ধান) নিয়ে যায়, মানুষ নিজে জায়গা পায় না। রূপক: তরী = মহাকাল, ধান = সৃষ্টি/কর্ম, কৃষক = মানুষ। মূল ভাব: সৃষ্টিই অমর, ব্যক্তি ক্ষণস্থায়ী।"},
+    {"কবিতা","বিদ্রোহী — কাজী নজরুল ইসলাম","অন্যায়, শোষণ ও পরাধীনতার বিরুদ্ধে বিদ্রোহের ঘোষণা। কবি নিজেকে ঝঞ্ঝা, ভূমিকম্প, ধ্বংস ও সৃষ্টির শক্তি হিসেবে দেখেন। মূল ভাব: মুক্তি, সাম্য ও আত্মশক্তির জাগরণ; ছন্দ ও অলংকারে প্রবল আবেগ।"},
+    {"কবিতা","প্রতিদান — জসীমউদ্দীন","‘আমার এ ঘর ভাঙিয়াছে যেবা, আমি বাঁধি তার ঘর’—অপকারীর প্রতিও উপকার করার মানবিক দর্শন। প্রতিশোধ নয়, ভালোবাসা ও ক্ষমা দিয়েই মানুষ জয় করার কথা কবিতার মূল ভাব।"},
+    {"কবিতা","তাহারেই পড়ে মনে — সুফিয়া কামাল","বসন্তের আগমনে প্রিয়জনের স্মৃতি ও বিরহবেদনা। প্রকৃতির সৌন্দর্য কবির মনে হারানো প্রিয়ের কথা জাগিয়ে তোলে। মূল ভাব: স্মৃতি, শোক ও প্রকৃতির সঙ্গে মনের সংযোগ।"},
+    {"কবিতা","ফেব্রুয়ারি ১৯৬৯ — শামসুর রাহমান","ভাষা আন্দোলনের শহিদদের স্মরণ ও গণঅভ্যুত্থানের চেতনা। সালাম, বরকতদের রক্তে রাঙা ফেব্রুয়ারি বাঙালির আত্মপরিচয় ও প্রতিবাদের প্রতীক। মূল ভাব: মাতৃভাষার মর্যাদা ও মুক্তির আকাঙ্ক্ষা।"},
+    {"কবিতা","আমি কিংবদন্তির কথা বলছি — আবু জাফর ওবায়দুল্লাহ","বাঙালির ইতিহাস, সংগ্রাম ও ঐতিহ্যের ধারাবাহিকতা: কিংবদন্তি মানে পূর্বপুরুষদের ত্যাগ ও সংস্কৃতি, যা বর্তমান প্রজন্মকে পথ দেখায়। মূল ভাব: ঐতিহ্যচেতনা ও আত্মপরিচয়।"},
+    {"কবিতা","নূরলদীনের কথা মনে পড়ে যায় — সৈয়দ শামসুল হক","ব্রিটিশবিরোধী প্রজা বিদ্রোহের নেতা নূরলদীনের স্মরণে শোষণের বিরুদ্ধে প্রতিরোধের ডাক। ইতিহাস থেকে শিক্ষা নিয়ে বর্তমান অন্যায়ের বিরুদ্ধে দাঁড়ানোই মূল ভাব।"},
+    {"কবিতা","লোক-লোকান্তর / বিভীষণের প্রতি মেঘনাদ","লোক-লোকান্তর (আল মাহমুদ): কবিতার জন্ম ও সৃষ্টির রহস্য, লোকজীবন থেকে কবির অনুভূতি। বিভীষণের প্রতি মেঘনাদ (মাইকেল মধুসূদন দত্ত): দেশপ্রেম ও আত্মমর্যাদা—মেঘনাদ বিভীষণকে দেশদ্রোহিতার জন্য তিরস্কার করে; অমিত্রাক্ষর ছন্দের নমুনা।"},
+    {"উপন্যাস: লালসালু","লালসালু — সৈয়দ ওয়ালীউল্লাহ: পটভূমি","মহব্বতনগর গ্রামে মজিদ অজ্ঞাত কবরকে পিরের মাজার বলে লালসালু দিয়ে ঢেকে ধর্মব্যবসা ও ক্ষমতা গড়ে তোলে। ধর্মের অপব্যবহার, কুসংস্কার ও গ্রামীণ সমাজে প্রতারণার চিত্র উপন্যাসের কেন্দ্র।"},
+    {"উপন্যাস: লালসালু","মজিদ চরিত্র","চতুর, ধূর্ত ও ক্ষমতালোভী; ধর্মভীরু মানুষের অজ্ঞতাকে কাজে লাগিয়ে সম্পদ ও প্রভাব বাড়ায়। ভেতরে ভয় ও অপরাধবোধ থাকলেও বাইরে কঠোর শাসক। সে ধর্মব্যবসায়ী শ্রেণির প্রতীক।"},
+    {"উপন্যাস: লালসালু","রহিমা, জমিলা ও আক্কাস","রহিমা মজিদের প্রথম স্ত্রী—অনুগত ও নীরব; জমিলা দ্বিতীয় স্ত্রী—প্রতিবাদী, মজিদের ভণ্ডামি বুঝে প্রতিরোধ করে। আক্কাস শিক্ষিত যুবক, স্কুল প্রতিষ্ঠা করতে চাইলে মজিদ বাধা দেয়—শিক্ষা বনাম কুসংস্কারের দ্বন্দ্ব।"},
+    {"উপন্যাস: লালসালু","লালসালুর প্রতীক ও মূলভাব","লালসালু ঢাকা কবর প্রতারণা ও অন্ধবিশ্বাসের প্রতীক। শস্যের মাঠে ঝড়ের শেষ দৃশ্যে প্রকৃতি ও সত্যের কাছে মজিদের অসহায়ত্ব ফুটে ওঠে। মূল ভাব: ধর্মের নামে ভণ্ডামির বিরোধিতা ও মানুষের মুক্তি।"},
+    {"নাটক: সিরাজউদ্দৌলা","সিরাজউদ্দৌলা — সিকান্দার আবু জাফর: পটভূমি","পলাশীর যুদ্ধের (১৭৫৭) পটভূমিতে বাংলার শেষ স্বাধীন নবাব সিরাজউদ্দৌলার পতন। ইংরেজদের ষড়যন্ত্র ও দেশীয় বিশ্বাসঘাতকতাই নাটকের কেন্দ্রীয় বিষয়।"},
+    {"নাটক: সিরাজউদ্দৌলা","সিরাজ চরিত্র","দেশপ্রেমী, আবেগপ্রবণ কিন্তু অনভিজ্ঞ শাসক; প্রজাদের ভালোবাসে, ইংরেজদের ষড়যন্ত্র বুঝলেও চারপাশের বিশ্বাসঘাতকতায় অসহায়। তার ট্র্যাজেডি বাংলার স্বাধীনতা হারানোর ট্র্যাজেডি।"},
+    {"নাটক: সিরাজউদ্দৌলা","মীরজাফর, মোহনলাল ও মীরমদন","মীরজাফর বিশ্বাসঘাতক সেনাপতি—ক্ষমতার লোভে ইংরেজদের সঙ্গে হাত মেলায়। মোহনলাল ও মীরমদন অনুগত ও সাহসী সেনাপতি; মীরমদন যুদ্ধে প্রাণ দেন। আনুগত্য বনাম বিশ্বাসঘাতকতার দ্বন্দ্ব নাটকের প্রাণ।"},
+    {"নাটক: সিরাজউদ্দৌলা","মূলভাব ও শিক্ষা","ঐক্যহীনতা ও বিশ্বাসঘাতকতায় স্বাধীনতা হারায়—এই সতর্কবার্তাই নাটকের মূল ভাব। দেশপ্রেম, সতর্কতা ও জাতীয় ঐক্যের গুরুত্ব আজও প্রাসঙ্গিক। বিখ্যাত সংলাপ ও ঐতিহাসিক চরিত্র পরীক্ষায় গুরুত্বপূর্ণ।"}
+  };
+  String litCat="সব", litQuery=""; boolean litAnswer=false; int litQuiz=-1;
+  void showBanglaLiterature(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📚 বাংলা সাহিত্য",22,NAVY,true));
+    root.addView(tv("HSC বাংলা ১ম পত্রের গদ্য, কবিতা, উপন্যাস ও নাটকের মূল কথা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 অপরিচিতা, বিদ্রোহী, লালসালু, সিরাজউদ্দৌলা… খুঁজুন");
+    search.setText(litQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){litQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showBanglaLiterature());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:BANGLA_LITERATURE)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(litCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(litCat)?grad(0xFF9A3412,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{litCat=c;showBanglaLiterature();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF9A3412,0xFF7C2D12,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(litQuiz>=0){String[] g=BANGLA_LITERATURE[litQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — মূল কথা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(litAnswer)q.addView(tv(g[2],14,0xFFFFEDD5,false),lp(-1,-2,8));
+      Button ans=btn(litAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF9A3412);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{litAnswer=!litAnswer;showBanglaLiterature();});}
+    Button rnd=btn(litQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF9A3412);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{litQuiz=new Random().nextInt(BANGLA_LITERATURE.length);litAnswer=false;showBanglaLiterature();});
+    int shown=0;
+    for(String[] g:BANGLA_LITERATURE){
+      if(!litCat.equals("সব")&&!g[0].equals(litCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:litQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF9A3412,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","বাংলা সাহিত্য");
+        n.put("subject","বাংলা");n.put("topic",g[0]);n.put("title","📚 "+g[1]);
+        n.put("body",g[2]);n.put("tags","বাংলা,সাহিত্য,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF9A3412);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("bangla-literature",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("bangla-literature",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — উদ্ধৃতি ও বিস্তারিতের জন্য মূল বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
