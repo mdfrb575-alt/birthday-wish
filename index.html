@@ -1630,5 +1630,50 @@ body.r5-celebrating .r5-quickbar{display:none}
  }
 })();
 </script>
+
+<style id="round7-style">
+.r7-party{margin:22px auto;max-width:430px;text-align:center;padding:24px 18px;border-radius:28px;background:linear-gradient(145deg,rgba(0,229,255,.28),rgba(255,0,128,.30));border:1px solid rgba(255,255,255,.5);box-shadow:0 22px 48px rgba(0,0,0,.32)}
+.r7-party h3{margin:0 0 6px;font-size:26px}.r7-party p{margin:0 0 16px;opacity:.95}
+.r7-btn{border:0;cursor:pointer;font:inherit;font-weight:900;font-size:18px;color:#fff;background:linear-gradient(135deg,#00b0ff,#d500f9,#ff4081);padding:15px 28px;border-radius:999px;box-shadow:0 16px 38px rgba(213,0,249,.5);margin:4px}
+.r7-btn:active{transform:scale(.96)}
+body.r7-party-on{animation:r7disco 1.2s linear infinite}
+@keyframes r7disco{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+.r7-knife{position:fixed;z-index:99;font-size:64px;pointer-events:none;animation:r7cut 1s ease-in-out forwards}
+@keyframes r7cut{0%{transform:translate(-40vw,-30vh) rotate(-30deg)}55%{transform:translate(0,10vh) rotate(18deg)}100%{transform:translate(45vw,28vh) rotate(40deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){body.r7-party-on,.r7-knife{animation:none}}
+</style>
+<script id="round7-visible">
+(function(){
+ var bn=function(){return (document.documentElement.lang||'bn').indexOf('en')!==0};
+ var cel=document.getElementById('celebrate');
+ if(cel&&!document.querySelector('.r7-party')){
+  var sec=document.createElement('section');sec.className='r7-party';
+  sec.innerHTML='<h3></h3><p></p><button type="button" class="r7-btn" id="r7PartyBtn"></button><button type="button" class="r7-btn" id="r7CutBtn"></button>';
+  var anchor=document.querySelector('.r6-love')||document.getElementById('r4Game');
+  if(anchor)anchor.after(sec);else cel.appendChild(sec);
+  var on=false;
+  function paint(){
+   sec.querySelector('h3').textContent=bn()?'🪩 Party Mode':'🪩 Party Mode';
+   sec.querySelector('p').textContent=bn()?'রঙিন আলো জ্বালাও, তারপর কেক কাটো!':'Turn on the disco lights, then cut the cake!';
+   sec.querySelector('#r7PartyBtn').textContent=on?(bn()?'🛑 Party বন্ধ করো':'🛑 Stop Party'):(bn()?'🪩 Party শুরু করো':'🪩 Start Party');
+   sec.querySelector('#r7CutBtn').textContent=bn()?'🔪 কেক কাটো':'🔪 Cut the Cake';
+  }
+  sec.querySelector('#r7PartyBtn').onclick=function(){
+   on=!on;document.body.classList.toggle('r7-party-on',on);paint();
+   if(on){try{if(typeof confettiBurst==='function')confettiBurst(80);if(typeof balloons==='function')balloons(8);if(typeof playMusic==='function')playMusic();}catch(e){}}
+  };
+  sec.querySelector('#r7CutBtn').onclick=function(e){
+   var k=document.createElement('div');k.className='r7-knife';k.textContent='🔪';
+   k.style.left='45vw';k.style.top='35vh';document.body.appendChild(k);
+   setTimeout(function(){k.remove()},1050);
+   setTimeout(function(){try{if(typeof confettiBurst==='function')confettiBurst(110);if(typeof firework==='function')firework(innerWidth/2,innerHeight*.35);}catch(err){}
+    try{if(typeof toast==='function')toast(bn()?'🎂 কেক কাটা হলো! সবাইকে ভাগ করে দাও 🍰':'🎂 Cake cut! Share a slice with everyone 🍰');}catch(err){}
+   },520);
+  };
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  paint();
+ }
+})();
+</script>
 </body>
 </html>
