@@ -26,13 +26,15 @@
 
 - **Viewer পৃষ্ঠা বদল + বোর্ড টুল + শেখা-অবস্থা (v1.6.0):** ছবি দেখার সময় ‹ আগের / পরের › দিয়ে পৃষ্ঠা বদল (edit auto-save), পৃষ্ঠা সংখ্যা দেখায়; বোর্ড/viewer-এ 🖍️ হাইলাইটার, 📏 সোজা লাইন, 🔤 লেখা বসানো (চাপ দিয়ে জায়গা বেছে); হোমে ▶️ যেখানে ছেড়েছিলে কার্ড; নোটে 🎓 শিখছি / ✅ শেখা হয়ে গেছে অবস্থা; শেয়ার viewer পেজেও আগের/পরের পৃষ্ঠা, Fit আর keyboard arrow
 
+- **সুরক্ষিত সেভ + দ্রুত কাজ (v1.7.0):** নোট সেভ atomic — হঠাৎ ফোন বন্ধ/ক্র্যাশ হলেও আগের ভালো কপি (notes.json.bak) থেকে নোট ফিরে আসে; নোট কার্ডে long-press দিলে Pin/প্রিয়/বদলাও/কপি/Trash quick action; তালিকা ও নোট পেজে ছোট thumbnail decode আর গ্যালারির বড় ছবি sampled decode — কম RAM-এর ফোনে ধীর/ক্র্যাশ কম (viewer/edit-এ full ছবিই থাকে, মান কমে না); হোমের 🌙/ⓘ বোতাম বড় touch target + accessibility label
+
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
 - ফ্রি cloud storage সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.6.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.7.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34

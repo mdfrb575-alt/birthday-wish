@@ -57,8 +57,25 @@ public class MainActivity extends Activity {
   void load(){try{File f=notesFile();
     if(f.exists()){notes=new JSONArray(readAll(new FileInputStream(f)));}
     else{seed();save();}
-  }catch(Exception e){notes=new JSONArray();}}
-  void save(){try{FileOutputStream o=new FileOutputStream(notesFile());o.write(notes.toString().getBytes("UTF-8"));o.close();}catch(Exception e){}}
+  }catch(Exception e){
+    // main file unreadable/corrupt: fall back to the last good backup copy
+    try{File bak=new File(getFilesDir(),"notes.json.bak");
+      if(bak.exists()){notes=new JSONArray(readAll(new FileInputStream(bak)));save();}
+      else notes=new JSONArray();
+    }catch(Exception e2){notes=new JSONArray();}
+  }}
+  // atomic save: write temp file, keep previous good copy as .bak, then rename.
+  // A crash/power cut mid-save can no longer wipe every note.
+  void save(){try{
+    File tmp=new File(getFilesDir(),"notes.json.tmp");
+    FileOutputStream o=new FileOutputStream(tmp);
+    o.write(notes.toString().getBytes("UTF-8"));o.flush();o.getFD().sync();o.close();
+    File cur=notesFile(),bak=new File(getFilesDir(),"notes.json.bak");
+    if(cur.exists()){if(bak.exists())bak.delete();cur.renameTo(bak);}
+    if(!tmp.renameTo(cur)){ // fallback: direct copy
+      FileOutputStream o2=new FileOutputStream(cur);
+      o2.write(notes.toString().getBytes("UTF-8"));o2.close();tmp.delete();}
+  }catch(Exception e){}}
   String readAll(InputStream in)throws Exception{ByteArrayOutputStream b=new ByteArrayOutputStream();byte[]buf=new byte[8192];int n;while((n=in.read(buf))>0)b.write(buf,0,n);in.close();return b.toString("UTF-8");}
   void seed(){try{
     addSeed("HSC পদার্থবিজ্ঞান ১ম পত্র","পদার্থবিজ্ঞান","ভেক্টর","ভেক্টরের মূল সূত্র","• ডট গুণ: A·B = AB cosθ\n• ক্রস গুণ: |A×B| = AB sinθ\n• একক ভেক্টর: â = A/|A|\n\nমনে রাখো: ডট গুণ স্কেলার, ক্রস গুণ ভেক্টর।");
@@ -152,8 +169,10 @@ public class MainActivity extends Activity {
     LinearLayout ht=col();ht.setPadding(dp(10),0,0,0);hr.addView(ht);
     ht.addView(tv("নোটখাতা",27,Color.WHITE,true));
     ht.addView(tv("বই › বিষয় › টপিক — সব নোট সাজানো",13,0xFFDDD6FE,false));
-    TextView info=tv("ⓘ",22,Color.WHITE,true);info.setPadding(dp(14),0,0,0);
-    TextView darkT=tv(dark()?"☀️":"🌙",20,Color.WHITE,true);darkT.setPadding(dp(14),0,0,0);
+    TextView info=tv("ⓘ",22,Color.WHITE,true);info.setPadding(dp(14),dp(10),dp(6),dp(10));
+    info.setContentDescription("নোটখাতা সম্পর্কে");info.setMinWidth(dp(48));info.setMinHeight(dp(48));info.setGravity(Gravity.CENTER);
+    TextView darkT=tv(dark()?"☀️":"🌙",20,Color.WHITE,true);darkT.setPadding(dp(14),dp(10),dp(6),dp(10));
+    darkT.setContentDescription(dark()?"হালকা মোড":"রাতের মোড");darkT.setMinWidth(dp(48));darkT.setMinHeight(dp(48));darkT.setGravity(Gravity.CENTER);
     darkT.setOnClickListener(v->{prefs().edit().putBoolean("dark",!dark()).apply();showHome();});
     LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-2,-2);ip.weight=1;View sp=new View(this);hr.addView(sp,ip);hr.addView(darkT);hr.addView(info);
     info.setOnClickListener(v->showInfo());
@@ -327,7 +346,7 @@ public class MainActivity extends Activity {
   View noteCard(JSONObject o){LinearLayout c=row();c.setBackground(cardBg(Color.WHITE,16));pad(c,14,14,14,14);
     String img=o.optString("img");
     if(!img.isEmpty()){File f=new File(getFilesDir(),img);
-      if(f.exists()){ImageView iv=new ImageView(this);iv.setImageBitmap(BitmapFactory.decodeFile(f.getAbsolutePath()));
+      if(f.exists()){ImageView iv=new ImageView(this);iv.setImageBitmap(decodeSampled(f,192));iv.setContentDescription(o.optString("title"));
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setBackground(cardBg(0xFFF1F5F9,10));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(64),dp(64));p.rightMargin=dp(12);c.addView(iv,p);}}
     LinearLayout t=col();c.addView(t,new LinearLayout.LayoutParams(0,-2,1));
@@ -342,7 +361,31 @@ public class MainActivity extends Activity {
     t.addView(tv((pc==0?"✍️ টাইপ করা নোট":"📷 "+pc+" পৃষ্ঠা")+"  •  "+date+(o.optBoolean("sample")?"  •  উদাহরণ":"")
       +(o.optLong("remindAt")>0?"  •  🔔 "+remindText(o):""),11,0xFF94A3B8,false));
     c.addView(tv("›",24,MUT,true));
-    c.setOnClickListener(v->showDetail(o));return c;
+    c.setOnClickListener(v->showDetail(o));
+    c.setOnLongClickListener(v->{quickActions(o);return true;});
+    return c;
+  }
+  // long-press a note card: quick actions without opening the note
+  void quickActions(JSONObject o){
+    String[] items={o.optBoolean("pin")?"📌 Pin খুলো":"📌 Pin করো",
+      o.optBoolean("fav")?"⭐ প্রিয় থেকে সরাও":"⭐ প্রিয় করো",
+      "✏️ বদলাও","📄 কপি বানাও","🗑️ Trash-এ পাঠাও"};
+    new AlertDialog.Builder(this).setTitle(o.optString("title"))
+      .setItems(items,(d,w)->{try{
+        if(w==0){o.put("pin",!o.optBoolean("pin"));save();showHome();}
+        else if(w==1){o.put("fav",!o.optBoolean("fav"));save();showHome();}
+        else if(w==2)showEditor(o);
+        else if(w==3){JSONObject c=new JSONObject(o.toString());
+          c.put("id",UUID.randomUUID().toString());c.put("title",o.optString("title")+" (কপি)");
+          c.put("ts",System.currentTimeMillis());c.remove("pin");c.remove("remindAt");
+          List<String> ps=new ArrayList<>();
+          for(String pf:pages(o)){File src=new File(getFilesDir(),pf);
+            if(src.exists()){Bitmap b=BitmapFactory.decodeFile(src.getAbsolutePath());
+              if(b!=null)ps.add(writePage(c,b));}}
+          setPages(c,ps);notes.put(c);save();toast("কপি বানানো হয়েছে ✓");showHome();}
+        else{o.put("trash",true);save();toast("Trash-এ গেছে");showHome();}
+      }catch(Exception e){toast("হয়নি");}})
+      .setNegativeButton("বাতিল",null).show();
   }
 
   // ---------- editor ----------
@@ -407,7 +450,7 @@ public class MainActivity extends Activity {
       if(req==REQ_CAMERA){File cf=new File(getFilesDir(),"camera_tmp.jpg");
         if(cf.exists()&&cf.length()>1000){b=decodeSampled(cf,2000);b=applyExif(cf,b);}
         else if(data.getExtras()!=null)b=(Bitmap)data.getExtras().get("data");}
-      else if((req==REQ_GALLERY||req==24)&&data.getData()!=null)b=MediaStore.Images.Media.getBitmap(getContentResolver(),data.getData());
+      else if((req==REQ_GALLERY||req==24)&&data.getData()!=null)b=decodeUriSampled(data.getData(),2000);
       else if(req==23){File cf=new File(getFilesDir(),"camera_tmp.jpg");
         if(cf.exists()&&cf.length()>1000){b=decodeSampled(cf,2000);b=applyExif(cf,b);}}
       if(b!=null&&(req==23||req==24)&&current!=null){
@@ -455,8 +498,11 @@ public class MainActivity extends Activity {
       File f=new File(getFilesDir(),pf);if(!f.exists())continue;
       card.addView(tv("📄 পৃষ্ঠা "+(pi+1)+" / "+pgs.size(),13,PURPLE,true),lp(-1,-2,16));
       ImageView iv=new ImageView(this);iv.setAdjustViewBounds(true);
-      Bitmap bmp=BitmapFactory.decodeFile(f.getAbsolutePath());iv.setImageBitmap(bmp);card.addView(iv,lp(-1,-2,8));
-      iv.setOnClickListener(v->{boardNew=false;boardAddPage=false;showPhotoViewer(o,bmp,pf);});
+      iv.setImageBitmap(decodeSampled(f,800));iv.setContentDescription("পৃষ্ঠা "+(pi+1)+" — বড় করে দেখতে চাপ দাও");card.addView(iv,lp(-1,-2,8));
+      // viewer/edit gets the full-resolution page so saving never degrades it
+      iv.setOnClickListener(v->{boardNew=false;boardAddPage=false;
+        Bitmap full=BitmapFactory.decodeFile(f.getAbsolutePath());
+        if(full!=null)showPhotoViewer(o,full,pf);else toast("পৃষ্ঠা খোলা গেল না");});
       LinearLayout prow=row();card.addView(prow,lp(-1,-2,8));
       Button up=btn("⬆️ আগে",Color.WHITE,NAVY);up.setTextSize(12);prow.addView(up,new LinearLayout.LayoutParams(0,-2,1));
       up.setOnClickListener(v->{if(idx==0)return;try{List<String> ps=pages(o);
@@ -571,6 +617,17 @@ public class MainActivity extends Activity {
     int sample=1;while(Math.max(o.outWidth,o.outHeight)/sample>max*2)sample*=2;
     BitmapFactory.Options o2=new BitmapFactory.Options();o2.inSampleSize=sample;
     return BitmapFactory.decodeFile(f.getAbsolutePath(),o2);
+  }
+  // gallery photos can be huge (50MP+): decode sampled so low-RAM phones don't crash
+  Bitmap decodeUriSampled(Uri uri,int max)throws Exception{
+    BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;
+    InputStream in1=getContentResolver().openInputStream(uri);
+    BitmapFactory.decodeStream(in1,null,o);if(in1!=null)in1.close();
+    int sample=1;while(Math.max(o.outWidth,o.outHeight)/sample>max*2)sample*=2;
+    BitmapFactory.Options o2=new BitmapFactory.Options();o2.inSampleSize=sample;
+    InputStream in2=getContentResolver().openInputStream(uri);
+    Bitmap b=BitmapFactory.decodeStream(in2,null,o2);if(in2!=null)in2.close();
+    return b;
   }
   Bitmap applyExif(File f,Bitmap b){try{
     int ori=new ExifInterface(f.getAbsolutePath()).getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL);
@@ -1148,7 +1205,7 @@ public class MainActivity extends Activity {
       .setPositiveButton("বুঝেছি",null).show();
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v1.7.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -1159,7 +1216,8 @@ public class MainActivity extends Activity {
         +"• 🃏 Flashcard, ❓ Quiz, 🔥 streak আর home screen widget আছে\n"
         +"• ⏱️ Focus timer, পড়ার plan, exam countdown, ▶️ যেখানে ছেড়েছিলে, ✅ শেখা-অবস্থা আছে\n"
         +"• ছবি দেখার সময় ‹ আগের / পরের › দিয়ে পৃষ্ঠা বদলানো যায় (edit নিজে সেভ হয়); বোর্ডে 🖍️ হাইলাইট, 📏 সোজা লাইন, 🔤 লেখা বসানো যায়\n"
-        +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n\n"
+        +"• 🔤 OCR: ছবি Google Lens/Drive-এ পাঠিয়ে লেখা কপি করে নোটে বসানো যায় (বাংলা OCR ফোনের ভেতরে এখনো সম্ভব নয়, তাই এই পথ)\n"
+        +"• নোট কার্ডে চেপে ধরে রাখলে (long-press) Pin/প্রিয়/বদলাও/কপি/Trash — দ্রুত কাজ করা যায়; নোট সেভ এখন সুরক্ষিত (হঠাৎ ফোন বন্ধ হলেও আগের কপি থেকে ফিরে আসে)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
         +"• শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই\n"
         +"• ফ্রি cloud-এ জায়গা সীমিত (প্রায় 1 GB ≈ compress করা ৫,০০০ ছবি)\n"
