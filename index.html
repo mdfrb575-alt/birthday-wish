@@ -1563,5 +1563,72 @@ body.r5-celebrating .r5-quickbar{display:none}
   paint();check();
 })();
 </script>
+
+<style id="round6-style">
+.r6-presets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.r6-preset{border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:16px 12px;color:#fff;font:inherit;font-weight:900;cursor:pointer;text-align:left;box-shadow:0 14px 30px rgba(0,0,0,.28);transition:transform .18s}
+.r6-preset:active{transform:scale(.96)}
+.r6-preset small{display:block;font-weight:600;opacity:.9;margin-top:4px}
+.r6-love{margin:22px auto;max-width:430px;text-align:center;padding:24px 18px;border-radius:28px;background:linear-gradient(145deg,rgba(255,64,129,.38),rgba(124,58,237,.34));border:1px solid rgba(255,255,255,.45);box-shadow:0 22px 48px rgba(0,0,0,.32)}
+.r6-love h3{margin:0 0 6px;font-size:25px}.r6-love p{margin:0 0 16px;opacity:.94}
+.r6-heart{border:0;cursor:pointer;font:inherit;font-weight:900;font-size:19px;color:#fff;background:linear-gradient(135deg,#ff2e7e,#ff7a45);padding:15px 30px;border-radius:999px;box-shadow:0 16px 38px rgba(255,46,126,.5)}
+.r6-count{display:block;margin-top:12px;font-weight:900;color:#ffe082}
+.r6-fly{position:fixed;z-index:90;pointer-events:none;font-size:30px;animation:r6fly 2.4s ease-out forwards}
+@keyframes r6fly{to{transform:translate(var(--x),-72vh) rotate(28deg) scale(1.5);opacity:0}}
+.r6-progress{position:fixed;top:0;left:0;height:4px;z-index:120;background:linear-gradient(90deg,#ffd54a,#ff2e7e,#7c4dff);width:0}
+@media(prefers-reduced-motion:reduce){.r6-fly{animation:none}}
+</style>
+<script id="round6-visible">
+(function(){
+ var bn=function(){return (document.documentElement.lang||'bn').indexOf('en')!==0};
+ var bar=document.createElement('div');bar.className='r6-progress';document.body.appendChild(bar);
+ addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/Math.max(1,h.scrollHeight-innerHeight)*100)+'%'},{passive:true});
+ var cakeLabel=document.querySelector('[data-i18n="cakeLabel"]');
+ if(cakeLabel&&!document.querySelector('.r6-presets')){
+  var wrap=document.createElement('div');wrap.className='r6-presets';
+  var presets=[
+   ['👑 Royal Gold','সোনালি কেক + কালো-সোনালি','Golden cake + Black & Gold','golden','blackgold','linear-gradient(135deg,#8a5a00,#1c1300)'],
+   ['🌸 Sweet Pink','স্ট্রবেরি কেক + গোলাপি','Strawberry cake + Pink','strawberry','pink','linear-gradient(135deg,#ff5fa2,#8e1a5c)'],
+   ['🌌 Galaxy Night','গ্যালাক্সি কেক + নীল','Galaxy cake + Blue','galaxy','blue','linear-gradient(135deg,#283593,#081c3d)'],
+   ['🌈 Rainbow Party','রংধনু কেক + সূর্যাস্ত','Rainbow cake + Sunset','rainbow','sunset','linear-gradient(135deg,#ff7043,#7b1fa2)']];
+  presets.forEach(function(pr){
+   var b=document.createElement('button');b.type='button';b.className='r6-preset';b.style.background=pr[5];
+   b.innerHTML=pr[0]+'<small></small>';
+   b.querySelector('small').textContent=bn()?pr[1]:pr[2];
+   b.onclick=function(){
+    var c=document.querySelector('.cake-btn[data-cake="'+pr[3]+'"]');if(c)c.click();
+    var t=document.querySelector('.theme-btn[data-theme="'+pr[4]+'"]');if(t)t.click();
+    try{if(typeof confettiBurst==='function')confettiBurst(36)}catch(e){}
+   };
+   wrap.appendChild(b);
+  });
+  cakeLabel.parentNode.insertBefore(wrap,cakeLabel);
+ }
+ var cel=document.getElementById('celebrate');
+ if(cel&&!document.querySelector('.r6-love')){
+  var love=document.createElement('section');love.className='r6-love';
+  love.innerHTML='<h3></h3><p></p><button type="button" class="r6-heart"></button><span class="r6-count"></span>';
+  var anchor=document.getElementById('r4Game')||cel.querySelector('.cake-stage');
+  if(anchor)anchor.after(love);else cel.appendChild(love);
+  var n=0;
+  function paint(){
+   love.querySelector('h3').textContent=bn()?'💖 ভালোবাসা পাঠাও':'💖 Send Some Love';
+   love.querySelector('p').textContent=bn()?'বোতামে ট্যাপ করলেই হৃদয়ের বৃষ্টি নামবে':'Tap the button for a rain of hearts';
+   love.querySelector('.r6-heart').textContent=bn()?'❤️ ভালোবাসা পাঠাও':'❤️ Send Love';
+   love.querySelector('.r6-count').textContent=n?(bn()?n+'টা ভালোবাসা পাঠানো হয়েছে 💕':n+' hearts sent 💕'):'';
+  }
+  love.querySelector('.r6-heart').onclick=function(e){
+   n++;paint();
+   for(var i=0;i<16;i++){var h=document.createElement('span');h.className='r6-fly';h.textContent=['❤️','💖','💕','✨'][i%4];
+    h.style.left=(e.clientX+(Math.random()*160-80))+'px';h.style.top=e.clientY+'px';
+    h.style.setProperty('--x',(Math.random()*220-110)+'px');document.body.appendChild(h);
+    setTimeout(function(x){x.remove()},2450,h);}
+   try{if(typeof confettiBurst==='function')confettiBurst(28)}catch(err){}
+  };
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  paint();
+ }
+})();
+</script>
 </body>
 </html>
