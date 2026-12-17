@@ -458,6 +458,10 @@ public class MainActivity extends Activity {
     body.addView(weekB,lp(-1,dp(50),10));weekB.setOnClickListener(v->showWeeklyGoal());
     Button monthB=btn("📈 মাসিক পড়ার report — শেষ ৩০ দিনের ধারাবাহিকতা ও বিষয় হিসাব",Color.WHITE,0xFF0369A1);
     body.addView(monthB,lp(-1,dp(50),10));monthB.setOnClickListener(v->showMonthlyReport());
+    Button healthB=btn("🩺 নোটের স্বাস্থ্য পরীক্ষা — হারানো ছবি, খালি/ডুপ্লিকেট নোট ও backup যাচাই",Color.WHITE,0xFF0F766E);
+    body.addView(healthB,lp(-1,dp(50),10));healthB.setOnClickListener(v->showNoteHealth());
+    Button smartB=btn("🧭 আজকের স্মার্ট plan — এখন কী পড়বে, কোনটার পর কোনটা",Color.WHITE,0xFF1D4ED8);
+    body.addView(smartB,lp(-1,dp(50),10));smartB.setOnClickListener(v->showSmartPlan());
     Button banglaB=btn("📖 বাংলা ব্যাকরণ — সমাস, কারক, সন্ধি, উপসর্গ এক জায়গায়",Color.WHITE,0xFF9D174D);
     body.addView(banglaB,lp(-1,dp(50),10));banglaB.setOnClickListener(v->showBanglaGrammar());
     Button bioB=btn("🧬 জীববিজ্ঞান — কোষ, জিন, মানবদেহ, উদ্ভিদ এক জায়গায়",Color.WHITE,0xFF15803D);
@@ -2300,7 +2304,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.3.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v7.5.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2365,6 +2369,8 @@ public class MainActivity extends Activity {
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🗓️ সাপ্তাহিক পড়ার লক্ষ্য: ডায়েরিতে লেখা মিনিট থেকে এই সপ্তাহের (সোম–রবি) অগ্রগতি, বাকি দিনে প্রতিদিন কত মিনিট লাগবে আর শেষ ৭ দিনের হিসাব দেখায়\n"
         +"• 📈 মাসিক পড়ার report: শেষ ৩০ দিনের মোট মিনিট, সক্রিয় দিন, সবচেয়ে লম্বা ধারাবাহিকতা, বিষয় অনুযায়ী হিসাব ও ৩০ দিনের রঙিন ছক — report কপি, পাঠানো বা নোটে সেভ করা যায়\n"
+        +"• 🩺 নোটের স্বাস্থ্য পরীক্ষা: হারানো ছবির পৃষ্ঠা, খালি/ডুপ্লিকেট/অসম্পূর্ণ নোট, tag ছাড়া ও অনেকদিন না-পড়া নোট, পুরোনো backup আর কোনো নোটে না-থাকা ছবির ফাইল একসাথে যাচাই — সমস্যার নোটে চাপ দিলেই খোলে, হারানো পৃষ্ঠার উল্লেখ ও অপ্রয়োজনীয় ফাইল নিশ্চিত করে পরিষ্কার করা যায়\n"
+        +"• 🧭 আজকের স্মার্ট plan: due revision, বাকি হোমওয়ার্ক, ভুলের খাতা, সাপ্তাহিক লক্ষ্যের গতি আর পরীক্ষার countdown মিলিয়ে আজ কোনটার পর কোনটা পড়বে তার ক্রম সাজিয়ে দেয়, প্রতিটা ধাপে সরাসরি যাওয়ার বোতাম থাকে\n"
         +"• 📔 পড়ার ডায়েরি: আজ কী পড়লে, কত মিনিট, কেমন বুঝলে (😕/😐/😊) লিখে রাখা যায় — আজ/সপ্তাহের মোট মিনিট, বিষয় অনুযায়ী হিসাব, আগের লেখা মোছা আর ডায়েরি নোটে সেভ করা যায়\n"
         +"• 🎯 দুর্বল জায়গা: কোন বিষয়/টপিকে due, কঠিন, শিখছি ও অনেকদিন না-পড়া নোট জমেছে তা পয়েন্ট অনুযায়ী সাজিয়ে দেখায় — চাপ দিলেই সেই নোটগুলো পড়া যায়\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
@@ -6192,6 +6198,8 @@ public class MainActivity extends Activity {
     {"study-diary","📔 পড়ার ডায়েরি","প্রতিদিনের পড়া, মিনিট ও আত্মবিশ্বাসের হিসাব","পড়ার সরঞ্জাম",0xFF0E7490,(Runnable)this::showStudyDiary},
     {"weekly-goal","🗓️ সাপ্তাহিক পড়ার লক্ষ্য","ডায়েরির মিনিট থেকে সপ্তাহের লক্ষ্য ও প্রতিদিন কত বাকি","পড়ার সরঞ্জাম",0xFF155E75,(Runnable)this::showWeeklyGoal},
     {"monthly-report","📈 মাসিক পড়ার report","শেষ ৩০ দিনের মিনিট, ধারাবাহিকতা ও বিষয় অনুযায়ী হিসাব","পড়ার সরঞ্জাম",0xFF0369A1,(Runnable)this::showMonthlyReport},
+    {"note-health","🩺 নোটের স্বাস্থ্য পরীক্ষা","হারানো ছবি, খালি/ডুপ্লিকেট নোট, পুরোনো backup ও অপ্রয়োজনীয় ফাইল যাচাই","পড়ার সরঞ্জাম",0xFF0F766E,(Runnable)this::showNoteHealth},
+    {"smart-plan","🧭 আজকের স্মার্ট plan","Due revision, হোমওয়ার্ক, ভুল ও সাপ্তাহিক লক্ষ্য মিলিয়ে আজকের ক্রম","পড়ার সরঞ্জাম",0xFF1D4ED8,(Runnable)this::showSmartPlan},
     {"today","🎯 আজকের পড়া","Due revision, শিখছি/প্রিয় ও অনেকদিন না-পড়া নোটের queue","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showTodayQueue},
     {"flashcard","🃏 Flashcard","নোট থেকে auto card ও নিজের প্রশ্ন-উত্তর card","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::showFlashcards},
     {"quiz","❓ Quiz","নিজের নোট থেকে MCQ অনুশীলন ও score","পড়ার সরঞ্জাম",PURPLE,(Runnable)this::startQuiz},
@@ -6913,6 +6921,240 @@ public class MainActivity extends Activity {
     }
     Button diary=btn("📔 পড়ার ডায়েরিতে আজকের পড়া লেখো",0xFF0E7490,Color.WHITE);
     root.addView(diary,lp(-1,dp(52),14));diary.setOnClickListener(v->showStudyDiary());
+    setContentView(sv);
+  }
+
+  // ---------- v7.4.0: Note health check (missing pages, empty/duplicate notes, backup, orphan files) ----------
+  List<JSONObject> healthNotes(){List<JSONObject> r=new ArrayList<>();
+    for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);
+      if(o!=null&&!o.optBoolean("trash"))r.add(o);}return r;}
+  List<String> missingPages(JSONObject o){List<String> r=new ArrayList<>();
+    for(String f:pages(o)){File pf=new File(getFilesDir(),f);
+      if(!pf.exists()||pf.length()==0)r.add(f);}return r;}
+  long notePageBytes(JSONObject o){long t=0;
+    for(String f:pages(o)){File pf=new File(getFilesDir(),f);if(pf.exists())t+=pf.length();}return t;}
+  List<File> orphanFiles(){Set<String> used=new HashSet<>();
+    for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);
+      if(o!=null)used.addAll(pages(o));}
+    List<File> r=new ArrayList<>();File[] fs=getFilesDir().listFiles();
+    if(fs!=null)for(File f:fs){String n=f.getName();
+      if(f.isFile()&&n.startsWith("img_")&&n.endsWith(".jpg")&&!used.contains(n))r.add(f);}
+    return r;}
+  String fmtBytes(long b){if(b<1024)return b+" B";
+    if(b<1024*1024)return Math.max(1,b/1024)+" KB";
+    return String.format(Locale.ENGLISH,"%.1f MB",b/1048576.0);}
+  void healthSection(LinearLayout root,String title,String desc,int color,List<JSONObject> items){
+    root.addView(tv(title+" — "+items.size()+"টা",16,NAVY,true),lp(-1,-2,18));
+    root.addView(tv(desc,12,MUT,false),lp(-1,-2,4));
+    if(items.isEmpty()){
+      LinearLayout ok=col();ok.setBackground(cardBg(cardC(),16));pad(ok,16,12,16,12);
+      root.addView(ok,lp(-1,-2,8));ok.addView(tv("✅ এই সমস্যা নেই",14,0xFF059669,true));return;}
+    int shown=Math.min(items.size(),20);
+    for(int i=0;i<shown;i++){final JSONObject o=items.get(i);
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,12,16,12);
+      root.addView(card,lp(-1,-2,8));
+      String t=o.optString("title").trim();
+      card.addView(tv(t.isEmpty()?"(শিরোনাম নেই)":t,15,NAVY,true));
+      String meta=(o.optString("book")+" › "+o.optString("subject")+" › "+o.optString("topic")).trim();
+      card.addView(tv(meta+(o.optBoolean("archived")?"  •  🗄️ Archive":"")
+        +(pages(o).isEmpty()?"":"  •  "+pages(o).size()+" পৃষ্ঠা"),12,color,false),lp(-1,-2,4));
+      card.setContentDescription("নোট খুলুন: "+t);
+      card.setOnClickListener(v->showDetail(o));}
+    if(items.size()>shown)root.addView(tv("…আরও "+(items.size()-shown)+"টা আছে — আগে এগুলো ঠিক করো।",12,MUT,false),lp(-1,-2,6));
+  }
+  void showNoteHealth(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🩺 নোটের স্বাস্থ্য পরীক্ষা",22,NAVY,true));
+    root.addView(tv("নোট হারানো বা অগোছালো হওয়ার আগেই সমস্যাগুলো ধরে দিচ্ছি। কোনো নোটে চাপ দিলেই সেটা খুলবে — ঠিক করে আবার এখানে এসে যাচাই করো।",13,MUT,false),lp(-1,-2,8));
+    List<JSONObject> all=healthNotes();
+    long now=System.currentTimeMillis();
+    List<JSONObject> missing=new ArrayList<>(),empty=new ArrayList<>(),incomplete=new ArrayList<>(),
+      noTag=new ArrayList<>(),stale=new ArrayList<>(),due=new ArrayList<>(),large=new ArrayList<>(),
+      duplicate=new ArrayList<>();
+    int missingCount=0;long pageBytes=0;
+    Map<String,List<JSONObject>> byTitle=new LinkedHashMap<>();
+    for(JSONObject o:all){
+      List<String> mp=missingPages(o);missingCount+=mp.size();
+      if(!mp.isEmpty())missing.add(o);
+      pageBytes+=notePageBytes(o);
+      boolean hasText=!(o.optString("body").trim()+" "+o.optString("ocrText").trim()).trim().isEmpty();
+      int validPages=pages(o).size()-mp.size();
+      if(!hasText&&validPages<=0)empty.add(o);
+      if(o.optString("book").trim().isEmpty()||o.optString("subject").trim().isEmpty()
+        ||o.optString("topic").trim().isEmpty()||o.optString("title").trim().isEmpty())incomplete.add(o);
+      if(tagsOf(o).isEmpty()&&!o.optBoolean("sample"))noTag.add(o);
+      long last=Math.max(o.optLong("lastOpened"),o.optLong("lastReviewed"));
+      if(last==0)last=Math.max(o.optLong("createdAt"),o.optLong("ts"));
+      if(!"mastered".equals(o.optString("mastery"))&&last>0&&now-last>30L*86400000L)stale.add(o);
+      if(o.optLong("remindAt")>0&&o.optLong("remindAt")<=now)due.add(o);
+      if(notePageBytes(o)>5L*1024*1024)large.add(o);
+      String key=(o.optString("subject").trim().toLowerCase(Locale.ROOT)+"|"
+        +o.optString("title").trim().toLowerCase(Locale.ROOT));
+      if(!o.optString("title").trim().isEmpty()){
+        List<JSONObject> g=byTitle.get(key);if(g==null){g=new ArrayList<>();byTitle.put(key,g);}g.add(o);}
+    }
+    for(List<JSONObject> g:byTitle.values())if(g.size()>1)duplicate.addAll(g);
+    List<File> orphans=orphanFiles();long orphanBytes=0;
+    for(File f:orphans)orphanBytes+=f.length();
+    long lastBackup=prefs().getLong("lastBackupAt",0);
+    boolean backupBad=all.size()>=3&&(lastBackup==0||now-lastBackup>7L*86400000L);
+    int score=all.isEmpty()?100:100
+      -Math.min(35,missing.size()*12)-Math.min(15,empty.size()*5)
+      -Math.min(10,duplicate.size()*2)-Math.min(10,incomplete.size()*3)
+      -Math.min(5,noTag.size())-Math.min(10,stale.size()*2)
+      -Math.min(10,due.size()*2)-Math.min(5,large.size()*2)
+      -(backupBad?8:0)-Math.min(7,orphans.size());
+    if(score<0)score=0;if(score>100)score=100;
+    String verdict=all.isEmpty()?"এখনো কোনো নোট নেই — প্রথম নোটটা বানাও।"
+      :score>=90?"খুব ভালো অবস্থা — খাতা গোছানো আছে।"
+      :score>=70?"মোটামুটি ভালো — নিচের ছোট সমস্যাগুলো ঠিক করলেই হবে।"
+      :score>=45?"মনোযোগ দরকার — গুরুত্বপূর্ণ সমস্যাগুলো আগে ঠিক করো।"
+      :"ঝুঁকি আছে — আগে হারানো ছবি আর Backup ঠিক করো।";
+    LinearLayout summary=col();
+    summary.setBackground(grad(score>=70?0xFF0F766E:(score>=45?0xFFB45309:0xFFDC2626),BLUE,16));
+    pad(summary,16,14,16,14);root.addView(summary,lp(-1,-2,14));
+    summary.addView(tv("🩺 স্বাস্থ্য score: "+score+"/100",19,Color.WHITE,true));
+    summary.addView(tv(verdict,13,Color.WHITE,false),lp(-1,-2,5));
+    summary.addView(tv("নোট "+all.size()+"টা  •  ছবির জায়গা "+fmtBytes(pageBytes)
+      +"  •  মোট অ্যাপের জায়গা "+storageText(),12,0xFFE0F2FE,false),lp(-1,-2,5));
+    summary.addView(tv("💾 Backup: "+(lastBackup==0?"কখনো নেওয়া হয়নি"
+      :new SimpleDateFormat("d MMM yyyy, h:mm a",Locale.ENGLISH).format(new Date(lastBackup))
+        +(backupBad?"  ⚠️ পুরোনো":"  ✅")),12,0xFFE0F2FE,false),lp(-1,-2,4));
+    summary.addView(tv("🧹 কোনো নোটে নেই এমন ছবির ফাইল: "+orphans.size()+"টা ("+fmtBytes(orphanBytes)+")",12,0xFFE0F2FE,false),lp(-1,-2,4));
+    final String report="🩺 নোটখাতা — স্বাস্থ্য পরীক্ষা\nScore: "+score+"/100\n"
+      +"নোট: "+all.size()+"টা\nহারানো ছবির পৃষ্ঠা: "+missingCount+"টা ("+missing.size()+" নোটে)\n"
+      +"খালি নোট: "+empty.size()+"টা\nডুপ্লিকেট মনে হচ্ছে: "+duplicate.size()+"টা\n"
+      +"অসম্পূর্ণ সাজানো: "+incomplete.size()+"টা\nTag ছাড়া: "+noTag.size()+"টা\n"
+      +"৩০ দিনের বেশি না-পড়া: "+stale.size()+"টা\nDue revision: "+due.size()+"টা\n"
+      +"বড় নোট (৫ MB+): "+large.size()+"টা\nঅপ্রয়োজনীয় ছবির ফাইল: "+orphans.size()
+      +"টা ("+fmtBytes(orphanBytes)+")\nBackup: "+(lastBackup==0?"কখনো নেওয়া হয়নি"
+        :new SimpleDateFormat("d MMM yyyy, h:mm a",Locale.ENGLISH).format(new Date(lastBackup)))+"\n";
+    LinearLayout act=row();root.addView(act,lp(-1,-2,14));
+    Button copy=btn("📋 Report কপি",Color.WHITE,0xFF0F766E);
+    act.addView(copy,new LinearLayout.LayoutParams(0,dp(52),1));
+    copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+      cm.setPrimaryClip(ClipData.newPlainText("note-health",report));toast("Report কপি হয়েছে ✓");});
+    View ag=new View(this);act.addView(ag,new LinearLayout.LayoutParams(dp(10),1));
+    Button backup=btn("💾 Backup নাও",0xFF0F766E,Color.WHITE);
+    act.addView(backup,new LinearLayout.LayoutParams(0,dp(52),1));
+    backup.setOnClickListener(v->exportBackup());
+    if(missingCount>0){
+      Button fix=btn("🛠️ হারানো পৃষ্ঠার উল্লেখ সরাও ("+missingCount+"টা)",Color.WHITE,0xFFDC2626);
+      root.addView(fix,lp(-1,dp(52),10));
+      fix.setOnClickListener(v->new AlertDialog.Builder(this)
+        .setTitle("হারানো পৃষ্ঠা সরাবে?")
+        .setMessage("যে ছবির ফাইল ফোনে আর নেই, শুধু তার উল্লেখ নোট থেকে সরবে। নোটের লেখা ও বাকি পৃষ্ঠা থাকবে। হারানো ছবি ফিরে আসবে না — Backup থাকলে সেখান থেকে ফেরানো যাবে।")
+        .setPositiveButton("সরাও",(d,w)->{int removed=0;
+          try{for(JSONObject o:healthNotes()){List<String> mp=missingPages(o);
+            if(mp.isEmpty())continue;List<String> keep=new ArrayList<>();
+            for(String f:pages(o))if(!mp.contains(f))keep.add(f);
+            removed+=mp.size();setPages(o,keep);}save();}catch(Exception e){}
+          toast(removed+"টা হারানো পৃষ্ঠার উল্লেখ সরেছে ✓");showNoteHealth();})
+        .setNegativeButton("থাক",null).show());
+    }
+    if(!orphans.isEmpty()){
+      final List<File> orphanCopy=new ArrayList<>(orphans);final long orphanBytesFinal=orphanBytes;
+      Button clean=btn("🧹 অপ্রয়োজনীয় ছবির ফাইল মুছো ("+orphans.size()+"টা • "+fmtBytes(orphanBytes)+")",Color.WHITE,0xFFB45309);
+      root.addView(clean,lp(-1,dp(52),10));
+      clean.setOnClickListener(v->new AlertDialog.Builder(this)
+        .setTitle("অপ্রয়োজনীয় ফাইল মুছবে?")
+        .setMessage("এই ছবিগুলো কোনো নোটেই (Trash-এর নোটসহ) ব্যবহার হচ্ছে না। মুছলে "+fmtBytes(orphanBytesFinal)+" জায়গা ফাঁকা হবে। নোটের ছবি মুছবে না।")
+        .setPositiveButton("মুছো",(d,w)->{int n=0;long freed=0;
+          Set<String> stillUsed=new HashSet<>();
+          for(int i=0;i<notes.length();i++){JSONObject o=notes.optJSONObject(i);
+            if(o!=null)stillUsed.addAll(pages(o));}
+          for(File f:orphanCopy)if(!stillUsed.contains(f.getName())){
+            long len=f.length();if(f.delete()){n++;freed+=len;}}
+          toast(n+"টা ফাইল মুছেছে, "+fmtBytes(freed)+" ফাঁকা হয়েছে ✓");showNoteHealth();})
+        .setNegativeButton("থাক",null).show());
+    }
+    healthSection(root,"🖼️ হারানো ছবির পৃষ্ঠা","নোটে পৃষ্ঠা আছে লেখা, কিন্তু ছবির ফাইল ফোনে নেই। Backup থেকে ফেরানো না গেলে পৃষ্ঠা আবার তুলতে হবে।",0xFFDC2626,missing);
+    healthSection(root,"📭 খালি নোট","লেখাও নেই, পড়ার মতো পৃষ্ঠাও নেই — লিখে রাখো বা Trash-এ পাঠাও।",0xFFB45309,empty);
+    healthSection(root,"👯 ডুপ্লিকেট মনে হচ্ছে","একই বিষয়ে একই শিরোনামের নোট — সত্যিই আলাদা হলে শিরোনাম বদলে দাও।",0xFF7C3AED,duplicate);
+    healthSection(root,"🧩 অসম্পূর্ণ সাজানো","বই/বিষয়/টপিক/শিরোনামের কোনোটা খালি — সাজালে খুঁজে পাওয়া সহজ হবে।",0xFF0369A1,incomplete);
+    healthSection(root,"⏰ Due revision","Revision-এর সময় পেরিয়ে গেছে — আজকের পড়ায় আগে এগুলো।",0xFFDC2626,due);
+    healthSection(root,"🕘 ৩০ দিনের বেশি না-পড়া","শেখা শেষ হয়নি, অনেকদিন খোলা হয়নি — ভুলে যাওয়ার আগেই একবার দেখো।",0xFF9A3412,stale);
+    healthSection(root,"🏷️ Tag ছাড়া নোট","Tag দিলে পরে খুঁজে পাওয়া আর সাজানো সহজ হয়।",MUT,noTag);
+    healthSection(root,"🐘 বড় নোট (৫ MB-এর বেশি)","ছবির জায়গা বেশি নিচ্ছে — দরকার না হলে পুরোনো পৃষ্ঠা কমাও, Backup-ও বড় হবে।",0xFFB45309,large);
+    root.addView(tv("সৎ কথা: score শুধু সাজানো ও নিরাপত্তার হিসাব — পড়া কেমন হচ্ছে তা নয়। কোনো নোট নিজে থেকে মোছা হয় না; পরিষ্কারের কাজ দুটোতেই আগে তোমার নিশ্চিত করা লাগে।",12,MUT,false),lp(-1,-2,18));
+    setContentView(sv);
+  }
+
+  // ---------- v7.5.0: Today's smart plan (due, homework, mistakes, weekly pace, exam) ----------
+  void planStep(LinearLayout root,int n,String title,String desc,int color,Runnable go){
+    LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+    root.addView(card,lp(-1,-2,10));
+    card.addView(tv(n+". "+title,16,NAVY,true));
+    card.addView(tv(desc,13,MUT,false),lp(-1,-2,4));
+    Button b=btn("এখনই শুরু করো →",color,Color.WHITE);
+    card.addView(b,lp(-1,dp(48),10));b.setOnClickListener(v->go.run());
+  }
+  void showSmartPlan(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));
+    back.setContentDescription("হোমে ফিরে যাও");hr.addView(back);back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🧭 আজকের স্মার্ট plan",22,NAVY,true));
+    root.addView(tv("তোমার নিজের তথ্য থেকেই সাজানো: যা মেয়াদ পেরিয়েছে তা আগে, তারপর বাকি কাজ, শেষে লক্ষ্যের গতি। কোনো ধাপই বাধ্যতামূলক নয় — যেটা এখন মানায় সেটা থেকে শুরু করো।",13,MUT,false),lp(-1,-2,8));
+    long now=System.currentTimeMillis();
+    int due=0,learning=0,stale=0;
+    for(JSONObject o:list()){
+      long r=o.optLong("remindAt");if(r>0&&r<=now)due++;
+      if(o.optInt("learnState")==1)learning++;
+      long last=Math.max(o.optLong("lastOpened"),o.optLong("ts"));
+      if(o.optInt("learnState")!=2&&last>0&&now-last>30L*86400000L)stale++;}
+    int hw=homeworkPending(),mistakes=mistakeOpenCount();
+    JSONArray entries=diaryEntries();int todayMin=0,weekMin=0;
+    java.util.Calendar cal=java.util.Calendar.getInstance();
+    cal.set(java.util.Calendar.HOUR_OF_DAY,0);cal.set(java.util.Calendar.MINUTE,0);
+    cal.set(java.util.Calendar.SECOND,0);cal.set(java.util.Calendar.MILLISECOND,0);
+    long dayStart=cal.getTimeInMillis();
+    int dow=(cal.get(java.util.Calendar.DAY_OF_WEEK)+5)%7; // Mon=0
+    long weekStart=dayStart-dow*86400000L;
+    for(int i=0;i<entries.length();i++){JSONObject e=entries.optJSONObject(i);if(e==null)continue;
+      long t=e.optLong("ts");int m=e.optInt("minutes");
+      if(t>=dayStart)todayMin+=m;
+      if(t>=weekStart)weekMin+=m;}
+    int goal=Math.max(60,prefs().getInt("weeklyGoalMin",600));
+    int daysLeft=7-dow;int need=Math.max(0,goal-weekMin);
+    int perDay=daysLeft>0?(need+daysLeft-1)/daysLeft:need;
+    long examAt=prefs().getLong("examAt",0);
+    String examLine=examAt>0?prefs().getString("examName","পরীক্ষা")+" — "
+      +Math.max(0,(examAt-now+86399999L)/86400000L)+" দিন বাকি":"পরীক্ষার তারিখ set করা নেই";
+    LinearLayout sum=col();sum.setBackground(grad(0xFF1D4ED8,0xFF0E7490,16));pad(sum,16,14,16,14);
+    root.addView(sum,lp(-1,-2,14));
+    sum.addView(tv("🎯 "+examLine,16,Color.WHITE,true));
+    sum.addView(tv("আজ পড়েছো "+todayMin+" মিনিট • এই সপ্তাহে "+weekMin+"/"+goal+" মিনিট"
+      +(need>0?" • লক্ষ্যে পৌঁছাতে বাকি "+daysLeft+" দিনে প্রতিদিন প্রায় "+perDay+" মিনিট":" • সাপ্তাহিক লক্ষ্য হয়ে গেছে ✓"),13,Color.WHITE,false),lp(-1,-2,4));
+    int n=0;
+    if(due>0)planStep(root,++n,"⏰ Due revision শেষ করো ("+due+"টা)",
+      "সময় পেরিয়ে যাওয়া revision আগে — আজকের পড়ার queue-তে সবার আগে এগুলোই আছে।",0xFFDC2626,this::showTodayQueue);
+    if(hw>0)planStep(root,++n,"📌 বাকি হোমওয়ার্ক ("+hw+"টা)",
+      "জমা দেওয়ার কাজ ফেলে রাখলে চাপ বাড়ে — রুটিন ও হোমওয়ার্ক থেকে শেষ করে টিক দাও।",0xFF7C3AED,this::showRoutineHomework);
+    if(mistakes>0)planStep(root,++n,"🧯 ভুলের খাতা ঠিক করো ("+mistakes+"টা বাকি)",
+      "একই ভুল আবার না করতে সঠিক পদ্ধতিটা একবার দেখে নাও।",0xFFB45309,this::showMistakes);
+    if(learning>0)planStep(root,++n,"📖 শিখছি নোট এগিয়ে নাও ("+learning+"টা)",
+      "মাঝপথে থাকা নোট শেষ করলে শেখা সম্পূর্ণ হয় — দুর্বল জায়গা থেকে বেছে নাও।",0xFF9A3412,this::showWeakSpots);
+    if(stale>0)planStep(root,++n,"🕘 অনেকদিন না-পড়া নোট ঝালাই ("+stale+"টা)",
+      "৩০ দিনের বেশি খোলা হয়নি — ভুলে যাওয়ার আগে এলোমেলো revision-এ একটা করে দেখো।",0xFFBE123C,this::showRandomRevision);
+    if(need>0)planStep(root,++n,"⏱️ আজ অন্তত "+Math.min(perDay,90)+" মিনিট মনোযোগে পড়ো",
+      "সাপ্তাহিক লক্ষ্যের গতিতে থাকতে Focus timer দিয়ে একটা session শেষ করো, তারপর ডায়েরিতে লিখে রাখো।",0xFF059669,this::showFocus);
+    if(n==0){
+      LinearLayout ok=col();ok.setBackground(cardBg(cardC(),16));pad(ok,16,14,16,14);
+      root.addView(ok,lp(-1,-2,12));
+      ok.addView(tv("🎉 আজকের জন্য জরুরি কিছু বাকি নেই",16,0xFF059669,true));
+      ok.addView(tv("Due revision, হোমওয়ার্ক আর ভুলের খাতা — সব পরিষ্কার। চাইলে নতুন অধ্যায়ের নোট বানাও বা Flashcard দিয়ে ঝালাই করো।",13,MUT,false),lp(-1,-2,4));
+      Button fc=btn("🃏 Flashcard দিয়ে ঝালাই করো",PURPLE,Color.WHITE);
+      ok.addView(fc,lp(-1,dp(50),10));fc.setOnClickListener(v->showFlashcards());
+    }
+    Button diary=btn("📔 পড়া শেষে ডায়েরিতে লিখে রাখো",0xFF0E7490,Color.WHITE);
+    root.addView(diary,lp(-1,dp(52),14));diary.setOnClickListener(v->showStudyDiary());
+    root.addView(tv("সৎ কথা: এই plan শুধু অ্যাপে থাকা তথ্য (revision, হোমওয়ার্ক, ভুল, ডায়েরি, লক্ষ্য, পরীক্ষার তারিখ) থেকে সাজানো — বাইরের কাজ বা ক্লাসের চাপ এতে নেই, নিজের অবস্থা বুঝে ক্রম বদলে নাও।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
 
