@@ -1,0 +1,23 @@
+package com.plabon.studynotes;
+import android.content.*;
+import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import android.provider.OpenableColumns;
+import java.io.*;
+public class ShareProvider extends ContentProvider {
+  public boolean onCreate(){return true;}
+  private File fileFor(Uri uri){ return new File(getContext().getFilesDir(), uri.getLastPathSegment()); }
+  public ParcelFileDescriptor openFile(Uri uri,String mode) throws FileNotFoundException {
+    return ParcelFileDescriptor.open(fileFor(uri), ParcelFileDescriptor.MODE_READ_ONLY);
+  }
+  public Cursor query(Uri uri,String[] proj,String s,String[] a,String o){
+    File f=fileFor(uri); MatrixCursor c=new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE});
+    c.addRow(new Object[]{f.getName(), f.length()}); return c;
+  }
+  public String getType(Uri uri){ return uri.toString().endsWith(".txt")?"text/plain":"image/jpeg"; }
+  public Uri insert(Uri u,ContentValues v){return null;}
+  public int delete(Uri u,String s,String[] a){return 0;}
+  public int update(Uri u,ContentValues v,String s,String[] a){return 0;}
+}

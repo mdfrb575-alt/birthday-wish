@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>নোটখাতা — শেয়ার করা নোট</title>
+<meta name="description" content="নোটখাতা অ্যাপ থেকে শেয়ার করা পড়াশোনার নোট">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Bengali',sans-serif;background:linear-gradient(160deg,#4c1d95,#2563eb);min-height:100vh;padding:22px 16px 40px;color:#0f172a}
+.wrap{max-width:640px;margin:0 auto}
+.brand{color:#fff;text-align:center;margin:10px 0 18px}.brand h1{margin:0;font-size:30px}.brand p{margin:4px 0 0;color:#ddd6fe}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.crumb{color:#7c3aed;font-weight:700;font-size:14px}
+h2{margin:8px 0 4px;font-size:24px}
+.body{white-space:pre-wrap;line-height:1.8;font-size:16px;color:#334155;margin-top:14px}
+img{width:100%;border-radius:14px;margin-top:14px}
+.foot{color:#e0e7ff;text-align:center;font-size:13px;margin-top:18px;line-height:1.7}
+.err{text-align:center;color:#64748b;padding:30px 10px}
+</style></head><body><div class="wrap">
+<div class="brand"><h1>📓 নোটখাতা</h1><p>বই › বিষয় › টপিক — সব নোট সাজানো</p></div>
+<div class="card" id="card"><div class="err">নোট আনা হচ্ছে…</div></div>
+<div class="foot">এই নোটটা নোটখাতা অ্যাপ থেকে শেয়ার করা হয়েছে।<br>অ্যাপে কোড দিয়েও নোটটা নিজের খাতায় আনা যাবে।</div>
+</div>
+<script>
+const code=new URLSearchParams(location.search).get('n')||'';
+async function topic(c){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('studynotes:'+c));
+ return 'sh-'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);}
+(async()=>{const card=document.getElementById('card');
+ try{
+  if(!/^[A-Za-z0-9]{6}$/.test(code))throw 0;
+  const url='https://secret-hangout-default-rtdb.firebaseio.com/'+await topic(code)+'/0000000000001-b17bd001.json';
+  const rec=await fetch(url).then(r=>r.json());if(!rec||!rec.m)throw 0;
+  const d=JSON.parse(rec.m);
+  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  document.title=d.title+' — নোটখাতা';
+  card.innerHTML='<div class="crumb">📖 '+esc(d.book)+' › '+esc(d.subject)+' › '+esc(d.topic)+'</div>'
+   +'<h2>'+esc(d.title)+'</h2>'
+   +(d.img?'<img src="'+d.img+'" alt="নোটের ছবি">':'')
+   +(d.body?'<div class="body">'+esc(d.body)+'</div>':'');
+ }catch(e){card.innerHTML='<div class="err">😕 এই লিংকে নোট পাওয়া গেল না।<br>লিংকটা ঠিক আছে কিনা দেখো।</div>';}
+})();
+</script></body></html>
