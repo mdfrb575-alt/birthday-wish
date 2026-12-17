@@ -450,6 +450,8 @@ public class MainActivity extends Activity {
     body.addView(bioB,lp(-1,dp(50),10));bioB.setOnClickListener(v->showBiology());
     Button chemB=btn("⚗️ রসায়ন — মোল, pH, জারণ-বিজারণ, জৈব রসায়ন এক জায়গায়",Color.WHITE,0xFF0369A1);
     body.addView(chemB,lp(-1,dp(50),10));chemB.setOnClickListener(v->showChemistry());
+    Button physB=btn("🚀 পদার্থবিজ্ঞান — ভেক্টর, বল, শক্তি, তড়িৎ, আলো এক জায়গায়",Color.WHITE,0xFF4338CA);
+    body.addView(physB,lp(-1,dp(50),10));physB.setOnClickListener(v->showPhysics());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2238,7 +2240,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.2.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.3.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2273,6 +2275,7 @@ public class MainActivity extends Activity {
         +"• 📖 বাংলা ব্যাকরণ: ধ্বনি-বর্ণ, শব্দ, সমাস, কারক, সন্ধি, উপসর্গ, প্রত্যয় ও বাক্যের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧬 জীববিজ্ঞান: কোষ, জিনতত্ত্ব, মানবদেহ, উদ্ভিদ ও পরিবেশের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• ⚗️ রসায়ন: মোল, দ্রবণ, pH, জারণ-বিজারণ ও জৈব রসায়নের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🚀 পদার্থবিজ্ঞান: ভেক্টর, নিউটনীয় বলবিদ্যা, শক্তি, তড়িৎ, আলো ও আধুনিক পদার্থের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -3641,6 +3644,108 @@ public class MainActivity extends Activity {
     root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — হিসাবের ধাপ ও ব্যতিক্রমের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
     setContentView(sv);
   }
+
+  // ---------- v4.3.0: Physics quick revision ----------
+  static final String[][] PHYSICS={
+    {"ভেক্টর","ভেক্টরের উপাংশ ও লব্ধি","ভেক্টর A-এর উপাংশ Ax = A cosθ, Ay = A sinθ। দুই ভেক্টরের লব্ধির মান R = √(A²+B²+2AB cosθ); একই দিকে θ=0 হলে R=A+B, বিপরীত দিকে R=|A−B|।"},
+    {"ভেক্টর","ডট ও ক্রস গুণফল","ডট: A·B = AB cosθ (স্কেলার; লম্ব হলে ০)। ক্রস: |A×B| = AB sinθ, দিক ডান-হাত নিয়মে; সমান্তরাল হলে ০। কাজ W = F·s ডট গুণফল, টর্ক τ = r×F ক্রস গুণফল।"},
+    {"নিউটনীয় বলবিদ্যা","নিউটনের সূত্র ও ভরবেগ","F = ma; ভরবেগ p = mv। বল = ভরবেগের পরিবর্তনের হার, ঘাত J = FΔt = Δp। বাইরের বল না থাকলে মোট ভরবেগ সংরক্ষিত থাকে (সংঘর্ষ/বিস্ফোরণ)।"},
+    {"নিউটনীয় বলবিদ্যা","ঘর্ষণ বল","স্থির ঘর্ষণের সর্বোচ্চ মান fs(max) = μsN, গতীয় ঘর্ষণ fk = μkN; সাধারণত μs > μk। ঘর্ষণ সবসময় আপেক্ষিক গতির বিপরীতে কাজ করে, ক্ষেত্রফলের ওপর নির্ভর করে না।"},
+    {"নিউটনীয় বলবিদ্যা","বৃত্তীয় গতি ও কেন্দ্রমুখী বল","কেন্দ্রমুখী ত্বরণ a = v²/r = ω²r, বল F = mv²/r — সবসময় কেন্দ্রের দিকে। ব্যাংকিং কোণ tanθ = v²/(rg)। কৌণিক বেগ ω = 2π/T = 2πf।"},
+    {"কাজ, শক্তি ও ক্ষমতা","কাজ ও গতিশক্তি উপপাদ্য","কাজ W = Fs cosθ। গতিশক্তি Ek = ½mv², বিভবশক্তি Ep = mgh। মোট কাজ = গতিশক্তির পরিবর্তন। ক্ষমতা P = W/t = Fv।"},
+    {"কাজ, শক্তি ও ক্ষমতা","শক্তির সংরক্ষণ ও সংঘর্ষ","ঘর্ষণ না থাকলে Ek+Ep ধ্রুব থাকে। স্থিতিস্থাপক সংঘর্ষে ভরবেগ ও গতিশক্তি দুটোই সংরক্ষিত; অস্থিতিস্থাপকে শুধু ভরবেগ সংরক্ষিত, কিছু শক্তি তাপ/শব্দে যায়।"},
+    {"মহাকর্ষ ও অভিকর্ষ","মহাকর্ষ সূত্র ও g-এর পরিবর্তন","F = G m₁m₂/r², G = 6.67×10⁻¹¹ Nm²/kg²। উচ্চতায় g কমে: g' = g(R/(R+h))²; গভীরতায় g' = g(1−d/R)। মেরুতে g বেশি, বিষুবে কম।"},
+    {"মহাকর্ষ ও অভিকর্ষ","মুক্তিবেগ ও কৃত্রিম উপগ্রহ","মুক্তিবেগ ve = √(2gR) ≈ 11.2 km/s (পৃথিবী)। নিকট কক্ষপথে উপগ্রহের বেগ v = √(gR) ≈ 7.9 km/s; কেপলারের সূত্র T² ∝ r³।"},
+    {"পর্যায়বৃত্ত গতি","সরল ছন্দিত গতি (SHM)","সরণ x = A sin(ωt+φ), সর্বোচ্চ বেগ vmax = ωA, সর্বোচ্চ ত্বরণ amax = ω²A। সরল দোলকের পর্যায়কাল T = 2π√(L/g); স্প্রিংয়ের T = 2π√(m/k)।"},
+    {"পর্যায়বৃত্ত গতি","তরঙ্গ ও শব্দ","v = fλ। শব্দের বেগ বাতাসে ≈ 332 m/s (0°C-এ), তাপমাত্রা বাড়লে বাড়ে। বিট কম্পাঙ্ক = দুই কম্পাঙ্কের পার্থক্য। ডপলার ক্রিয়ায় উৎস কাছে এলে কম্পাঙ্ক বাড়ে।"},
+    {"তাপ ও গ্যাস","তাপগতিবিদ্যার প্রথম সূত্র","ΔQ = ΔU + ΔW — দেওয়া তাপ = অভ্যন্তরীণ শক্তির বৃদ্ধি + কৃত কাজ। সমোষ্ণ প্রক্রিয়ায় ΔU=0, রুদ্ধতাপীয় প্রক্রিয়ায় ΔQ=0। কার্নো দক্ষতা η = 1 − T₂/T₁ (কেলভিনে)।"},
+    {"তাপ ও গ্যাস","গ্যাসের গতিতত্ত্ব","PV = nRT; অণুর গড় গতিশক্তি = (3/2)kT — শুধু তাপমাত্রার ওপর নির্ভর করে। rms বেগ vrms = √(3RT/M)। তাপমাত্রা অবশ্যই কেলভিনে নিতে হয়।"},
+    {"স্থির তড়িৎ","কুলম্ব সূত্র ও তড়িৎ ক্ষেত্র","F = (1/4πε₀)·q₁q₂/r²। ক্ষেত্র প্রাবল্য E = F/q; বিন্দু চার্জের জন্য E = (1/4πε₀)·q/r²। বিভব V = (1/4πε₀)·q/r, আর E = −dV/dr।"},
+    {"স্থির তড়িৎ","ধারক ও ধারকত্ব","C = Q/V; সমান্তরাল পাত ধারক C = ε₀A/d। সঞ্চিত শক্তি U = ½CV²। শ্রেণিতে 1/C = Σ1/Cᵢ, সমান্তরালে C = ΣCᵢ (রোধের ঠিক উল্টো)।"},
+    {"চল তড়িৎ","ওহম সূত্র ও রোধ","V = IR; রোধ R = ρL/A। শ্রেণিতে R = ΣRᵢ (তড়িৎপ্রবাহ একই), সমান্তরালে 1/R = Σ1/Rᵢ (বিভব একই)। তাপশক্তি H = I²Rt, ক্ষমতা P = VI = I²R।"},
+    {"চল তড়িৎ","কিরশফ সূত্র ও হুইটস্টোন ব্রিজ","সংযোগবিন্দুতে আগত প্রবাহের যোগফল = নির্গত প্রবাহের যোগফল; বদ্ধ লুপে বিভব পরিবর্তনের বীজগাণিতিক যোগফল শূন্য। ব্রিজে ভারসাম্যে P/Q = R/S, গ্যালভানোমিটারে প্রবাহ শূন্য।"},
+    {"চুম্বক ও আবেশ","চৌম্বক বল ও লরেঞ্জ বল","চার্জের ওপর বল F = qvB sinθ, দিক v ও B দুটোরই লম্ব। তারের ওপর বল F = BIL sinθ। বৃত্তীয় পথের ব্যাসার্ধ r = mv/(qB)।"},
+    {"চুম্বক ও আবেশ","ফ্যারাডে ও লেঞ্জের সূত্র","আবিষ্ট emf e = −N·ΔΦ/Δt; ঋণাত্মক চিহ্ন লেঞ্জের সূত্র — আবিষ্ট প্রবাহ চুম্বক ফ্লাক্সের পরিবর্তনকে বাধা দেয়। স্ব-আবেশে e = −L·dI/dt।"},
+    {"জ্যামিতিক আলোকবিজ্ঞান","প্রতিসরণ ও পূর্ণ অভ্যন্তরীণ প্রতিফলন","স্নেলের সূত্র: n₁ sinθ₁ = n₂ sinθ₂। ঘন থেকে লঘু মাধ্যমে সংকট কোণ sinθc = n₂/n₁; আপতন কোণ এর বেশি হলে পূর্ণ অভ্যন্তরীণ প্রতিফলন (অপটিক্যাল ফাইবার)।"},
+    {"জ্যামিতিক আলোকবিজ্ঞান","লেন্স ও ক্ষমতা","লেন্স সূত্র 1/f = 1/v − 1/u (চিহ্নের নিয়ম মেনে)। ক্ষমতা P = 1/f (মিটারে), একক ডায়োপ্টার। বিবর্ধন m = v/u। উত্তল লেন্সের f ধনাত্মক, অবতলের ঋণাত্মক।"},
+    {"ভৌত আলোকবিজ্ঞান","ব্যতিচার ও অপবর্তন","ইয়ংয়ের দ্বি-চিরে ডোরা প্রস্থ β = λD/d। গঠনমূলক ব্যতিচারে পথ-পার্থক্য = nλ, ধ্বংসাত্মকে = (2n−1)λ/2। একক চিরে প্রথম সর্বনিম্ন: a sinθ = λ।"},
+    {"আধুনিক পদার্থবিজ্ঞান","আলোক তড়িৎ ক্রিয়া ও ডি ব্রগলি","আইনস্টাইন: hf = φ + Ek(max); কম্পাঙ্ক থ্রেশহোল্ডের নিচে হলে তীব্রতা যতই হোক ইলেকট্রন বের হয় না। ডি ব্রগলি তরঙ্গদৈর্ঘ্য λ = h/(mv)।"},
+    {"আধুনিক পদার্থবিজ্ঞান","পরমাণু, তেজস্ক্রিয়তা ও সেমিকন্ডাক্টর","হাইড্রোজেনের শক্তিস্তর En = −13.6/n² eV। অর্ধায়ুতে তেজস্ক্রিয় পরমাণু অর্ধেক হয়: N = N₀(½)^(t/T½)। p-n জাংশন একদিকে প্রবাহ দেয় (রেক্টিফায়ার); ট্রানজিস্টরে কারেন্ট গেইন β = Ic/Ib।"}
+  };
+  String physCat="সব", physQuery=""; boolean physAnswer=false; int physQuiz=-1;
+  void showPhysics(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🚀 পদার্থবিজ্ঞান",22,NAVY,true));
+    root.addView(tv("HSC পদার্থবিজ্ঞানের দরকারি ধারণা ও সূত্র এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 ভেক্টর, ভরবেগ, ওহম… খুঁজুন");
+    search.setText(physQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){physQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showPhysics());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:PHYSICS)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(physCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(physCat)?grad(0xFF4338CA,PURPLE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{physCat=c;showPhysics();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF4338CA,0xFF6D28D9,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(physQuiz>=0){String[] g=PHYSICS[physQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — ধারণাটা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(physAnswer)q.addView(tv(g[2],14,0xFFE0E7FF,false),lp(-1,-2,8));
+      Button ans=btn(physAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF4338CA);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{physAnswer=!physAnswer;showPhysics();});}
+    Button rnd=btn(physQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF4338CA);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{physQuiz=new Random().nextInt(PHYSICS.length);physAnswer=false;showPhysics();});
+    int shown=0;
+    for(String[] g:PHYSICS){
+      if(!physCat.equals("সব")&&!g[0].equals(physCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:physQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF4338CA,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","পদার্থবিজ্ঞান");
+        n.put("subject","পদার্থবিজ্ঞান");n.put("topic",g[0]);n.put("title","🚀 "+g[1]);
+        n.put("body",g[2]);n.put("tags","পদার্থবিজ্ঞান,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF4338CA);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("physics",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("physics",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — সূত্রের শর্ত ও চিহ্নের নিয়মের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
