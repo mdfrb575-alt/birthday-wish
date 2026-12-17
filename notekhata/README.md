@@ -9,6 +9,9 @@
 - শেয়ার লিংক: নোট compress করে ফ্রি cloud (Firebase RTDB)-এ ওঠে, ৬ অক্ষরের কোডসহ লিংক তৈরি হয়
 - কোড দিয়ে অন্যের নোট নিজের খাতায় আনা
 - Google Drive-এ share করে রাখা (নিজের 15 GB ফ্রি storage)
+- ছবি PDF-এর মতো খোলা: full zoom, লেখা স্পষ্ট, crop/rotate/brightness/contrast, আঙুল দিয়ে আঁকা
+- আঁকার বোর্ড (universal, zoom in/out, রং/মোটা-চিকন/eraser/undo/redo)
+- PDF export করে পাঠানো, Trash থেকে ফেরানো, sort, লেখার আকার A−/A＋, storage হিসাব, pin, duplicate, backup/restore
 
 ## সৎ সীমাবদ্ধতা
 - শুধু ফোনের storage দিয়ে লিংক হয় না — লিংকের জন্য cloud লাগেই
@@ -16,7 +19,7 @@
 - সরাসরি Drive auto-save-এর জন্য Google OAuth সেটআপ লাগবে (এখনো করা হয়নি)
 
 ## Build
-`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.0.0.apk`।
+`bash build.sh` — JDK 17 + Android build-tools 34 লাগবে। APK তৈরি হয় `../notekhata-1.1.0.apk`।
 Launcher icon build-এর সময় `res/mipmap-xxxhdpi/ic_launcher.png`-এ রাখতে হয়।
 
 Package: `com.plabon.studynotes` · minSdk 24 · targetSdk 34

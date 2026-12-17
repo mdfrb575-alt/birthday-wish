@@ -18,7 +18,7 @@ public class ShareProvider extends ContentProvider {
     File f=fileFor(uri); MatrixCursor c=new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE});
     c.addRow(new Object[]{f.getName(), f.length()}); return c;
   }
-  public String getType(Uri uri){ return uri.toString().endsWith(".txt")?"text/plain":"image/jpeg"; }
+  public String getType(Uri uri){ String u=uri.toString();return u.endsWith(".txt")?"text/plain":u.endsWith(".pdf")?"application/pdf":u.endsWith(".json")?"application/json":"image/jpeg"; }
   public Uri insert(Uri u,ContentValues v){return null;}
   public int delete(Uri u,String s,String[] a){return 0;}
   public int update(Uri u,ContentValues v,String s,String[] a){return 0;}
