@@ -452,6 +452,10 @@ public class MainActivity extends Activity {
     body.addView(chemB,lp(-1,dp(50),10));chemB.setOnClickListener(v->showChemistry());
     Button physB=btn("🚀 পদার্থবিজ্ঞান — ভেক্টর, বল, শক্তি, তড়িৎ, আলো এক জায়গায়",Color.WHITE,0xFF4338CA);
     body.addView(physB,lp(-1,dp(50),10));physB.setOnClickListener(v->showPhysics());
+    Button mathB=btn("📐 উচ্চতর গণিত — ম্যাট্রিক্স, ক্যালকুলাস, জটিল সংখ্যা এক জায়গায়",Color.WHITE,0xFFBE123C);
+    body.addView(mathB,lp(-1,dp(50),10));mathB.setOnClickListener(v->showHigherMath());
+    Button ictRevB=btn("🌐 ICT — নেটওয়ার্ক, HTML, C প্রোগ্রামিং, ডাটাবেস এক জায়গায়",Color.WHITE,0xFF0F766E);
+    body.addView(ictRevB,lp(-1,dp(50),10));ictRevB.setOnClickListener(v->showIctRevision());
     long lastBackup=prefs().getLong("lastBackupAt",0);
     if(list().size()>=3&&(lastBackup==0||System.currentTimeMillis()-lastBackup>7*86400000L)){
       LinearLayout bc=row();bc.setBackground(grad(0xFFB45309,AMBER,16));pad(bc,16,14,16,14);body.addView(bc,lp(-1,-2,10));
@@ -2240,7 +2244,7 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
   void showInfo(){
-    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.3.0 — কীভাবে কাজ করে")
+    new AlertDialog.Builder(this).setTitle("নোটখাতা v4.5.0 — কীভাবে কাজ করে")
       .setMessage("• নোট সাজানো থাকে: বই › বিষয় › টপিক\n"
         +"• টাইপ করে, ছবি তুলে বা গ্যালারি থেকে নোট রাখা যায়\n"
         +"• নোট ফোনেই সেভ থাকে — internet ছাড়াও পড়া যায়\n"
@@ -2276,6 +2280,8 @@ public class MainActivity extends Activity {
         +"• 🧬 জীববিজ্ঞান: কোষ, জিনতত্ত্ব, মানবদেহ, উদ্ভিদ ও পরিবেশের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• ⚗️ রসায়ন: মোল, দ্রবণ, pH, জারণ-বিজারণ ও জৈব রসায়নের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🚀 পদার্থবিজ্ঞান: ভেক্টর, নিউটনীয় বলবিদ্যা, শক্তি, তড়িৎ, আলো ও আধুনিক পদার্থের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 📐 উচ্চতর গণিত: ম্যাট্রিক্স, সরলরেখা, ত্রিকোণমিতি, অন্তরীকরণ, যোগজীকরণ ও জটিল সংখ্যার quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
+        +"• 🌐 ICT: নেটওয়ার্ক, সংখ্যা পদ্ধতি, HTML, C প্রোগ্রামিং ও ডাটাবেসের quick revision — খোঁজা, কপি, নোটে সেভ আর এলোমেলো প্রশ্নে নিজেকে যাচাই করা যায়\n"
         +"• 🧭 পরীক্ষার প্রস্তুতি: বাকি অধ্যায়, বাকি ভুল, due revision আর কঠিন/গুরুত্বপূর্ণ নোট মিলিয়ে দিন অনুযায়ী revision plan বানানো যায় — plan নোটে সেভ বা কপি করা যায়; সঙ্গে পরীক্ষার হলের checklist\n"
         +"• 🔐 অ্যাপ lock: ৪ সংখ্যার PIN বসালে অ্যাপ খুললেই PIN লাগবে (হোম থেকে বসানো/বদলানো/বন্ধ করা যায়)\n\n"
         +"সৎ সীমাবদ্ধতা:\n"
@@ -3746,6 +3752,208 @@ public class MainActivity extends Activity {
     setContentView(sv);
   }
 
+
+  // ---------- v4.4.0: Higher Math quick revision ----------
+  static final String[][] HIGHER_MATH={
+    {"ম্যাট্রিক্স ও নির্ণায়ক","ম্যাট্রিক্স গুণ ও বিপরীত ম্যাট্রিক্স","AB-এর (i,j) উপাদান = A-এর i-তম সারি ও B-এর j-তম কলামের ডট গুণফল। সাধারণত AB ≠ BA। 2×2 ম্যাট্রিক্স [[a,b],[c,d]]-এর বিপরীত = 1/(ad−bc) [[d,−b],[−c,a]], যেখানে ad−bc ≠ 0।"},
+    {"ম্যাট্রিক্স ও নির্ণায়ক","নির্ণায়কের ধর্ম","সারি/কলাম অদলবদল করলে চিহ্ন বদলায়; দুটি সারি একই হলে মান 0; একটি সারিকে k দিয়ে গুণ করলে নির্ণায়ক k গুণ হয়। |AB| = |A||B| এবং |A⁻¹| = 1/|A|।"},
+    {"সরলরেখা ও বৃত্ত","সরলরেখার সমীকরণ ও দূরত্ব","ঢাল m, y-ছেদ c হলে y = mx+c। দুটি বিন্দু দিয়ে ঢাল m=(y₂−y₁)/(x₂−x₁)। ax+by+c=0 রেখা থেকে (x₁,y₁)-এর লম্ব দূরত্ব = |ax₁+by₁+c|/√(a²+b²)। সমান্তরাল রেখার ঢাল সমান, লম্ব হলে m₁m₂=−1।"},
+    {"সরলরেখা ও বৃত্ত","বৃত্তের সমীকরণ ও স্পর্শক","কেন্দ্র (h,k), ব্যাসার্ধ r হলে (x−h)²+(y−k)²=r²। x²+y²+2gx+2fy+c=0-এর কেন্দ্র (−g,−f), ব্যাসার্ধ √(g²+f²−c)। বৃত্তের কোনো বিন্দুতে স্পর্শক ওই বিন্দুগামী ব্যাসার্ধের ওপর লম্ব।"},
+    {"ত্রিকোণমিতি","মৌলিক অভেদ ও যৌগিক কোণ","sin²θ+cos²θ=1, 1+tan²θ=sec²θ, 1+cot²θ=cosec²θ। sin(A±B)=sinA cosB ± cosA sinB; cos(A±B)=cosA cosB ∓ sinA sinB; tan(A±B)=(tanA±tanB)/(1∓tanA tanB)।"},
+    {"ত্রিকোণমিতি","দ্বিগুণ কোণ ও ত্রিভুজের সূত্র","sin2θ=2sinθcosθ, cos2θ=cos²θ−sin²θ=2cos²θ−1=1−2sin²θ, tan2θ=2tanθ/(1−tan²θ)। ত্রিভুজে a/sinA=b/sinB=c/sinC=2R এবং cosA=(b²+c²−a²)/(2bc)।"},
+    {"অন্তরীকরণ","মৌলিক অন্তরজ ও chain rule","d/dx(xⁿ)=nxⁿ⁻¹, d/dx(eˣ)=eˣ, d/dx(ln x)=1/x, d/dx(sin x)=cos x, d/dx(cos x)=−sin x। যৌগিক ফাংশনে dy/dx=(dy/du)(du/dx); গুণফলে (uv)'=u'v+uv', ভাগফলে (u/v)'=(u'v−uv')/v²।"},
+    {"অন্তরীকরণ","সর্বোচ্চ-সর্বনিম্ন ও স্পর্শকের ঢাল","বক্ররেখায় স্পর্শকের ঢাল dy/dx। স্থির বিন্দুতে dy/dx=0; d²y/dx²>0 হলে সর্বনিম্ন, <0 হলে সর্বোচ্চ। হার-সংক্রান্ত অঙ্কে আগে সম্পর্ক লিখে সময়ের সাপেক্ষে অন্তরীকরণ করো।"},
+    {"যোগজীকরণ","মৌলিক যোগজ ও substitution","∫xⁿdx=xⁿ⁺¹/(n+1)+c (n≠−1), ∫1/x dx=ln|x|+c, ∫eˣdx=eˣ+c, ∫sin x dx=−cos x+c, ∫cos x dx=sin x+c। ভেতরের ফাংশনের অন্তরজ থাকলে u-substitution; ∫f'(x)/f(x)dx=ln|f(x)|+c।"},
+    {"যোগজীকরণ","নির্দিষ্ট যোগজ, ক্ষেত্রফল ও by parts","∫ₐᵇ f(x)dx=F(b)−F(a)। x-অক্ষের ওপরে ক্ষেত্রফল ∫ₐᵇ y dx; অক্ষের নিচে থাকলে চিহ্ন খেয়াল করো। By parts: ∫u dv=uv−∫v du — সাধারণত ln, বহুপদী, ত্রিকোণমিতিক/সূচকীয়ের ক্রম ভেবে u বেছে নাও।"},
+    {"জটিল সংখ্যা","মডুলাস, আর্গুমেন্ট ও পোলার রূপ","z=x+iy হলে |z|=√(x²+y²), arg z=tan⁻¹(y/x) (চতুর্ভাগ অনুযায়ী)। পোলার রূপ z=r(cosθ+i sinθ)=reⁱᶿ। গুণে মডুলাস গুণ হয় ও আর্গুমেন্ট যোগ হয়; অনুবন্ধী z̄=x−iy, z·z̄=|z|²।"},
+    {"জটিল সংখ্যা","De Moivre ও এককের ঘনমূল","(cosθ+i sinθ)ⁿ=cos nθ+i sin nθ। এককের ঘনমূল 1, ω, ω²; যেখানে 1+ω+ω²=0 এবং ω³=1। i-এর ঘাত চক্রাকারে ঘোরে: i, −1, −i, 1।"},
+    {"বহুপদী ও সমীকরণ","মূল ও সহগের সম্পর্ক","ax²+bx+c=0-এর মূল α,β হলে α+β=−b/a, αβ=c/a; নির্ণায়ক D=b²−4ac। D>0 হলে বাস্তব ও অসমান, D=0 হলে সমান, D<0 হলে জটিল মূল। ঘন সমীকরণে মূলত্রয়ের যোগফল=−(x²-এর সহগ)/(x³-এর সহগ)।"},
+    {"বহুপদী ও সমীকরণ","ভাগশেষ ও উৎপাদক উপপাদ্য","f(x)-কে (x−a) দিয়ে ভাগ করলে ভাগশেষ f(a)। f(a)=0 হলে (x−a) একটি উৎপাদক। মূল বের করার সময় সম্ভাব্য পূর্ণসংখ্যা মূল ধরে synthetic division করলে দ্রুত হয়।"},
+    {"কণিক","পরাবৃত্ত (Parabola)","y²=4ax-এর শীর্ষ (0,0), ফোকাস (a,0), নিয়ামক x=−a, অক্ষ y=0। x²=4ay হলে ফোকাস (0,a), নিয়ামক y=−a। ল্যাটাস রেক্টামের দৈর্ঘ্য 4a।"},
+    {"কণিক","উপবৃত্ত ও অধিবৃত্ত","উপবৃত্ত x²/a²+y²/b²=1 (a>b): উৎকেন্দ্রিকতা e=√(1−b²/a²), ফোকাস (±ae,0)। অধিবৃত্ত x²/a²−y²/b²=1: e=√(1+b²/a²), অসীমতট y=±(b/a)x।"},
+    {"বিন্যাস ও সমাবেশ","বিন্যাস, সমাবেশ ও দ্বিপদ বিস্তৃতি","ⁿPᵣ=n!/(n−r)!, ⁿCᵣ=n!/[r!(n−r)!]। (1+x)ⁿ-এর সাধারণ পদ Tᵣ₊₁=ⁿCᵣxʳ। ক্রম গুরুত্বপূর্ণ হলে বিন্যাস, শুধু বাছাই হলে সমাবেশ।"},
+    {"সম্ভাবনা","সম্ভাবনার যোগ ও গুণ সূত্র","P(A∪B)=P(A)+P(B)−P(A∩B)। স্বাধীন ঘটনায় P(A∩B)=P(A)P(B)। শর্তাধীন সম্ভাবনা P(A|B)=P(A∩B)/P(B)। অন্তত একটি = 1 − একটিও নয়।"},
+    {"স্থিতিবিদ্যা","বলের লব্ধি ও সাম্য","দুটি বল P,Q-এর মধ্যবর্তী কোণ θ হলে লব্ধি R=√(P²+Q²+2PQcosθ)। সাম্যে ΣFx=0, ΣFy=0 এবং মোট ভ্রামক শূন্য। ল্যামির উপপাদ্য: P/sinα=Q/sinβ=R/sinγ।"},
+    {"গতিবিদ্যা","প্রাস ও আপেক্ষিক বেগ","প্রাসে অনুভূমিক বেগ ধ্রুব, উল্লম্ব ত্বরণ g নিচের দিকে। পাল্লা R=u²sin2θ/g (সর্বোচ্চ 45°-এ), সর্বোচ্চ উচ্চতা H=u²sin²θ/(2g), উড্ডয়নকাল T=2usinθ/g।"},
+    {"ফাংশন ও সীমা","ডোমেইন, রেঞ্জ ও সীমা","ভগ্নাংশে হর ≠0, বর্গমূলে ভেতরের রাশি ≥0, ln-এর ভেতরে >0। lim(x→0) sin x/x=1, lim(x→0)(eˣ−1)/x=1, lim(x→0) ln(1+x)/x=1 (x রেডিয়ানে)।"},
+    {"ফাংশন ও সীমা","অবিচ্ছিন্নতা ও বিপরীত ফাংশন","x=a-তে অবিচ্ছিন্ন হতে lim(x→a⁻)f(x)=lim(x→a⁺)f(x)=f(a) লাগবে। বিপরীত ফাংশন পেতে y=f(x)-এ x ও y বদলে x-এর জন্য সমাধান করো; ডোমেইন ও রেঞ্জ পরস্পর বদলে যায়।"},
+    {"যোগজের প্রয়োগ","বক্ররেখার দৈর্ঘ্য ও ঘূর্ণন আয়তন","y=f(x)-এর চাপের দৈর্ঘ্য L=∫ₐᵇ√(1+(dy/dx)²)dx। x-অক্ষের চারদিকে ঘোরালে আয়তন V=π∫ₐᵇ y²dx; y-অক্ষের চারদিকে V=π∫ x²dy।"},
+    {"অন্তরীকরণের প্রয়োগ","আনুমানিক মান ও পরিবর্তনের হার","ছোট পরিবর্তনে Δy≈(dy/dx)Δx। সম্পর্কিত হারের অঙ্কে চলকগুলোর সম্পর্ক লিখে t-এর সাপেক্ষে অন্তরীকরণ করে জানা মান বসাও; একক ও চিহ্ন (বাড়ছে/কমছে) যাচাই করো।"}
+  };
+  String mathCat="সব", mathQuery=""; boolean mathAnswer=false; int mathQuiz=-1;
+  void showHigherMath(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  📐 উচ্চতর গণিত",22,NAVY,true));
+    root.addView(tv("HSC উচ্চতর গণিতের দরকারি সূত্র ও ধারণা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 ম্যাট্রিক্স, যোগজ, জটিল সংখ্যা… খুঁজুন");
+    search.setText(mathQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){mathQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showHigherMath());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:HIGHER_MATH)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(mathCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(mathCat)?grad(0xFFBE123C,PURPLE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{mathCat=c;showHigherMath();});}
+    LinearLayout q=col();q.setBackground(grad(0xFFBE123C,0xFF9D174D,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(mathQuiz>=0){String[] g=HIGHER_MATH[mathQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — সূত্র/নিয়মটা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(mathAnswer)q.addView(tv(g[2],14,0xFFFFE4E6,false),lp(-1,-2,8));
+      Button ans=btn(mathAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFFBE123C);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{mathAnswer=!mathAnswer;showHigherMath();});}
+    Button rnd=btn(mathQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFFBE123C);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{mathQuiz=new Random().nextInt(HIGHER_MATH.length);mathAnswer=false;showHigherMath();});
+    int shown=0;
+    for(String[] g:HIGHER_MATH){
+      if(!mathCat.equals("সব")&&!g[0].equals(mathCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:mathQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFFBE123C,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","উচ্চতর গণিত");
+        n.put("subject","উচ্চতর গণিত");n.put("topic",g[0]);n.put("title","📐 "+g[1]);
+        n.put("body",g[2]);n.put("tags","উচ্চতর গণিত,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFFBE123C);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("higher-math",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("higher-math",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — সূত্রের শর্ত, ডোমেইন ও ব্যতিক্রমের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
+
+  // ---------- v4.5.0: ICT quick revision ----------
+  static final String[][] ICT_REVISION={
+    {"বিশ্ব ও বাংলাদেশ","ভার্চুয়াল রিয়েলিটি ও AI","VR-এ কম্পিউটার-তৈরি ত্রিমাত্রিক পরিবেশে ব্যবহারকারী নিজেকে উপস্থিত মনে করে; AR বাস্তব দৃশ্যের ওপর ডিজিটাল তথ্য বসায়। AI মানুষের মতো শেখা, সিদ্ধান্ত ও ভাষা বোঝার কাজ অনুকরণ করে; রোবটিক্সে সেন্সর ও অ্যাকচুয়েটর দিয়ে যন্ত্র পরিবেশ বুঝে কাজ করে।"},
+    {"বিশ্ব ও বাংলাদেশ","বায়োমেট্রিক্স ও বায়োইনফরমেটিক্স","বায়োমেট্রিক্সে ফিঙ্গারপ্রিন্ট, মুখ, আইরিস বা কণ্ঠের মতো শারীরিক বৈশিষ্ট্যে পরিচয় যাচাই হয়। বায়োইনফরমেটিক্সে DNA/প্রোটিনের বিশাল তথ্য কম্পিউটারে বিশ্লেষণ করা হয়; জিনোম সিকোয়েন্সিং ও ওষুধ আবিষ্কারে এটি কাজে লাগে।"},
+    {"বিশ্ব ও বাংলাদেশ","ন্যানোটেকনোলজি ও ক্রায়োসার্জারি","ন্যানোটেকনোলজি ১–১০০ ন্যানোমিটার মাপের উপাদান নিয়ে কাজ করে—ইলেকট্রনিক্স, চিকিৎসা ও আবরণে ব্যবহার হয়। ক্রায়োসার্জারিতে অতিরিক্ত ঠান্ডায় (তরল নাইট্রোজেন) অস্বাভাবিক কোষ ধ্বংস করা হয়; এটি সব রোগের চিকিৎসা নয়, বিশেষ ক্ষেত্রে ব্যবহৃত হয়।"},
+    {"বিশ্ব ও বাংলাদেশ","ই-কমার্স, ই-গভর্ন্যান্স ও ক্লাউড","ই-কমার্সে অনলাইনে কেনাবেচা, ই-গভর্ন্যান্সে সরকারি সেবা ডিজিটালভাবে পাওয়া যায়। ক্লাউড কম্পিউটিংয়ে ইন্টারনেটের মাধ্যমে সার্ভার, স্টোরেজ ও সফটওয়্যার ভাড়া/সেবা হিসেবে ব্যবহার হয়; নিজের যন্ত্রে সব রাখতে হয় না, তবে ইন্টারনেট ও নিরাপত্তা গুরুত্বপূর্ণ।"},
+    {"কমিউনিকেশন ও নেটওয়ার্ক","ব্যান্ডউইথ ও ডেটা ট্রান্সমিশন","ব্যান্ডউইথ হলো প্রতি সেকেন্ডে পাঠানো যায় এমন সর্বোচ্চ ডেটার পরিমাণ (bps)। সিমপ্লেক্সে একদিকে, হাফ-ডুপ্লেক্সে দুদিকে কিন্তু একসময়ে একদিকে, ফুল-ডুপ্লেক্সে একইসঙ্গে দুদিকে ডেটা যায়। সিরিয়াল ট্রান্সমিশনে বিট একে একে, প্যারালালে একসঙ্গে অনেক বিট যায়।"},
+    {"কমিউনিকেশন ও নেটওয়ার্ক","টপোলজি: বাস, স্টার, রিং, মেশ","বাসে একটি মূল কেবল; স্টারে সব নোড কেন্দ্রীয় সুইচ/হাবে যুক্ত—কেন্দ্র নষ্ট হলে নেটওয়ার্ক বন্ধ। রিংয়ে ডেটা বৃত্তাকারে ঘোরে; মেশে অনেক বিকল্প পথ থাকে বলে নির্ভরযোগ্য, তবে খরচ ও কেবল বেশি।"},
+    {"কমিউনিকেশন ও নেটওয়ার্ক","LAN, MAN, WAN ও মাধ্যম","LAN ছোট এলাকায়, MAN শহরজুড়ে, WAN দেশ/বিশ্বজুড়ে। টুইস্টেড পেয়ার সস্তা, কো-অ্যাক্সিয়াল বেশি ব্যান্ডউইথ, অপটিক্যাল ফাইবার আলোর গতিতে দ্রুত ও নয়েজমুক্ত। বেতারে রেডিও, মাইক্রোওয়েভ, ইনফ্রারেড ও স্যাটেলাইট ব্যবহৃত হয়।"},
+    {"কমিউনিকেশন ও নেটওয়ার্ক","মডেম, রাউটার, সুইচ ও IP","মডেম ডিজিটাল↔অ্যানালগ রূপান্তর করে; সুইচ একই LAN-এ MAC ঠিকানা দেখে ফ্রেম পাঠায়; রাউটার ভিন্ন নেটওয়ার্কের মধ্যে IP ঠিকানা দেখে পথ বেছে নেয়। IPv4 ৩২ বিট, IPv6 ১২৮ বিট। DNS ডোমেইন নামকে IP ঠিকানায় বদলায়।"},
+    {"সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস","বেস ও রূপান্তরের মূল নিয়ম","বাইনারি বেস ২ (0–1), অক্টাল ৮ (0–7), ডেসিমাল ১০ (0–9), হেক্সাডেসিমাল ১৬ (0–9, A–F)। অন্য বেস থেকে ডেসিমালে স্থানীয় মানের ঘাত দিয়ে যোগ; ডেসিমাল থেকে অন্য বেসে বারবার ভাগ করে ভাগশেষ উল্টো ক্রমে লেখা হয়।"},
+    {"সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস","বাইনারি যোগ ও 2's complement","বাইনারি যোগে 1+1=0, হাতে 1; 1+1+1=1, হাতে 1। ঋণাত্মক সংখ্যার 2's complement পেতে বিট উল্টে (1's complement) 1 যোগ করা হয়। 8-bit-এ −5 = 11111011; বিয়োগকে যোগে বদলে হিসাব করা যায়।"},
+    {"সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস","লজিক গেট ও বুলিয়ান সরলীকরণ","AND: দুটোই 1 হলে 1; OR: যেকোনো 1 হলে 1; NOT উল্টে দেয়; XOR: ভিন্ন হলে 1। NAND ও NOR universal gate—এগুলো দিয়েই সব গেট বানানো যায়। ডি মরগান: (A+B)'=A'B', (AB)'=A'+B'।"},
+    {"সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস","এনকোডার, ডিকোডার ও অ্যাডার","এনকোডার অনেক ইনপুটকে কম বিটের কোডে বদলায়; ডিকোডার কোড থেকে নির্দিষ্ট আউটপুট লাইন সক্রিয় করে। Half adder-এ Sum=A⊕B, Carry=AB; Full adder আগের Carry-ও নেয়। মাল্টিপ্লেক্সার অনেক ইনপুট থেকে একটি বেছে আউটপুটে দেয়।"},
+    {"ওয়েব ডিজাইন ও HTML","HTML কাঠামো ও ট্যাগ","HTML ডকুমেন্ট শুরু হয় <!DOCTYPE html> দিয়ে; <html>-এর ভিতরে <head> (শিরোনাম/meta) ও <body> (দৃশ্যমান অংশ)। বেশিরভাগ ট্যাগ জোড়ায় থাকে <p>…</p>; <br>, <hr>, <img> empty tag। Attribute ট্যাগের বাড়তি তথ্য দেয়, যেমন <img src=\"a.jpg\" alt=\"ছবি\">।"},
+    {"ওয়েব ডিজাইন ও HTML","লিংক, ছবি, তালিকা ও টেবিল","লিংক: <a href=\"URL\">লেখা</a>; ছবি: <img src=\"…\" alt=\"…\">। ক্রমযুক্ত তালিকা <ol><li>, অক্রম <ul><li>। টেবিলে <table>, সারি <tr>, শিরোনাম ঘর <th>, সাধারণ ঘর <td>; rowspan/colspan দিয়ে ঘর মেলানো যায়।"},
+    {"ওয়েব ডিজাইন ও HTML","ফর্ম ও ইনপুট","ফর্ম <form action=\"…\" method=\"get/post\"> দিয়ে তথ্য পাঠানো হয়। <input type=\"text/password/email/number/date/radio/checkbox/submit\">; radio-তে একটাই, checkbox-এ অনেকগুলো বাছাই যায়। GET-এ তথ্য URL-এ দেখা যায়, POST-এ body-তে যায়—পাসওয়ার্ডে POST উপযুক্ত।"},
+    {"ওয়েব ডিজাইন ও HTML","ওয়েবসাইট প্রকাশ ও ডোমেইন","ওয়েবপেজ সার্ভারে আপলোড (hosting) করে ডোমেইন নামের সঙ্গে যুক্ত করলে সবাই দেখতে পায়। URL-এ protocol (https), domain ও path থাকে। HTTPS এনক্রিপ্ট করা সংযোগ; HTTP সাধারণ। সার্চ ইঞ্জিন index করলে খুঁজে পাওয়া যায়, সময় লাগতে পারে।"},
+    {"প্রোগ্রামিং ভাষা (C)","ভেরিয়েবল, ডেটা টাইপ ও অপারেটর","C-তে int পূর্ণসংখ্যা, float/double দশমিক, char একটি অক্ষর। printf দিয়ে আউটপুট, scanf দিয়ে ইনপুট (%d, %f, %c)। % ভাগশেষ দেয় (শুধু পূর্ণসংখ্যায়)। == তুলনা, = মান বসানো—গুলিয়ে ফেললে ভুল হয়।"},
+    {"প্রোগ্রামিং ভাষা (C)","শর্ত: if-else ও switch","if (শর্ত) {…} else {…}—শর্ত সত্য (non-zero) হলে প্রথম অংশ চলে। একাধিক নির্দিষ্ট মান যাচাইয়ে switch-case সুবিধাজনক; প্রতিটি case-এর পর break না দিলে পরের case-ও চলবে। && মানে দুটোই, || মানে যেকোনো একটি, ! মানে উল্টো।"},
+    {"প্রোগ্রামিং ভাষা (C)","লুপ: for, while, do-while","for (শুরু; শর্ত; পরিবর্তন) নির্দিষ্ট বার ঘোরে। while আগে শর্ত যাচাই করে—একবারও নাও চলতে পারে; do-while অন্তত একবার চলে। break লুপ থামায়, continue বাকি অংশ বাদ দিয়ে পরের ঘূর্ণনে যায়। অসীম লুপ এড়াতে পরিবর্তন নিশ্চিত করো।"},
+    {"প্রোগ্রামিং ভাষা (C)","অ্যারে, ফাংশন ও অ্যালগরিদম","অ্যারে একই টাইপের অনেক মান রাখে, index শুরু 0 থেকে—int a[5]-এর শেষ উপাদান a[4]। ফাংশন কাজ ভাগ করে পুনঃব্যবহারযোগ্য করে; return দিয়ে মান ফেরত দেয়। অ্যালগরিদম ধাপে ধাপে সমাধান, ফ্লোচার্ট তার ছবি—শুরু/শেষ ডিম্বাকার, সিদ্ধান্ত রম্বস।"},
+    {"ডাটাবেস ম্যানেজমেন্ট","ডাটাবেস, টেবিল, রেকর্ড ও ফিল্ড","ডাটাবেস সংগঠিত তথ্যের সংগ্রহ; টেবিলে সারি = রেকর্ড, কলাম = ফিল্ড। DBMS (যেমন MySQL, MS Access) তথ্য সংরক্ষণ, খোঁজা, হালনাগাদ ও নিরাপত্তা সামলায়। একই তথ্য বারবার রাখলে redundancy বাড়ে ও অসঙ্গতি হয়।"},
+    {"ডাটাবেস ম্যানেজমেন্ট","Primary key, Foreign key ও সম্পর্ক","Primary key প্রতিটি রেকর্ডকে অনন্যভাবে চেনে—খালি (null) বা পুনরাবৃত্তি হয় না। Foreign key অন্য টেবিলের primary key-র দিকে নির্দেশ করে সম্পর্ক গড়ে। সম্পর্ক: one-to-one, one-to-many, many-to-many (মাঝের টেবিল লাগে)।"},
+    {"ডাটাবেস ম্যানেজমেন্ট","SQL: SELECT, INSERT, UPDATE, DELETE","SELECT নাম FROM ছাত্র WHERE শ্রেণি=12; — শর্তে তথ্য আনা। INSERT INTO টেবিল VALUES(…); নতুন রেকর্ড; UPDATE … SET … WHERE …; বদলানো; DELETE FROM … WHERE …; মোছা। WHERE ছাড়া UPDATE/DELETE সব রেকর্ডে লাগবে—সাবধান।"},
+    {"ডাটাবেস ম্যানেজমেন্ট","সর্ট, কুয়েরি, রিপোর্ট ও নিরাপত্তা","ORDER BY দিয়ে সাজানো, GROUP BY দিয়ে দলভিত্তিক হিসাব (COUNT, SUM, AVG)। কুয়েরি শর্তে তথ্য খোঁজে, রিপোর্ট ছাপানোর উপযোগী সাজায়, ফর্ম দিয়ে সহজে তথ্য ঢোকানো যায়। পাসওয়ার্ড, অনুমতি ও নিয়মিত backup ডাটাবেস নিরাপদ রাখে।"}
+  };
+  String ictCat="সব", ictQuery=""; boolean ictAnswer=false; int ictQuiz=-1;
+  void showIctRevision(){
+    ScrollView sv=new ScrollView(this);sv.setBackgroundColor(bgC());
+    LinearLayout root=col();pad(root,18,22,18,40);sv.addView(root);
+    LinearLayout hr=row();root.addView(hr);
+    Button back=btn("←",Color.WHITE,NAVY);back.setMinWidth(dp(48));back.setMinHeight(dp(48));hr.addView(back);
+    back.setOnClickListener(v->showHome());
+    hr.addView(tv("  🌐 ICT",22,NAVY,true));
+    root.addView(tv("HSC ICT-র দরকারি ধারণা এক জায়গায় — কার্ডে চাপ দিলে কপি, ‘নোটে সেভ’ দিলে নিজের খাতায় যাবে।",13,MUT,false),lp(-1,-2,8));
+    EditText search=new EditText(this);search.setHint("🔍 নেটওয়ার্ক, HTML, লুপ, SQL… খুঁজুন");
+    search.setText(ictQuery);search.setBackground(cardBg(cardC(),14));search.setTextColor(inkC());
+    search.setHintTextColor(mutC());search.setTextSize(15);pad(search,16,12,16,12);
+    root.addView(search,lp(-1,-2,12));
+    search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence a,int b,int c,int d){}
+      public void onTextChanged(CharSequence a,int b,int c,int d){ictQuery=a.toString();}
+      public void afterTextChanged(Editable a){}});
+    Button go=btn("খুঁজুন",PURPLE,Color.WHITE);root.addView(go,lp(-1,dp(48),8));
+    go.setOnClickListener(v->showIctRevision());
+    HorizontalScrollView hs=new HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);
+    LinearLayout chips=row();pad(chips,0,12,0,4);hs.addView(chips);root.addView(hs);
+    java.util.Set<String> cats=new java.util.LinkedHashSet<>();cats.add("সব");
+    for(String[] g:ICT_REVISION)cats.add(g[0]);
+    for(String c:cats){TextView chip=tv(c,13,c.equals(ictCat)?Color.WHITE:NAVY,true);
+      chip.setBackground(c.equals(ictCat)?grad(0xFF0F766E,BLUE,20):cardBg(cardC(),20));
+      pad(chip,16,9,16,9);chip.setMinHeight(dp(44));chip.setGravity(Gravity.CENTER);
+      LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.rightMargin=dp(8);chips.addView(chip,cp);
+      chip.setOnClickListener(v->{ictCat=c;showIctRevision();});}
+    LinearLayout q=col();q.setBackground(grad(0xFF0F766E,0xFF0369A1,16));pad(q,16,14,16,14);
+    root.addView(q,lp(-1,-2,14));
+    q.addView(tv("🎲 নিজেকে যাচাই",17,Color.WHITE,true));
+    if(ictQuiz>=0){String[] g=ICT_REVISION[ictQuiz];
+      q.addView(tv(g[0]+" › "+g[1]+" — নিয়মটা মনে করে বলো, তারপর উত্তর দেখো।",14,Color.WHITE,false),lp(-1,-2,6));
+      if(ictAnswer)q.addView(tv(g[2],14,0xFFCCFBF1,false),lp(-1,-2,8));
+      Button ans=btn(ictAnswer?"উত্তর লুকাও":"উত্তর দেখো",Color.WHITE,0xFF0F766E);
+      q.addView(ans,lp(-1,dp(48),10));
+      ans.setOnClickListener(v->{ictAnswer=!ictAnswer;showIctRevision();});}
+    Button rnd=btn(ictQuiz>=0?"🎲 আরেকটা প্রশ্ন":"🎲 এলোমেলো প্রশ্ন নাও",Color.WHITE,0xFF0F766E);
+    q.addView(rnd,lp(-1,dp(48),8));
+    rnd.setOnClickListener(v->{ictQuiz=new Random().nextInt(ICT_REVISION.length);ictAnswer=false;showIctRevision();});
+    int shown=0;
+    for(String[] g:ICT_REVISION){
+      if(!ictCat.equals("সব")&&!g[0].equals(ictCat))continue;
+      String hay=(g[0]+" "+g[1]+" "+g[2]).toLowerCase();
+      boolean ok=true;
+      for(String w:ictQuery.trim().toLowerCase().split("\\s+"))if(!w.isEmpty()&&!hay.contains(w)){ok=false;break;}
+      if(!ok)continue;shown++;
+      LinearLayout card=col();card.setBackground(cardBg(cardC(),16));pad(card,16,14,16,14);
+      root.addView(card,lp(-1,-2,10));
+      card.addView(tv(g[0],12,0xFF0F766E,true));
+      card.addView(tv(g[1],17,NAVY,true),lp(-1,-2,3));
+      card.addView(tv(g[2],14,MUT,false),lp(-1,-2,5));
+      LinearLayout act=row();card.addView(act,lp(-1,-2,10));
+      Button save=btn("📝 নোটে সেভ",PURPLE,Color.WHITE);save.setTextSize(13);
+      act.addView(save,new LinearLayout.LayoutParams(0,dp(48),1));
+      save.setOnClickListener(v->{try{JSONObject n=new JSONObject();long t=System.currentTimeMillis();
+        n.put("id",UUID.randomUUID().toString());n.put("book","ICT");
+        n.put("subject","ICT");n.put("topic",g[0]);n.put("title","🌐 "+g[1]);
+        n.put("body",g[2]);n.put("tags","ICT,"+g[0]);n.put("img","");
+        n.put("ts",t);n.put("createdAt",t);notes.put(n);logActivity("create");save();
+        toast("নোটে সেভ হয়েছে 📝");showDetail(n);
+      }catch(Exception e){toast("সেভ হয়নি");}});
+      View gap=new View(this);act.addView(gap,new LinearLayout.LayoutParams(dp(8),1));
+      Button copy=btn("📋 কপি",Color.WHITE,0xFF0F766E);copy.setTextSize(13);
+      act.addView(copy,new LinearLayout.LayoutParams(0,dp(48),1));
+      copy.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("ict",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+      card.setOnClickListener(v->{android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(ClipData.newPlainText("ict",g[0]+" › "+g[1]+"\n"+g[2]));toast("কপি হয়েছে ✓");});
+    }
+    if(shown==0)root.addView(tv("এই খোঁজে কিছু পাওয়া যায়নি — অন্য শব্দে খুঁজে দেখো।",15,MUT,false),lp(-1,-2,18));
+    root.addView(tv("সৎ কথা: এটা quick revision-এর সারসংক্ষেপ — উদাহরণ ও ব্যতিক্রমের জন্য বোর্ড বই মিলিয়ে নাও।",12,MUT,false),lp(-1,-2,14));
+    setContentView(sv);
+  }
 
   void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
 }
