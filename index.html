@@ -370,7 +370,8 @@ input,textarea{line-height:1.55}
 .cake-btn img{transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
 .cake-btn:hover img,.cake-btn.active img{transform:scale(1.045)}
 .cake-btn .cake-name{display:block;padding:2px 8px 4px}
-.cake-btn.active::after,.theme-btn.active::after{content:'✓';position:absolute;top:9px;right:9px;z-index:3;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#111;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+/* selection shown by border/glow only, no check badge */
+.cake-btn.active,.theme-btn.active{border:3px solid #ffd54a!important;box-shadow:0 0 0 3px rgba(255,213,74,.35),0 0 34px rgba(255,213,74,.75),0 18px 42px rgba(0,0,0,.5)!important}
 .theme-btn .sw{position:relative;overflow:hidden}
 .theme-btn .sw::after{content:'';position:absolute;inset:auto 12% 9px;height:7px;border-radius:99px;background:rgba(255,255,255,.72);box-shadow:0 -15px 0 -2px rgba(255,255,255,.42)}
 .theme-btn.active{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
