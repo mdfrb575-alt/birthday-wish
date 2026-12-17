@@ -224,23 +224,23 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(
 
 /* ===== Enigma light premium redesign ===== */
 :root{--ink:#111;--paper:#f6f5f1;--lemon:#f3efb8;--accent:#e8c832}
-body{color:var(--ink);background:var(--paper)}
-body.theme-gold{--accent:#d9a400;--accent2:#f3efb8;background:linear-gradient(180deg,#faf8ef,#f4f1e4)}
-body.theme-pink{--accent:#e7548c;--accent2:#ffe3ee;background:linear-gradient(180deg,#fff7fa,#fdeef4)}
-body.theme-blue{--accent:#2f7fd0;--accent2:#dcefff;background:linear-gradient(180deg,#f5fafe,#e9f4fd)}
-body.theme-green{--accent:#2e9e5b;--accent2:#dcf5e4;background:linear-gradient(180deg,#f6fcf7,#eaf7ee)}
-body.theme-sunset{--accent:#f07840;--accent2:#ffe4d1;background:linear-gradient(180deg,#fff9f3,#ffeee2)}
-body.theme-blackgold{--accent:#b8912a;--accent2:#f3efb8;background:linear-gradient(180deg,#faf8f0,#f1ecd9)}
+body{color:#fff;background:#7c2d12}
+body.theme-gold{--accent:#b45309;--accent2:#fde68a;--blob:#f59e0b;--stage:#2a1408;background:radial-gradient(900px 620px at 12% -5%,rgba(255,213,74,.55),transparent 58%),radial-gradient(800px 560px at 95% 18%,rgba(244,114,182,.32),transparent 60%),linear-gradient(165deg,#b45309 0%,#7c2d12 46%,#2b1206 100%)}
+body.theme-pink{--accent:#db2777;--accent2:#fbcfe8;--blob:#ec4899;--stage:#2b0a1e;background:radial-gradient(900px 620px at 88% -5%,rgba(251,207,232,.5),transparent 56%),radial-gradient(820px 580px at 5% 22%,rgba(168,85,247,.42),transparent 60%),linear-gradient(165deg,#be185d 0%,#831843 48%,#2b0718 100%)}
+body.theme-blue{--accent:#0284c7;--accent2:#bae6fd;--blob:#0ea5e9;--stage:#071a33;background:radial-gradient(900px 620px at 88% -5%,rgba(125,211,252,.5),transparent 56%),radial-gradient(820px 580px at 5% 22%,rgba(129,140,248,.45),transparent 60%),linear-gradient(165deg,#0369a1 0%,#1e3a8a 50%,#08142e 100%)}
+body.theme-green{--accent:#15803d;--accent2:#bbf7d0;--blob:#22c55e;--stage:#062015;background:radial-gradient(900px 620px at 12% -5%,rgba(190,242,100,.45),transparent 56%),radial-gradient(820px 580px at 95% 20%,rgba(45,212,191,.38),transparent 60%),linear-gradient(165deg,#15803d 0%,#14532d 50%,#052e16 100%)}
+body.theme-sunset{--accent:#ea580c;--accent2:#fed7aa;--blob:#fb7185;--stage:#2b0f2e;background:radial-gradient(900px 620px at 85% -5%,rgba(253,224,71,.5),transparent 55%),radial-gradient(860px 600px at 5% 24%,rgba(192,38,211,.42),transparent 60%),linear-gradient(165deg,#ea580c 0%,#be185d 48%,#3b0764 100%)}
+body.theme-blackgold{--accent:#b8912a;--accent2:#fde68a;--blob:#d4af37;--stage:#120d04;background:radial-gradient(900px 620px at 50% -8%,rgba(212,175,55,.5),transparent 56%),radial-gradient(760px 540px at 95% 24%,rgba(146,64,14,.42),transparent 60%),linear-gradient(165deg,#4a3505 0%,#1c1406 52%,#000 100%)}
 body::before,body::after{display:none}
-.bg-word{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:clamp(72px,22vw,190px);line-height:.92;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:2px rgba(17,17,17,.07);pointer-events:none;user-select:none;text-transform:uppercase}
-.bg-blob{position:fixed;z-index:0;width:72vw;height:72vw;max-width:560px;max-height:560px;left:50%;top:6vh;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#f0eee6 55%,#e3e0d2);box-shadow:inset -30px -40px 80px rgba(0,0,0,.06),0 40px 90px rgba(0,0,0,.08);pointer-events:none}
-.star{background:#d9c95a}
+.bg-word{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:clamp(72px,22vw,190px);line-height:.92;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.17);pointer-events:none;user-select:none;text-transform:uppercase}
+.bg-blob{position:fixed;z-index:0;width:72vw;height:72vw;max-width:560px;max-height:560px;left:50%;top:6vh;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.96),var(--blob) 42%,rgba(0,0,0,.18) 78%,rgba(0,0,0,.34));opacity:.5;box-shadow:inset -34px -44px 86px rgba(0,0,0,.22),inset 18px 22px 54px rgba(255,255,255,.35),0 44px 96px rgba(0,0,0,.28);pointer-events:none}
+.star{background:#ffe9a8}
 .wrap{max-width:720px}
-.badge{background:#111;color:#fff;border:none;letter-spacing:.14em;font-size:11px;padding:9px 20px;box-shadow:0 12px 28px rgba(0,0,0,.18)}
-h1{color:#111;filter:none;font-size:clamp(42px,11vw,68px);letter-spacing:-.03em;line-height:1.05}
-.h1-text{background:none;-webkit-background-clip:initial;background-clip:initial;color:#111;animation:none}
-.sub{color:#444;opacity:1}
-.card,.sec{background:#fff;border:1px solid rgba(17,17,17,.07);border-radius:34px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 30px 70px rgba(30,28,18,.10)}
+.badge{background:#fff;color:#111;border:none;letter-spacing:.14em;font-size:11px;padding:9px 20px;box-shadow:0 12px 28px rgba(0,0,0,.18)}
+h1{color:#fff;filter:drop-shadow(0 8px 26px rgba(0,0,0,.38));font-size:clamp(42px,11vw,68px);letter-spacing:-.03em;line-height:1.05}
+.h1-text{background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff;animation:none}
+.sub{color:rgba(255,255,255,.92);opacity:1;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.card,.sec{background:rgba(255,252,245,.97);color:#111;border:1px solid rgba(255,255,255,.55);border-radius:34px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 34px 78px rgba(0,0,0,.34)}
 .card::before,.sec::before{display:none}
 label{color:#111}
 input,textarea{background:#f7f6f2;border:1px solid rgba(17,17,17,.10);color:#111;border-radius:18px;box-shadow:none}
@@ -262,12 +262,12 @@ input:focus,textarea:focus{border-color:#111;box-shadow:0 0 0 4px var(--lemon);t
 .btn.ghost{background:#fff;color:#111;border:1.5px solid rgba(17,17,17,.16);box-shadow:none}
 #linkBox{background:#f7f6f2;border:1.5px dashed rgba(17,17,17,.25);color:#111}
 .hero{padding-top:18px}
-.hb{color:#111;filter:none;letter-spacing:-.03em}
-.hb span{background:none;-webkit-background-clip:initial;background-clip:initial;color:#111}
-.name{color:#111;text-shadow:none;letter-spacing:-.02em}
-.age{background:var(--lemon);border:none;color:#111;backdrop-filter:none;box-shadow:0 10px 24px rgba(30,28,18,.12)}
+.hb{color:#fff;filter:drop-shadow(0 8px 26px rgba(0,0,0,.4));letter-spacing:-.03em}
+.hb span{background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff}
+.name{color:#fff;text-shadow:0 6px 28px rgba(0,0,0,.45);letter-spacing:-.02em}
+.age{background:var(--accent);border:1px solid rgba(255,255,255,.55);color:#fff;backdrop-filter:none;box-shadow:0 14px 30px rgba(0,0,0,.32)}
 .photo{border:5px solid #fff;box-shadow:0 22px 48px rgba(30,28,18,.22)}
-#cake3d{background:radial-gradient(ellipse 82% 66% at 50% 42%,#fffdf2,var(--lemon) 72%,#e9e3ae);border:none;border-radius:38px;box-shadow:0 34px 76px rgba(30,28,18,.16),inset 0 1px 0 #fff}
+#cake3d{background:radial-gradient(ellipse 72% 54% at 50% 34%,rgba(255,190,80,.34),rgba(255,140,40,.12) 42%,transparent 68%),radial-gradient(ellipse 92% 78% at 50% 46%,var(--stage),#09040d 92%);border:1px solid rgba(255,255,255,.28);border-radius:38px;box-shadow:0 38px 84px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28)}
 .hint{background:#111;color:#fff;border:none;backdrop-filter:none;opacity:1}
 .sec h2{color:#111;letter-spacing:-.02em}
 .msg,.from{color:#333}
@@ -392,11 +392,11 @@ const CAKE3D_FLAVORS={
 function flameTexture(){
  const c=document.createElement('canvas');c.width=128;c.height=192;const x=c.getContext('2d');
  const g=x.createRadialGradient(64,138,4,64,120,86);
- g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.28,'rgba(255,240,190,.98)');
- g.addColorStop(.55,'rgba(255,190,70,.9)');g.addColorStop(.8,'rgba(255,115,15,.45)');g.addColorStop(1,'rgba(255,90,0,0)');
+ g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.2,'rgba(255,246,180,1)');
+ g.addColorStop(.42,'rgba(255,196,0,1)');g.addColorStop(.68,'rgba(255,110,0,.96)');g.addColorStop(.88,'rgba(255,48,0,.58)');g.addColorStop(1,'rgba(255,60,0,0)');
  x.fillStyle=g;x.beginPath();x.moveTo(64,4);
- x.bezierCurveTo(96,58,104,104,92,142);x.bezierCurveTo(82,172,46,172,36,142);
- x.bezierCurveTo(24,104,32,58,64,4);x.fill();
+ x.bezierCurveTo(102,54,112,106,96,146);x.bezierCurveTo(84,178,44,178,32,146);
+ x.bezierCurveTo(16,106,26,54,64,4);x.fill();
  const t=new THREE.CanvasTexture(c);return t;
 }
 function smokeTexture(){
@@ -428,7 +428,7 @@ function initCake3D(el,flavorKey,onTap){
  key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0004;key.shadow.radius=4;key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;scene.add(key);
  const rim=new THREE.DirectionalLight(0xbfd4ff,.85);rim.position.set(-5,4,-5);scene.add(rim);
  const fill=new THREE.DirectionalLight(0xffd9ec,.34);fill.position.set(-6,2,6);scene.add(fill);
- const candleLight=new THREE.PointLight(0xffb84d,1.5,10,1.6);candleLight.position.set(0,2.6,1.2);scene.add(candleLight);
+ const candleLight=new THREE.PointLight(0xffa63d,2.35,11,1.45);candleLight.position.set(0,2.6,1.2);scene.add(candleLight);
  const group=new THREE.Group();group.rotation.y=-.52;group.position.y=.12;scene.add(group);
  const _matCache={};const mat=(c,r=.55,m=0)=>{const k=c+'_'+r+'_'+m;return _matCache[k]||(_matCache[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:r,metalness:m}));};
  const frostTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#f2f2f2';x.fillRect(0,0,256,128);for(let i=0;i<2600;i++){const g=215+Math.random()*40;x.fillStyle='rgba('+g+','+g+','+g+',.55)';x.fillRect(Math.random()*256,Math.random()*128,2,2);}for(let i=0;i<26;i++){x.strokeStyle='rgba(190,190,190,.35)';x.lineWidth=3;x.beginPath();const px=i*10+Math.random()*4;x.moveTo(px,0);x.bezierCurveTo(px+5,42,px-5,86,px+3,128);x.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,1);return t;})();
@@ -440,8 +440,6 @@ function initCake3D(el,flavorKey,onTap){
  stem.position.y=-2.25;group.add(stem);
  const foot=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.05,.12,48),plateMat);
  foot.position.y=-2.56;group.add(foot);
- const ground=new THREE.Mesh(new THREE.CircleGeometry(3.15,40),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.42,depthWrite:false}));
- ground.rotation.x=-Math.PI/2;ground.position.y=-2.63;ground.receiveShadow=true;scene.add(ground);
  // tiers + frosting drip
  const tiers=[{r:2.2,y:-1.38},{r:1.68,y:-.46},{r:1.18,y:.46}],tierH=.92;
  const dripGeo=new THREE.SphereGeometry(.085,8,8),pipeGeo=new THREE.SphereGeometry(.085,8,8),pipeGeo2=new THREE.SphereGeometry(.07,8,8),swirlGeo=new THREE.ConeGeometry(.15,.24,10);
@@ -572,12 +570,12 @@ function initCake3D(el,flavorKey,onTap){
    const wick=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.09,6),mat(0x2b1a10,.8));
    wick.position.set(p[0],1.86,p[1]);group.add(wick);
    const fm=new THREE.SpriteMaterial({map:fTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
-   const flame=new THREE.Sprite(fm);flame.scale.set(.36,.56,1);
-   flame.position.set(p[0],2.14,p[1]);group.add(flame);
-   const gm=new THREE.SpriteMaterial({map:sTex,transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffa63d});
-   const glow=new THREE.Sprite(gm);glow.scale.set(1.15,1.15,1);
+   const flame=new THREE.Sprite(fm);flame.scale.set(.43,.94,1);
+   flame.position.set(p[0],2.31,p[1]);group.add(flame);
+   const gm=new THREE.SpriteMaterial({map:sTex,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,color:0xff8a1f});
+   const glow=new THREE.Sprite(gm);glow.scale.set(1.75,1.75,1);
    glow.position.copy(flame.position);group.add(glow);
-   flames.push({flame,glow,phase:i*2.1,baseY:2.14});
+   flames.push({flame,glow,phase:i*2.1,baseY:2.31});
    for(let j=0;j<7;j++){
      const sm=new THREE.SpriteMaterial({map:sTex,transparent:true,opacity:0,depthWrite:false});
      const s=new THREE.Sprite(sm);s.scale.set(.22,.22,1);
@@ -626,13 +624,13 @@ function initCake3D(el,flavorKey,onTap){
      const flick=1+Math.sin(t*13+f.phase)*.07+Math.sin(t*23+f.phase*2)*.05;
      const lean=(1-local)*.55;
      f.flame.visible=local>.02;
-     f.flame.scale.set(.36*local*flick,.56*local*(2-flick)*.96,1);
+     f.flame.scale.set(.43*local*flick,.94*local*(2-flick)*.96,1);
      f.flame.material.rotation=Math.sin(t*9+f.phase)*.06-lean;
      f.flame.material.opacity=local;
      f.flame.position.y=f.baseY-.16*(1-local);
-     f.glow.visible=local>.02;f.glow.material.opacity=.32*local*flick;
+     f.glow.visible=local>.02;f.glow.material.opacity=.55*local*flick;
    });
-   candleLight.intensity=.18+1.32*blowT*(1+Math.sin(t*11)*.06);
+   candleLight.intensity=.22+2.13*blowT*(1+Math.sin(t*11)*.07);
    if(smokeT<4){
      smokeT+=dt;
      smokes.forEach(p=>{
