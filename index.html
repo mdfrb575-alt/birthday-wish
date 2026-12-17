@@ -1475,5 +1475,93 @@ els.forEach(function(e){io.observe(e)});})();
  buildCreator();buildGame();
 })();
 </script>
+
+<style id="round5-visible-css">
+/* Round 5: no check badges, opening surprise, sticky quick bar, showcase marquee */
+.cake-btn.active::before,.cake-btn.active::after,.theme-btn.active::before,.theme-btn.active::after{content:none!important;display:none!important}
+.cake-btn.active{border:3px solid #ffd54a!important;box-shadow:0 0 0 4px rgba(255,213,74,.35),0 0 38px rgba(255,213,74,.8),0 20px 44px rgba(0,0,0,.55)!important;transform:translateY(-4px) scale(1.02)}
+.theme-btn.active{border:3px solid #fff!important;box-shadow:0 0 0 4px rgba(255,255,255,.3),0 0 34px rgba(255,213,74,.65),0 18px 40px rgba(0,0,0,.5)!important;transform:translateY(-4px) scale(1.02)}
+.r5-marquee{overflow:hidden;margin:14px auto 4px;max-width:560px;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.r5-track{display:flex;gap:10px;width:max-content;animation:r5scroll 22s linear infinite;padding:4px 0}
+.r5-track span{white-space:nowrap;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;backdrop-filter:blur(6px)}
+@keyframes r5scroll{to{transform:translateX(-50%)}}
+.r5-quickbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:80;display:flex;gap:10px;background:rgba(15,8,4,.72);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px;box-shadow:0 22px 50px rgba(0,0,0,.55);backdrop-filter:blur(14px)}
+.r5-quickbar button{border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:999px;padding:12px 20px;font-size:15px;width:auto!important;height:auto!important;min-height:0!important;white-space:nowrap;line-height:1.2}
+.r5-quickbar .r5-prev{background:rgba(255,255,255,.16);color:#fff}
+.r5-quickbar .r5-make{background:linear-gradient(135deg,#ffd54a,#ff8a3d);color:#2a1500;box-shadow:0 10px 26px rgba(255,160,40,.45)}
+.r5-quickbar button:active{transform:scale(.96)}
+body.r5-celebrating .r5-quickbar{display:none}
+#setup{padding-bottom:96px}
+.r5-open{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(900px 620px at 50% -10%,rgba(255,213,74,.5),transparent 60%),linear-gradient(165deg,#5c1030,#2a0a24 55%,#12040f);transition:opacity .7s ease,transform .7s ease}
+.r5-open.show{display:flex}
+.r5-open.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+.r5-open-card{max-width:420px;width:100%}
+.r5-open-gift{font-size:92px;line-height:1;animation:r5bounce 1.6s ease-in-out infinite;filter:drop-shadow(0 24px 34px rgba(0,0,0,.55))}
+@keyframes r5bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+.r5-open h2{font-size:clamp(30px,8vw,44px);line-height:1.15;margin:14px 0 6px;text-shadow:0 6px 30px rgba(0,0,0,.5)}
+.r5-open-name{font-size:clamp(24px,6.5vw,34px);font-weight:800;color:#ffd54a;margin-bottom:10px}
+.r5-open p{opacity:.92;font-size:16px;margin-bottom:22px}
+.r5-open-btn{border:0;cursor:pointer;font:inherit;font-weight:900;font-size:19px;color:#2a1500;background:linear-gradient(135deg,#ffe082,#ffb300);padding:16px 38px;border-radius:999px;box-shadow:0 18px 44px rgba(255,170,0,.5);animation:r5pulse 1.8s ease-in-out infinite}
+@keyframes r5pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.r5-balloon{position:absolute;font-size:44px;opacity:.9;animation:r5float 5s ease-in-out infinite}
+@keyframes r5float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+.cake-stage{position:relative}
+.cake-stage::before{content:'';position:absolute;left:50%;bottom:2%;width:78%;height:26%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(255,213,74,.5),transparent 70%);filter:blur(14px);pointer-events:none;z-index:0}
+@media(prefers-reduced-motion:reduce){.r5-track,.r5-open-gift,.r5-open-btn,.r5-balloon{animation:none}}
+</style>
+<script id="round5-visible">
+(function(){
+  var bn=function(){return (document.documentElement.lang||'bn').indexOf('en')!==0};
+  /* showcase marquee under creator subtitle */
+  var sub=document.querySelector('#setup .sub');
+  if(sub&&!document.querySelector('.r5-marquee')){
+    var items=['🎂 ৬টা 3D কেক','🎨 ৬টা থিম','💌 গোপন চিঠি','🎁 সারপ্রাইজ গিফট','📸 স্মৃতির গ্যালারি','🎈 Wish বেলুন','🖼️ ছবি কার্ড + QR','🔗 ছোট্ট link'];
+    var m=document.createElement('div');m.className='r5-marquee';
+    m.innerHTML='<div class="r5-track">'+items.concat(items).map(function(t){return '<span>'+t+'</span>'}).join('')+'</div>';
+    sub.after(m);
+  }
+  /* sticky quick bar */
+  if(!document.querySelector('.r5-quickbar')){
+    var bar=document.createElement('div');bar.className='r5-quickbar';
+    bar.innerHTML='<button type="button" class="r5-prev">👀 প্রিভিউ</button><button type="button" class="r5-make">🔗 Link বানাও</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('.r5-prev').onclick=function(){var b=document.getElementById('previewBtn');if(b)b.click();};
+    bar.querySelector('.r5-make').onclick=function(){var b=document.getElementById('makeBtn');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){b.click()},450);}};
+  }
+  /* opening surprise overlay */
+  var open=document.createElement('div');open.className='r5-open';open.id='r5Open';
+  open.innerHTML='<span class="r5-balloon" style="left:6%;top:12%">🎈</span><span class="r5-balloon" style="right:7%;top:18%;animation-delay:.7s">🎈</span><span class="r5-balloon" style="left:12%;bottom:14%;animation-delay:1.2s">🎉</span><span class="r5-balloon" style="right:11%;bottom:20%;animation-delay:.4s">✨</span>'
+    +'<div class="r5-open-card"><div class="r5-open-gift">🎁</div><h2></h2><div class="r5-open-name"></div><p></p><button type="button" class="r5-open-btn"></button></div>';
+  document.body.appendChild(open);
+  var cel=document.getElementById('celebrate');
+  function paint(){
+    open.querySelector('h2').textContent=bn()?'তোমার জন্য একটা Surprise!':'A Surprise For You!';
+    var nm=(document.getElementById('c-name')||{}).textContent||'';
+    open.querySelector('.r5-open-name').textContent=nm;
+    open.querySelector('p').textContent=bn()?'কেউ একজন তোমার জন্মদিনের জন্য এটা সাজিয়েছে 💖':'Someone prepared this for your birthday 💖';
+    open.querySelector('.r5-open-btn').textContent=bn()?'🎁 Surprise খোলো':'🎁 Open Your Surprise';
+    var pv=document.querySelector('.r5-prev'),mk=document.querySelector('.r5-make');
+    if(pv)pv.textContent=bn()?'👀 প্রিভিউ':'👀 Preview';
+    if(mk)mk.textContent=bn()?'🔗 Link বানাও':'🔗 Make Link';
+  }
+  open.querySelector('.r5-open-btn').onclick=function(){
+    open.classList.add('gone');
+    setTimeout(function(){open.classList.remove('show','gone')},750);
+    try{if(typeof confettiBurst==='function')confettiBurst(90);}catch(e){}
+    try{if(typeof firework==='function'){firework(innerWidth*.3,innerHeight*.3);setTimeout(function(){firework(innerWidth*.72,innerHeight*.25)},350);}}catch(e){}
+  };
+  var wasVisible=false;
+  function check(){
+    var vis=cel&&cel.style.display!=='none'&&getComputedStyle(cel).display!=='none';
+    document.body.classList.toggle('r5-celebrating',!!vis);
+    if(vis&&!wasVisible){paint();open.classList.remove('gone');open.classList.add('show');}
+    if(!vis){open.classList.remove('show','gone');}
+    wasVisible=vis;
+  }
+  if(cel)new MutationObserver(check).observe(cel,{attributes:true,attributeFilter:['style','class']});
+  new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  paint();check();
+})();
+</script>
 </body>
 </html>
