@@ -2251,6 +2251,7 @@ public class MainActivity extends Activity {
     nf.add(tile("🧑‍🏫","Smart Board","আঁকা, equation, graph, diagram",0xFFBE185D,()->openGenericBoard("smart")));
     nf.add(tile("✍️","Math Recognition","হাতে লেখা অঙ্ক চিনে হিসাব",0xFF0F766E,()->showMathRecognition()));
     nf.add(tile("🎯","Career & Admission","ক্যারিয়ার, ভর্তি, CV, চাকরি",0xFFB45309,()->showCareerCenter()));
+    nf.add(UpdateCheck.tile(this)); // v11.47.0
     nf.add(tile("🧠","Cross-Note Intelligence","সম্পর্কিত নোট নিজে খুঁজে দেয়",0xFF7C3AED,()->showCrossNote()));
     addTiles(body,nf);
     section(body,"শিক্ষা সরঞ্জাম","হাতে-কলমে অনুশীলনের যন্ত্র");
@@ -2349,6 +2350,7 @@ public class MainActivity extends Activity {
     body.addView(wideCard("💾","Backup","নোট Drive-এ সুরক্ষিত রাখো",0xFF059669,()->exportBackup()),lp(-1,-2,12));
     body.addView(wideCard("☁️","Google Drive","নিজের 15 GB ফ্রি storage",0xFF0E7490,()->showDrive()),lp(-1,-2,12));
     section(body,"সম্পর্কে",null);
+    body.addView(UpdateCheck.wide(this),lp(-1,-2,12)); // v11.47.0
     body.addView(wideCard("📓","নোটখাতা সম্পর্কে","সুবিধা আর সৎ সীমাবদ্ধতা",PURPLE,()->showInfo()),lp(-1,-2,12));
     body.addView(tv("নোট ফোনেই থাকে — internet ছাড়াও পড়া যায়। Share link-এর জন্য cloud লাগে।",12.5f,MUT,false),lp(-1,-2,14));
   }

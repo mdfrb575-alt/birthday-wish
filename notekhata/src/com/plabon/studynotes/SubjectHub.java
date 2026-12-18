@@ -146,6 +146,7 @@ final class SubjectHub {
         if(a.levelShows("physics"))t.add(a.tile("🔬","Physics Constants","c, h, G, e, Nᴀ-র মান + কুইজ",0xFF4338CA,()->a.showConstants()));
         if(a.levelShows("formula"))t.add(a.tile("📏","Formula Units Quiz","রাশির SI একক: N, J, Pa, Ω + কুইজ",0xFF0F766E,()->a.showUnits()));
         if(a.levelShows("formula"))t.add(a.tile("🧮","সূত্রের খাতা","সূত্র ও একক রূপান্তর",0xFF0F766E,()->a.showFormulas()));
+        t.add(FormulaMap.tile(a));
         t.add(a.tile("📏","স্কেল / রুলার","cm ও inch মাপো + কুইজ",0xFF0D9488,()->a.showRuler()));
         if(a.levelShows("slide-rule"))t.add(a.tile("🎚️","স্লাইড রুল","log স্কেলে গুণ-ভাগ + কুইজ",0xFFB45309,()->a.showSlideRule()));
         if(a.levelShows("vernier"))t.add(a.tile("🔩","ভার্নিয়ার স্কেল","0.1 mm মাপ + কুইজ",0xFF0369A1,()->a.showVernier()));
@@ -168,6 +169,7 @@ final class SubjectHub {
         t.add(a.tile("🧮","ক্যালকুলেটর","বৈজ্ঞানিক হিসাব",0xFF4F46E5,()->a.showCalculator()));
         if(a.levelShows("formula"))t.add(a.tile("🧮","সূত্রের খাতা","সূত্র ও একক রূপান্তর",0xFF0F766E,()->a.showFormulas()));
         if(a.levelShows("slide-rule"))t.add(a.tile("🎚️","স্লাইড রুল","log স্কেলে গুণ-ভাগ + কুইজ",0xFFB45309,()->a.showSlideRule()));
+        t.add(FormulaMap.tile(a));
         break;}
       case "ict":{
         t.add(a.tile("🌐","ICT Revision","নেটওয়ার্ক, HTML, C",0xFF0F766E,()->a.showIctRevision()));
