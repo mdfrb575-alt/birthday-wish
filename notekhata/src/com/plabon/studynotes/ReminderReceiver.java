@@ -9,6 +9,7 @@ public class ReminderReceiver extends BroadcastReceiver {
   public void onReceive(Context ctx, Intent intent) {
     if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) { reschedule(ctx); return; }
     String title = intent.getStringExtra("title");
+    boolean daily = "daily".equals(intent.getStringExtra("type"));
     if (title == null) title = "নোট";
     NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
     if (Build.VERSION.SDK_INT >= 26) {
@@ -24,14 +25,31 @@ public class ReminderReceiver extends BroadcastReceiver {
     Notification.Builder b = Build.VERSION.SDK_INT >= 26
         ? new Notification.Builder(ctx, "revision") : new Notification.Builder(ctx);
     b.setSmallIcon(android.R.drawable.ic_dialog_info)
-     .setContentTitle("🔔 Revision-এর সময়")
-     .setContentText("আজ পড়ো: " + title)
-     .setStyle(new Notification.BigTextStyle().bigText("আজ এই নোটটা আবার পড়ো: " + title))
+     .setContentTitle(daily ? "📚 আজকের পড়ার সময়" : "🔔 Revision-এর সময়")
+     .setContentText(daily ? "নোটখাতা খুলে আজকের পড়া শুরু করো" : "আজ পড়ো: " + title)
+     .setStyle(new Notification.BigTextStyle().bigText(daily ? "প্রতিদিন একটু পড়লেই streak বাড়বে — আজকের পড়া queue থেকে শুরু করো।" : "আজ এই নোটটা আবার পড়ো: " + title))
      .setContentIntent(pi).setAutoCancel(true);
     try { nm.notify((int) (System.currentTimeMillis() % 100000), b.build()); } catch (Exception e) {}
   }
   void reschedule(Context ctx) {
     try {
+      // daily study reminder (v2.8.0 local)
+      try {
+        android.content.SharedPreferences sp = ctx.getSharedPreferences("notekhata", Context.MODE_PRIVATE);
+        if (sp.getBoolean("dailyRemindOn", false)) {
+          AlarmManager am0 = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+          Intent di = new Intent(ctx, ReminderReceiver.class);
+          di.putExtra("type", "daily"); di.putExtra("title", "আজকের পড়া");
+          PendingIntent dpi = PendingIntent.getBroadcast(ctx, 987654, di,
+              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+          java.util.Calendar c = java.util.Calendar.getInstance();
+          c.set(java.util.Calendar.HOUR_OF_DAY, sp.getInt("dailyRemindHour", 20));
+          c.set(java.util.Calendar.MINUTE, sp.getInt("dailyRemindMin", 0));
+          c.set(java.util.Calendar.SECOND, 0); c.set(java.util.Calendar.MILLISECOND, 0);
+          if (c.getTimeInMillis() <= System.currentTimeMillis()) c.add(java.util.Calendar.DAY_OF_YEAR, 1);
+          am0.setRepeating(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), AlarmManager.INTERVAL_DAY, dpi);
+        }
+      } catch (Exception e2) {}
       File f = new File(ctx.getFilesDir(), "notes.json");
       if (!f.exists()) return;
       ByteArrayOutputStream bos = new ByteArrayOutputStream();
